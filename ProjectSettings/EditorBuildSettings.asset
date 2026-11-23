@@ -6,7 +6,19 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/Boot.unity
+    guid: 53e73034a04cf9742bb5d81f86bb7c03
+  - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
+  - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: 773f20e3ce0d22e4f8f6a11df6c9f239
+  - enabled: 1
+    path: Assets/Scenes/Worlds/BrainrotWorld.unity
+    guid: 4915cc136e9372249bff66a6e682f6e4
+  - enabled: 1
+    path: Assets/Scenes/Worlds/MovieWorld.unity
+    guid: 6b2b1f1cf64ae03459799992aaebf88b
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
