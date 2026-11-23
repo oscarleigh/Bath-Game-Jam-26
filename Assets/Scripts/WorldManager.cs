@@ -1,5 +1,6 @@
 using System.Collections;
 using NUnit.Framework;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -7,12 +8,15 @@ public class WorldManager : MonoBehaviour
 {
     public static WorldManager Instance { get; private set; }
 
+    private int menuScene = 2;
+
     [SerializeField] private int[] worldScenes;
     [SerializeField] private float worldDuration = 10f;
 
     private bool isLoading;
+    private bool isTimerRunning;
     private float timer;
-    private int worldIndex;
+    private int currentScene;
 
     private void Awake()
     {
@@ -21,36 +25,43 @@ public class WorldManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
-    private void Start()
-    {
-        LoadWorld(0);
-    }
-
     private void Update()
     {
-        if (isLoading) return;
+        if (isTimerRunning || isLoading) return;
 
         timer -= Time.deltaTime;
         if (timer < 0)
         {
-            LoadWorld((worldIndex + 1) % worldScenes.Length);
+            LoadWorld((currentScene + 1) % worldScenes.Length);
         }
+    }
+
+    private void Start() => ReturnToMenu();
+
+    public void StartGame() => LoadWorld(0);
+
+    private void ReturnToMenu()
+    {
+        isTimerRunning = false;
+        StartCoroutine(LoadSceneRoutine(menuScene, false));
     }
 
     private void LoadWorld(int index)
     {
-        StartCoroutine(LoadWorldRoutine(index));
+        currentScene = index;
+        StartCoroutine(LoadSceneRoutine(worldScenes[index], true));
     }
 
-    private IEnumerator LoadWorldRoutine(int index)
+    private IEnumerator LoadSceneRoutine(int index, bool startTimer)
     {
         isLoading = true;
 
-        var load = SceneManager.LoadSceneAsync(worldScenes[index]);
+        var load = SceneManager.LoadSceneAsync(index);
         while (!load.isDone) yield return null;
 
-        worldIndex = index;
+        currentScene = index;
         timer = worldDuration;
+        isTimerRunning = startTimer;
         isLoading = false;
     }
 }
