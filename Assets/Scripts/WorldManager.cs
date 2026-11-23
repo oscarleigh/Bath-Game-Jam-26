@@ -8,9 +8,9 @@ public class WorldManager : MonoBehaviour
 {
     public static WorldManager Instance { get; private set; }
 
-    private int menuScene = 2;
+    private string menuScene = "MainMenu";
 
-    [SerializeField] private int[] worldScenes;
+    [SerializeField] private string[] worldScenes;
     [SerializeField] private float worldDuration = 10f;
 
     private bool isLoading;
@@ -55,11 +55,11 @@ public class WorldManager : MonoBehaviour
         StartCoroutine(LoadSceneRoutine(worldScenes[worldIndex], true));
     }
 
-    private IEnumerator LoadSceneRoutine(int buildIndex, bool startTimer)
+    private IEnumerator LoadSceneRoutine(string sceneName, bool startTimer)
     {
         isLoading = true;
 
-        var load = SceneManager.LoadSceneAsync(buildIndex);
+        var load = SceneManager.LoadSceneAsync(sceneName);
         while (!load.isDone) yield return null;
 
         timer = worldDuration;
