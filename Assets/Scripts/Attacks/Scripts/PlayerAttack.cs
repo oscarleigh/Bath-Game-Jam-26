@@ -1,0 +1,89 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public class PlayerAttack : MonoBehaviour
+{
+    // Every attack the player has. All of them run at the same time.
+    public List<AttackData> attacks = new List<AttackData>();
+
+    // Upgrades that apply to every attack
+    public int bonusDamage = 0;
+    public float rangeMultiplier = 1f;
+    public float cooldownMultiplier = 1f;
+
+    // Remembers when each attack is next allowed to fire
+    Dictionary<AttackData, float> nextAttackTimes = new Dictionary<AttackData, float>();
+
+    void Update()
+    {
+        Vector2 direction = GetAttackDirection();
+
+        // No IJKL keys held, so no attacking
+        if (direction == Vector2.zero) return;
+
+        // Fire every attack that is off cooldown, in that direction
+        foreach (AttackData attack in attacks)
+        {
+            if (IsReady(attack))
+            {
+                Fire(attack, direction);
+            }
+        }
+    }
+
+    // Reads I, J, K, L and turns them into a direction
+    Vector2 GetAttackDirection()
+    {
+        Keyboard keyboard = Keyboard.current;
+
+        float x = 0f;
+        float y = 0f;
+
+        if (keyboard.lKey.isPressed) x += 1f;   // right
+        if (keyboard.jKey.isPressed) x -= 1f;   // left
+        if (keyboard.iKey.isPressed) y += 1f;   // up
+        if (keyboard.kKey.isPressed) y -= 1f;   // down
+
+        Vector2 direction = new Vector2(x, y);
+
+        // Normalize so diagonals have the same length as straight directions
+        return direction.normalized;
+    }
+
+    bool IsReady(AttackData attack)
+    {
+        // An attack we've never fired is ready straight away
+        if (!nextAttackTimes.ContainsKey(attack)) return true;
+
+        return Time.time >= nextAttackTimes[attack];
+    }
+
+    void Fire(AttackData attack, Vector2 direction)
+    {
+        nextAttackTimes[attack] = Time.time + attack.cooldown * cooldownMultiplier;
+
+        int finalDamage = attack.damage + bonusDamage;
+        attack.Perform(this, direction, finalDamage);
+    }
+
+    // ----- Call these from items and upgrades -----
+
+    public void AddAttack(AttackData newAttack)
+    {
+        if (!attacks.Contains(newAttack))
+        {
+            attacks.Add(newAttack);
+        }
+    }
+
+    public void RemoveAttack(AttackData oldAttack)
+    {
+        attacks.Remove(oldAttack);
+        nextAttackTimes.Remove(oldAttack);
+    }
+
+    public void AddDamage(int amount)          { bonusDamage += amount; }
+    public void MultiplyRange(float amount)    { rangeMultiplier *= amount; }
+    public void MultiplyCooldown(float amount) { cooldownMultiplier *= amount; }  // 0.8 = 20% faster
+}
