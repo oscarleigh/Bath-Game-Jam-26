@@ -32,7 +32,9 @@ public class WorldManager : MonoBehaviour
         timer -= Time.deltaTime;
         if (timer < 0)
         {
-            LoadWorld((currentWorldIndex + 1) % worldScenes.Length);
+            int next = currentWorldIndex + 1;
+            if (next < worldScenes.Length) LoadWorld(next);
+            else ReturnToMenu();
         }
     }
 
