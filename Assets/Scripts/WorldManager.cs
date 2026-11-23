@@ -16,7 +16,7 @@ public class WorldManager : MonoBehaviour
     private bool isLoading;
     private bool isTimerRunning;
     private float timer;
-    private int currentScene;
+    private int currentWorldIndex;
 
     private void Awake()
     {
@@ -27,12 +27,12 @@ public class WorldManager : MonoBehaviour
 
     private void Update()
     {
-        if (isTimerRunning || isLoading) return;
+        if (!isTimerRunning || isLoading) return;
 
         timer -= Time.deltaTime;
         if (timer < 0)
         {
-            LoadWorld((currentScene + 1) % worldScenes.Length);
+            LoadWorld((currentWorldIndex + 1) % worldScenes.Length);
         }
     }
 
@@ -46,20 +46,20 @@ public class WorldManager : MonoBehaviour
         StartCoroutine(LoadSceneRoutine(menuScene, false));
     }
 
-    private void LoadWorld(int index)
+    private void LoadWorld(int worldIndex)
     {
-        currentScene = index;
-        StartCoroutine(LoadSceneRoutine(worldScenes[index], true));
+        isTimerRunning = false;
+        currentWorldIndex = worldIndex;
+        StartCoroutine(LoadSceneRoutine(worldScenes[worldIndex], true));
     }
 
-    private IEnumerator LoadSceneRoutine(int index, bool startTimer)
+    private IEnumerator LoadSceneRoutine(int buildIndex, bool startTimer)
     {
         isLoading = true;
 
-        var load = SceneManager.LoadSceneAsync(index);
+        var load = SceneManager.LoadSceneAsync(buildIndex);
         while (!load.isDone) yield return null;
 
-        currentScene = index;
         timer = worldDuration;
         isTimerRunning = startTimer;
         isLoading = false;
