@@ -2,5 +2,5 @@ using UnityEngine;
 
 public class MainMenu : MonoBehaviour
 {
-    public void OnStartButtonPressed() => WorldManager.Instance.StartGame();
+    public void OnStartButtonPressed() => GameManager.Instance.StartGame();
 }

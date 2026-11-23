@@ -1,12 +1,10 @@
 using System.Collections;
-using NUnit.Framework;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-public class WorldManager : MonoBehaviour
+public class GameManager : MonoBehaviour
 {
-    public static WorldManager Instance { get; private set; }
+    public static GameManager Instance { get; private set; }
 
     private string menuScene = "MainMenu";
 
