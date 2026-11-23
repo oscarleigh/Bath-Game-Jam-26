@@ -6,10 +6,17 @@ public class MeleeAttackData : AttackData
     public float range = 1.5f;
     public float arcAngle = 90f;      // how wide the swing is, in degrees
     public LayerMask targetLayers;    // which layers this attack can hit
+    public GameObject effectPrefab;
 
     public override void Perform(PlayerAttack player, Vector2 direction, int finalDamage)
     {
         Vector2 playerPosition = player.transform.position;
+
+        if (effectPrefab != null)
+        {
+            GameObject effect = Instantiate(effectPrefab, playerPosition + direction * (range * 0.5f), Quaternion.identity);
+            Destroy(effect, 0.15f);
+        }
 
         // Find everything inside a circle around the player
         Collider2D[] hits = Physics2D.OverlapCircleAll(
