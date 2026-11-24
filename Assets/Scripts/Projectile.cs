@@ -21,4 +21,14 @@ public class Projectile : MonoBehaviour
             Destroy(gameObject);
         }
     }
+    // Draws the projectile's hitbox in red in the Scene view
+    void OnDrawGizmos()
+    {
+        Collider2D col = GetComponent<Collider2D>();
+        if (col == null) return;
+
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireCube(col.bounds.center, col.bounds.size);
+    }
 }
+

@@ -8,9 +8,14 @@ public class ProjectileAttackData : AttackData
 
     public override void Perform(PlayerAttack player, Vector2 direction, int finalDamage)
     {
-        // Spawn the projectile at the player
+        // Work out the angle of the direction, in degrees
+        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+
+        // Spawn the projectile rotated to face that direction
         GameObject projectile = Instantiate(
-            projectilePrefab, player.transform.position, Quaternion.identity);
+            projectilePrefab,
+            player.transform.position,
+            Quaternion.Euler(0, 0, angle));
 
         // Send it flying in the chosen direction
         Projectile script = projectile.GetComponent<Projectile>();
