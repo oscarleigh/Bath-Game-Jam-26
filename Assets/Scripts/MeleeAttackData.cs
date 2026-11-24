@@ -3,36 +3,43 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "NewMelee", menuName = "Attacks/Melee Attack")]
 public class MeleeAttackData : AttackData
 {
+    [Header("Hit Area")]
     public float range = 1.5f;
-    public float arcAngle = 90f;      // how wide the swing is, in degrees
-    public LayerMask targetLayers;    // which layers this attack can hit
-    public GameObject effectPrefab;
+    public float arcAngle = 90f;       // how wide the swing is, in degrees
+    public LayerMask targetLayers;     // which layers this attack can hit
+
+    [Header("Visuals")]
+    public GameObject effectPrefab;          // your sprite or animation
+    public float effectDuration = 0.15f;     // how long the effect stays
+    public float spriteDesignRange = 1.5f;   // how far your sprite reaches from its pivot at scale 1
+    public float effectOffset = 0.5f;   // how far from the player's centre the slash starts
+
+    [Header("Debug")]
+    public bool showDebugArc = true;   // red lines showing the real hit area
 
     public override void Perform(PlayerAttack player, Vector2 direction, int finalDamage)
     {
         Vector2 playerPosition = player.transform.position;
+        float finalRange = range * player.rangeMultiplier;
 
-        if (effectPrefab != null)
+        SpawnEffect(playerPosition, direction, finalRange);
+
+        if (showDebugArc)
         {
-            GameObject effect = Instantiate(effectPrefab, playerPosition + direction * (range * 0.5f), Quaternion.identity);
-            Destroy(effect, 0.15f);
+            DrawDebugArc(playerPosition, direction, finalRange);
         }
 
         // Find everything inside a circle around the player
         Collider2D[] hits = Physics2D.OverlapCircleAll(
-            playerPosition,
-            range * player.rangeMultiplier,
-            targetLayers);
+            playerPosition, finalRange, targetLayers);
 
         foreach (Collider2D hit in hits)
         {
             // Direction from the player to this target
             Vector2 toTarget = (Vector2)hit.transform.position - playerPosition;
 
-            // How far is the target from the direction we're swinging?
-            float angle = Vector2.Angle(direction, toTarget);
-
             // Only hit targets inside the swing arc
+            float angle = Vector2.Angle(direction, toTarget);
             if (angle <= arcAngle / 2f)
             {
                 Health health = hit.GetComponent<Health>();
@@ -41,6 +48,45 @@ public class MeleeAttackData : AttackData
                     health.TakeDamage(finalDamage);
                 }
             }
+        }
+    }
+
+    // Spawns your art, rotated to the swing direction and scaled to the real range
+    void SpawnEffect(Vector2 origin, Vector2 direction, float finalRange)
+    {
+        // No prefab assigned, so no visual
+        if (effectPrefab == null) return;
+
+        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+
+        GameObject effect = Instantiate(
+            effectPrefab, origin + direction * effectOffset, Quaternion.Euler(0, 0, angle));
+
+        effect.transform.localScale = Vector3.one * (finalRange / spriteDesignRange);
+
+        Destroy(effect, effectDuration);
+    }
+
+    // Draws the real damage area as lines
+    void DrawDebugArc(Vector2 origin, Vector2 direction, float radius)
+    {
+        float half = arcAngle / 2f;
+        float duration = 0.2f;
+
+        Vector2 leftEdge = Quaternion.Euler(0, 0, half) * direction;
+        Vector2 rightEdge = Quaternion.Euler(0, 0, -half) * direction;
+        Debug.DrawLine(origin, origin + leftEdge * radius, Color.red, duration);
+        Debug.DrawLine(origin, origin + rightEdge * radius, Color.red, duration);
+        Debug.DrawLine(origin, origin + direction * radius, Color.yellow, duration);
+
+        int segments = 20;
+        Vector2 previousPoint = origin + rightEdge * radius;
+        for (int i = 1; i <= segments; i++)
+        {
+            float angle = -half + (arcAngle * i / segments);
+            Vector2 point = origin + (Vector2)(Quaternion.Euler(0, 0, angle) * direction) * radius;
+            Debug.DrawLine(previousPoint, point, Color.red, duration);
+            previousPoint = point;
         }
     }
 }

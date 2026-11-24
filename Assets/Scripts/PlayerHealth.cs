@@ -1,0 +1,78 @@
+using UnityEngine;
+using TMPro;
+
+public class PlayerHealth : MonoBehaviour
+{
+    public int maxHealth = 100;
+    public int contactDamage = 10;
+    public float invincibilityTime = 1f;
+
+    public float contactRadius = 0.5f;     // how close an enemy must be to hurt the player
+    public LayerMask enemyLayers;          // tick Enemies here
+
+    public TextMeshPro healthText;         // the text shown below the player
+
+    int currentHealth;
+    float invincibleUntil = 0f;
+
+    void Start()
+    {
+        currentHealth = maxHealth;
+        UpdateText();
+    }
+
+    void Update()
+    {
+        // Still in the 1 second buffer? Ignore enemies.
+        if (Time.time < invincibleUntil) return;
+
+        // Is any enemy touching the player?
+        Collider2D enemy = Physics2D.OverlapCircle(
+            transform.position, contactRadius, enemyLayers);
+        
+        if (enemy != null)
+        {
+            TakeDamage(contactDamage);
+        }
+    }
+
+    public void TakeDamage(int amount)
+    {
+        currentHealth -= amount;
+
+        // Start the 1 second buffer
+        invincibleUntil = Time.time + invincibilityTime;
+
+        UpdateText();
+
+        if (currentHealth <= 0)
+        {
+            Die();
+        }
+    }
+
+    void UpdateText()
+    {
+        if (healthText != null)
+        {
+            healthText.text = currentHealth + " / " + maxHealth;
+        }
+    }
+
+    void Die()
+    {
+        Debug.Log("Player died");
+
+        // Stop the player moving and attacking
+        GetComponent<PlayerScript>().enabled = false;
+        GetComponent<PlayerAttack>().enabled = false;
+        enabled = false;
+    }
+
+    // Shows the contact area in the Scene view when the Player is selected
+    void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(transform.position, contactRadius);
+    }
+}
