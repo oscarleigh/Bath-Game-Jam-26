@@ -15,9 +15,13 @@ MonoBehaviour:
   attackName: Attack
   damage: 10
   cooldown: 0.3
-  range: 1.5
+  range: 3
   arcAngle: 90
   targetLayers:
     serializedVersion: 2
     m_Bits: 8
-  effectPrefab: {fileID: 7303851124072234648, guid: d9b61317b08274447813480cef2c746f, type: 3}
+  effectPrefab: {fileID: 544753476425925070, guid: 4f448fcacb6a54884851f8856ea40be5, type: 3}
+  effectDuration: 0.15
+  spriteDesignRange: 7
+  effectOffset: 2
+  showDebugArc: 1
