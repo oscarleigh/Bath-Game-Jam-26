@@ -29,7 +29,7 @@ public class PlayerHealth : MonoBehaviour
         // Is any enemy touching the player?
         Collider2D enemy = Physics2D.OverlapCircle(
             transform.position, contactRadius, enemyLayers);
-        Debug.Log("Enemy found: " + (enemy != null));
+        
         if (enemy != null)
         {
             TakeDamage(contactDamage);

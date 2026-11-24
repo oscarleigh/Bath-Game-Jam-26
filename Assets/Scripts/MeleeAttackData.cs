@@ -11,6 +11,7 @@ public class MeleeAttackData : AttackData
     public override void Perform(PlayerAttack player, Vector2 direction, int finalDamage)
     {
         Vector2 playerPosition = player.transform.position;
+        DrawDebugArc(playerPosition, direction, range * player.rangeMultiplier);
 
         if (effectPrefab != null)
         {
@@ -43,4 +44,32 @@ public class MeleeAttackData : AttackData
             }
         }
     }
+
+    // Draws the real damage area: two edge lines, a direction line, and the curved edge
+    void DrawDebugArc(Vector2 origin, Vector2 direction, float radius)
+    {
+        float half = arcAngle / 2f;
+        float duration = 0.2f;
+
+        // Straight edges of the arc
+        Vector2 leftEdge = Quaternion.Euler(0, 0, half) * direction;
+        Vector2 rightEdge = Quaternion.Euler(0, 0, -half) * direction;
+        Debug.DrawLine(origin, origin + leftEdge * radius, Color.red, duration);
+        Debug.DrawLine(origin, origin + rightEdge * radius, Color.red, duration);
+
+        // Direction of the punch
+        Debug.DrawLine(origin, origin + direction * radius, Color.yellow, duration);
+
+        // Curved outer edge, drawn as short line segments
+        int segments = 20;
+        Vector2 previousPoint = origin + rightEdge * radius;
+        for (int i = 1; i <= segments; i++)
+        {
+            float angle = -half + (arcAngle * i / segments);
+            Vector2 point = origin + (Vector2)(Quaternion.Euler(0, 0, angle) * direction) * radius;
+            Debug.DrawLine(previousPoint, point, Color.red, duration);
+            previousPoint = point;
+        }
 }
+}
+
