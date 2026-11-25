@@ -20,8 +20,8 @@ MonoBehaviour:
   targetLayers:
     serializedVersion: 2
     m_Bits: 8
-  effectPrefab: {fileID: 544753476425925070, guid: 4f448fcacb6a54884851f8856ea40be5, type: 3}
+  effectPrefab: {fileID: 3877401125069171747, guid: 8e0fc53954174448c80eca232f4e2eca, type: 3}
   effectDuration: 0.15
-  spriteDesignRange: 7
-  effectOffset: 2
+  spriteDesignRange: 5
+  effectOffset: 0
   showDebugArc: 1

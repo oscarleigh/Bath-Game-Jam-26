@@ -14,4 +14,6 @@ public abstract class AttackData : ScriptableObject
     public virtual void OnRemoved(PlayerAttack player) { }
 
     public abstract void Perform(PlayerAttack player, Vector2 direction, int finalDamage);
+
+    public virtual void DrawGizmos(PlayerAttack player, Vector2 direction) { }
 }

@@ -12,6 +12,8 @@ public class PlayerAttack : MonoBehaviour
     public float rangeMultiplier = 1f;
     public float cooldownMultiplier = 1f;
 
+    Vector2 lastDirection = Vector2.right;   // used only to aim the gizmos
+
     // Remembers when each attack is next allowed to fire
     Dictionary<AttackData, float> nextAttackTimes = new Dictionary<AttackData, float>();
 
@@ -27,6 +29,8 @@ public class PlayerAttack : MonoBehaviour
     void Update()
     {
         Vector2 direction = GetAttackDirection();
+
+        if (direction != Vector2.zero) lastDirection = direction;
 
         foreach (AttackData attack in attacks)
         {
@@ -96,4 +100,15 @@ public class PlayerAttack : MonoBehaviour
     public void AddDamage(int amount)          { bonusDamage += amount; }
     public void MultiplyRange(float amount)    { rangeMultiplier *= amount; }
     public void MultiplyCooldown(float amount) { cooldownMultiplier *= amount; }  // 0.8 = 20% faster
+   
+    void OnDrawGizmos()
+    {
+        foreach (AttackData attack in attacks)
+        {
+            if (attack != null)
+            {
+                attack.DrawGizmos(this, lastDirection);
+            }
+        }
+    }
 }

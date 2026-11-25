@@ -74,4 +74,10 @@ public class AuraAttackData : AttackData
         float scale = (worldDiameter / spriteDiameter) / player.transform.lossyScale.x;
         visual.localScale = Vector3.one * scale;
     }
+    
+    public override void DrawGizmos(PlayerAttack player, Vector2 direction)
+    {
+        Gizmos.color = Color.blue;
+        Gizmos.DrawWireSphere(player.transform.position, range * player.rangeMultiplier);
+    }
 }

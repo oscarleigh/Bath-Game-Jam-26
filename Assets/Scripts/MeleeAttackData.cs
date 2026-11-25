@@ -89,4 +89,29 @@ public class MeleeAttackData : AttackData
             previousPoint = point;
         }
     }
+
+    public override void DrawGizmos(PlayerAttack player, Vector2 direction)
+    {
+        Vector3 origin = player.transform.position;
+        float radius = range * player.rangeMultiplier;
+        float half = arcAngle / 2f;
+
+        Vector3 leftEdge = Quaternion.Euler(0, 0, half) * (Vector3)direction;
+        Vector3 rightEdge = Quaternion.Euler(0, 0, -half) * (Vector3)direction;
+
+        Gizmos.color = Color.red;
+        Gizmos.DrawLine(origin, origin + leftEdge * radius);
+        Gizmos.DrawLine(origin, origin + rightEdge * radius);
+
+        // Curved outer edge
+        int segments = 20;
+        Vector3 previous = origin + rightEdge * radius;
+        for (int i = 1; i <= segments; i++)
+        {
+            float angle = -half + arcAngle * i / segments;
+            Vector3 point = origin + Quaternion.Euler(0, 0, angle) * (Vector3)direction * radius;
+            Gizmos.DrawLine(previous, point);
+            previous = point;
+        }
+    }
 }
