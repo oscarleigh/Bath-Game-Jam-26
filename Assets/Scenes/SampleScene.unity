@@ -695,6 +695,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   attacks:
   - {fileID: 11400000, guid: 16cfb47e519aa4b2ca807e2fbe6fb17c, type: 2}
+  - {fileID: 11400000, guid: 05266b5ae1fdb40f59b403d8f55e6689, type: 2}
+  - {fileID: 11400000, guid: 524d1c7f57cb2422a87b198dd7531800, type: 2}
   bonusDamage: 0
   rangeMultiplier: 1
   cooldownMultiplier: 1
