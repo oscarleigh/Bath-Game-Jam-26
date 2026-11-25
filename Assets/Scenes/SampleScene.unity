@@ -715,7 +715,7 @@ MonoBehaviour:
   maxHealth: 100
   contactDamage: 10
   invincibilityTime: 1
-  contactRadius: 1
+  contactRadius: 0.5
   enemyLayers:
     serializedVersion: 2
     m_Bits: 12
@@ -786,7 +786,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.20568895, y: 0.09141731}
+  m_Offset: {x: -0.20568895, y: 0.07666528}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -796,7 +796,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1.8227568, y: 4.4738607}
+  m_Size: {x: 1.1736746, y: 3.9132903}
   m_EdgeRadius: 0
 --- !u!212 &1509767724
 SpriteRenderer:
@@ -939,7 +939,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.20568895, y: 0.09141731}
+  m_Offset: {x: 0.030340672, y: -0.1298604}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -949,7 +949,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1.8227568, y: 4.4738607}
+  m_Size: {x: 1.2326822, y: 2.025054}
   m_EdgeRadius: 0
 --- !u!212 &1921078872
 SpriteRenderer:
