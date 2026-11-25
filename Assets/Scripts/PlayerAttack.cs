@@ -12,25 +12,37 @@ public class PlayerAttack : MonoBehaviour
     public float rangeMultiplier = 1f;
     public float cooldownMultiplier = 1f;
 
+    Vector2 lastDirection = Vector2.right;   // used only to aim the gizmos
+
     // Remembers when each attack is next allowed to fire
     Dictionary<AttackData, float> nextAttackTimes = new Dictionary<AttackData, float>();
+
+    void Start()
+    {
+        // Set up anything the attacks need (like the aura's circle)
+        foreach (AttackData attack in attacks)
+        {
+            attack.OnEquipped(this);
+        }
+}
 
     void Update()
     {
         Vector2 direction = GetAttackDirection();
 
-        // No IJKL keys held, so no attacking
-        if (direction == Vector2.zero) return;
+        if (direction != Vector2.zero) lastDirection = direction;
 
-        // Fire every attack that is off cooldown, in that direction
         foreach (AttackData attack in attacks)
         {
+            // Attacks that need a direction wait until a key is held
+            if (attack.RequiresDirection && direction == Vector2.zero) continue;
+
             if (IsReady(attack))
             {
                 Fire(attack, direction);
             }
-        }
     }
+}
 
     // Reads I, J, K, L and turns them into a direction
     Vector2 GetAttackDirection()
@@ -74,11 +86,13 @@ public class PlayerAttack : MonoBehaviour
         if (!attacks.Contains(newAttack))
         {
             attacks.Add(newAttack);
+            newAttack.OnEquipped(this);
         }
     }
 
     public void RemoveAttack(AttackData oldAttack)
     {
+        oldAttack.OnRemoved(this);
         attacks.Remove(oldAttack);
         nextAttackTimes.Remove(oldAttack);
     }
@@ -86,4 +100,15 @@ public class PlayerAttack : MonoBehaviour
     public void AddDamage(int amount)          { bonusDamage += amount; }
     public void MultiplyRange(float amount)    { rangeMultiplier *= amount; }
     public void MultiplyCooldown(float amount) { cooldownMultiplier *= amount; }  // 0.8 = 20% faster
+   
+    void OnDrawGizmos()
+    {
+        foreach (AttackData attack in attacks)
+        {
+            if (attack != null)
+            {
+                attack.DrawGizmos(this, lastDirection);
+            }
+        }
+    }
 }

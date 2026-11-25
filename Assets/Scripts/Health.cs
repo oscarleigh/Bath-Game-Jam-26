@@ -20,4 +20,12 @@ public class Health : MonoBehaviour
             Destroy(gameObject);
         }
     }
+    void OnDrawGizmos()
+    {
+        Collider2D col = GetComponent<Collider2D>();
+        if (col == null) return;
+
+        Gizmos.color = Color.green;
+        Gizmos.DrawWireCube(col.bounds.center, col.bounds.size);
+}
 }

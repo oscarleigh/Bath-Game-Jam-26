@@ -70,7 +70,7 @@ public class PlayerHealth : MonoBehaviour
     }
 
     // Shows the contact area in the Scene view when the Player is selected
-    void OnDrawGizmosSelected()
+    void OnDrawGizmos()
     {
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(transform.position, contactRadius);
