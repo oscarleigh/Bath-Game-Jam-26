@@ -3,29 +3,41 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "NewProjectile", menuName = "Attacks/Projectile Attack")]
 public class ProjectileAttackData : AttackData
 {
+    [Header("Projectile")]
     public GameObject projectilePrefab;
     public float projectileSpeed = 8f;
+    public float range = 8f;            // how far the projectile travels from where it spawns
+    public float spawnOffset = 0.5f;    // how far from the player's centre it starts
+
+    [Header("Visuals")]
+    public float rotationOffset = 0f;   // degrees: image points up = -90, left = 180, down = 90
 
     public override void Perform(PlayerAttack player, Vector2 direction, int finalDamage)
     {
         // Work out the angle of the direction, in degrees
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
 
-        // Spawn the projectile rotated to face that direction
+        // Start a little way out from the player, in the firing direction
+        Vector3 spawnPosition = player.transform.position + (Vector3)(direction * spawnOffset);
+
         GameObject projectile = Instantiate(
             projectilePrefab,
-            player.transform.position,
-            Quaternion.Euler(0, 0, angle));
+            spawnPosition,
+            Quaternion.Euler(0, 0, angle + rotationOffset));
 
-        // Send it flying in the chosen direction
+        // Distance = speed x time, so this makes it travel exactly "range" units
+        float finalRange = range * player.rangeMultiplier;
+        float lifetime = finalRange / projectileSpeed;
+
         Projectile script = projectile.GetComponent<Projectile>();
-        script.Launch(direction * projectileSpeed, finalDamage);
+        script.Launch(direction * projectileSpeed, finalDamage, lifetime);
     }
 
+    // Shows the travel path and the projectile's hitbox when Gizmos is on
     public override void DrawGizmos(PlayerAttack player, Vector2 direction)
     {
-        Vector3 start = player.transform.position;
-        Vector3 end = start + (Vector3)(direction);
+        Vector3 start = player.transform.position + (Vector3)(direction * spawnOffset);
+        Vector3 end = start + (Vector3)(direction * range * player.rangeMultiplier);
 
         // Line showing how far the shot travels
         Gizmos.color = Color.yellow;
@@ -43,7 +55,8 @@ public class ProjectileAttackData : AttackData
 
         foreach (Vector3 position in new[] { start, end })
         {
-            Gizmos.matrix = Matrix4x4.TRS(position, Quaternion.Euler(0, 0, angle), Vector3.one);
+            Gizmos.matrix = Matrix4x4.TRS(
+                position, Quaternion.Euler(0, 0, angle + rotationOffset), Vector3.one);
             Gizmos.DrawWireCube(offset, size);
         }
         Gizmos.matrix = Matrix4x4.identity;
