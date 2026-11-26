@@ -64,7 +64,7 @@ public class PlayerHealth : MonoBehaviour
         Debug.Log("Player died");
 
         // Stop the player moving and attacking
-        GetComponent<PlayerScript>().enabled = false;
+        GetComponent<PlayerMovementScript>().enabled = false;
         GetComponent<PlayerAttack>().enabled = false;
         enabled = false;
     }
