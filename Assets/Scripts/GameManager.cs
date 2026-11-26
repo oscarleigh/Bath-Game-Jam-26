@@ -33,8 +33,8 @@ public class GameManager : MonoBehaviour
 
     [Header("Escape")]
     [SerializeField] private Key escapeKey = Key.Space;
-    [Tooltip("Ignore the escape key for this long after arriving, so one press can't skip two worlds.")]
-    [SerializeField] private float escapeCooldown = 0.5f;
+    [Tooltip("Seconds after escaping before the player can escape again. The first escape is always allowed.")]
+    [SerializeField] private float escapeCooldown = 60f;
 
     [Header("Debug")]
     [Tooltip("Shows world, phase, timer and difficulty in the top-left corner during play.")]
@@ -57,6 +57,17 @@ public class GameManager : MonoBehaviour
         ? Mathf.Pow(difficultyGrowth, ApocalypseTime / difficultyPeriod)
         : 1f;
 
+    /// Seconds between escapes. Other scripts (e.g. buffs) can change this at runtime.
+    public float EscapeCooldown
+    {
+        get => escapeCooldown;
+        set => escapeCooldown = Mathf.Max(0f, value);
+    }
+
+    /// Seconds until the player can escape again (0 = ready now).
+    public float EscapeCooldownRemaining => Mathf.Max(0f, nextEscapeTime - Time.time);
+    public bool CanEscape => !isLoading && Phase != WorldPhase.None && EscapeCooldownRemaining <= 0f;
+
     // ---- Events other scripts can listen to ----
     public event Action<int> WorldEntered;        // world index
     public event Action<int> ApocalypseStarted;   // world index
@@ -64,6 +75,7 @@ public class GameManager : MonoBehaviour
 
     private bool isLoading;
     private float timeInWorld;
+    private float nextEscapeTime;
 
     // "Reload Domain" is off in this project's Play Mode settings, so statics
     // survive between play sessions. Clear it each time Play is pressed.
@@ -93,19 +105,30 @@ public class GameManager : MonoBehaviour
         }
 
         var keyboard = Keyboard.current;
-        if (keyboard != null && keyboard[escapeKey].wasPressedThisFrame && timeInWorld >= escapeCooldown)
+        if (keyboard != null && keyboard[escapeKey].wasPressedThisFrame)
         {
             EscapeWorld();
         }
     }
 
-    public void StartGame() => LoadWorld(0);
+    public void StartGame()
+    {
+        nextEscapeTime = 0f; // fresh run: escape is available straight away
+        LoadWorld(0);
+    }
 
     /// Leave the current world and go to the next one. Called by the escape key,
     /// but also public so a button/portal could call it.
     public void EscapeWorld()
     {
-        if (isLoading || Phase == WorldPhase.None) return;
+        if (!CanEscape)
+        {
+            if (!isLoading && Phase != WorldPhase.None)
+                Debug.Log($"Escape on cooldown: {EscapeCooldownRemaining:F0}s left");
+            return;
+        }
+
+        nextEscapeTime = Time.time + escapeCooldown;
 
         Debug.Log($"Escaped {CurrentWorldName} after {ApocalypseTime:F1}s of apocalypse");
         WorldEscaped?.Invoke(CurrentWorldIndex, ApocalypseTime);
@@ -159,6 +182,9 @@ public class GameManager : MonoBehaviour
         string text = Phase == WorldPhase.Survival
             ? $"{CurrentWorldName}\nSurvival: {SurvivalTimeRemaining:F0}s until apocalypse"
             : $"{CurrentWorldName}\nAPOCALYPSE: {ApocalypseTime:F0}s  (difficulty x{DifficultyMultiplier:F2})";
-        GUI.Label(new Rect(10, 10, 400, 50), text + "\n[Space] escape to next world");
+        string escape = CanEscape
+            ? "[Space] escape to next world"
+            : $"Escape ready in {EscapeCooldownRemaining:F0}s";
+        GUI.Label(new Rect(10, 10, 400, 60), text + "\n" + escape);
     }
 }
