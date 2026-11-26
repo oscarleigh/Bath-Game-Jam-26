@@ -25,19 +25,28 @@ public class ProjectileAttackData : AttackData
             spawnPosition,
             Quaternion.Euler(0, 0, angle + rotationOffset));
 
+        // Bigger projectile from size upgrades (the hitbox grows with it)
+        projectile.transform.localScale *= RunStats.projectileSizeMultiplier;
+
         // Distance = speed x time, so this makes it travel exactly "range" units
-        float finalRange = range * player.rangeMultiplier;
+        float finalRange = FinalRange(player);
         float lifetime = finalRange / projectileSpeed;
 
         Projectile script = projectile.GetComponent<Projectile>();
         script.Launch(direction * projectileSpeed, finalDamage, lifetime);
     }
 
+    // Base range x every range upgrade (global + projectile-only)
+    float FinalRange(PlayerAttack player)
+    {
+        return range * player.rangeMultiplier * RunStats.projectileRangeMultiplier;
+    }
+
     // Shows the travel path and the projectile's hitbox when Gizmos is on
     public override void DrawGizmos(PlayerAttack player, Vector2 direction)
     {
         Vector3 start = player.transform.position + (Vector3)(direction * spawnOffset);
-        Vector3 end = start + (Vector3)(direction * range * player.rangeMultiplier);
+        Vector3 end = start + (Vector3)(direction * FinalRange(player));
 
         // Line showing how far the shot travels
         Gizmos.color = Color.yellow;
@@ -49,7 +58,7 @@ public class ProjectileAttackData : AttackData
         if (box == null) return;
 
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-        Vector3 scale = projectilePrefab.transform.localScale;
+        Vector3 scale = projectilePrefab.transform.localScale * RunStats.projectileSizeMultiplier;
         Vector3 size = new Vector3(box.size.x * scale.x, box.size.y * scale.y, 0f);
         Vector3 offset = new Vector3(box.offset.x * scale.x, box.offset.y * scale.y, 0f);
 

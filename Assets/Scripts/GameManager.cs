@@ -114,6 +114,7 @@ public class GameManager : MonoBehaviour
     public void StartGame()
     {
         nextEscapeTime = 0f; // fresh run: escape is available straight away
+        RunStats.Reset();    // fresh run: no upgrades yet
         LoadWorld(0);
     }
 
@@ -134,9 +135,20 @@ public class GameManager : MonoBehaviour
         WorldEscaped?.Invoke(CurrentWorldIndex, ApocalypseTime);
 
         int next = CurrentWorldIndex + 1;
-        if (next < worldScenes.Length) LoadWorld(next);
-        else if (loopWorlds) LoadWorld(0);
-        else ReturnToMenu();
+        Action goToNextWorld = () =>
+        {
+            if (next < worldScenes.Length) LoadWorld(next);
+            else if (loopWorlds) LoadWorld(0);
+            else ReturnToMenu();
+        };
+
+        // Let the player pick an upgrade first, then move on once they've chosen
+        if (UpgradeScreen.Instance != null)
+        {
+            Phase = WorldPhase.None; // stops the timer and escape key while choosing
+            UpgradeScreen.Instance.Show(goToNextWorld);
+        }
+        else goToNextWorld();
     }
 
     public void ReturnToMenu()

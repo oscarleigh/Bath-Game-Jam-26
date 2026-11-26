@@ -8,7 +8,7 @@ public class PlayerMovementScript : MonoBehaviour
 
     void Start()
     {
-        
+        playerSpeed *= RunStats.moveSpeedMultiplier;   // from speed upgrades
     }
 
     void Update()

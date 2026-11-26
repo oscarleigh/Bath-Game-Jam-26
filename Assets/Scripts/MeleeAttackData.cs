@@ -20,7 +20,7 @@ public class MeleeAttackData : AttackData
     public override void Perform(PlayerAttack player, Vector2 direction, int finalDamage)
     {
         Vector2 playerPosition = player.transform.position;
-        float finalRange = range * player.rangeMultiplier;
+        float finalRange = FinalRange(player);
 
         SpawnEffect(playerPosition, direction, finalRange);
 
@@ -51,6 +51,12 @@ public class MeleeAttackData : AttackData
         }
     }
 
+    // Base range x every range upgrade (global + slash-only)
+    float FinalRange(PlayerAttack player)
+    {
+        return range * player.rangeMultiplier * RunStats.meleeRangeMultiplier;
+    }
+
     // Spawns your art, rotated to the swing direction and scaled to the real range
     void SpawnEffect(Vector2 origin, Vector2 direction, float finalRange)
     {
@@ -59,8 +65,12 @@ public class MeleeAttackData : AttackData
 
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
 
+        // How much bigger than normal the range is. The offset grows by the same amount,
+        // so the whole slash scales out from the player and stays matched to the hit area.
+        float growth = finalRange / range;
+
         GameObject effect = Instantiate(
-            effectPrefab, origin + direction * effectOffset, Quaternion.Euler(0, 0, angle));
+            effectPrefab, origin + direction * effectOffset * growth, Quaternion.Euler(0, 0, angle));
 
         effect.transform.localScale = Vector3.one * (finalRange / spriteDesignRange);
 
@@ -93,7 +103,7 @@ public class MeleeAttackData : AttackData
     public override void DrawGizmos(PlayerAttack player, Vector2 direction)
     {
         Vector3 origin = player.transform.position;
-        float radius = range * player.rangeMultiplier;
+        float radius = FinalRange(player);
         float half = arcAngle / 2f;
 
         Vector3 leftEdge = Quaternion.Euler(0, 0, half) * (Vector3)direction;
