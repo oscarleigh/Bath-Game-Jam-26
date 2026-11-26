@@ -20,6 +20,7 @@ public class PlayerHealth : MonoBehaviour
     SpriteRenderer spriteRenderer;
 
     public bool IsDead => currentHealth <= 0;
+    public int CurrentHealth => currentHealth; // for the HUD
     public bool IsInvincible => Time.time < invincibleUntil;
 
     void Awake()

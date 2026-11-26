@@ -95,8 +95,16 @@ public class GameManager : MonoBehaviour
 
     /// Seconds until the player can escape again (0 = ready now).
     public float EscapeCooldownRemaining => Mathf.Max(0f, nextEscapeTime - Time.time);
-    public bool CanEscape => !isLoading && Phase != WorldPhase.None && EscapeCooldownRemaining <= 0f
-        && !(UpgradeScreen.Instance != null && UpgradeScreen.Instance.IsShowing); // not mid-choice
+    public bool CanEscape => IsGameplayActive && EscapeCooldownRemaining <= 0f;
+
+    /// True while the Player is actually playing: in a world, alive, not loading,
+    /// not paused, and not choosing an upgrade. Things like escaping and level-up
+    /// screens wait for this.
+    public bool IsGameplayActive =>
+        !isLoading
+        && (Phase == WorldPhase.Survival || Phase == WorldPhase.Apocalypse)
+        && !(UpgradeScreen.Instance != null && UpgradeScreen.Instance.IsShowing)
+        && !(PauseMenu.Instance != null && PauseMenu.Instance.IsPaused);
 
     /// The Player in the current world (null in the menu).
     public GameObject CurrentPlayer { get; private set; }

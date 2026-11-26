@@ -98,13 +98,10 @@ public class PlayerStats : MonoBehaviour
         UpgradeScreen.Instance.Show(null, false, $"LEVEL {Level - pendingLevelUps}!");
     }
 
-    // Only while actually playing: not loading, not dead, not already choosing
+    // Only while actually playing: not loading, dead, paused or already choosing
     private bool CanShowLevelUp()
     {
-        if (UpgradeScreen.Instance == null || UpgradeScreen.Instance.IsShowing) return false;
-        if (GameOverScreen.Instance != null && GameOverScreen.Instance.IsShowing) return false;
-
-        GameManager gm = GameManager.Instance;
-        return gm != null && (gm.Phase == WorldPhase.Survival || gm.Phase == WorldPhase.Apocalypse);
+        return UpgradeScreen.Instance != null
+            && GameManager.Instance != null && GameManager.Instance.IsGameplayActive;
     }
 }

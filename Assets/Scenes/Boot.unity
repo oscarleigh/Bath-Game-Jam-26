@@ -178,7 +178,7 @@ MonoBehaviour:
   worldDifficultyGrowth: 1.4
   escapeKey: 1
   escapeCooldown: 60
-  showDebugOverlay: 1
+  showDebugOverlay: 0
 --- !u!114 &703447842
 MonoBehaviour:
   m_ObjectHideFlags: 0
