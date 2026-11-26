@@ -17,8 +17,18 @@ public class PlayerHealth : MonoBehaviour
 
     void Start()
     {
-        maxHealth += RunStats.bonusMaxHealth;   // from +max HP upgrades
-        currentHealth = maxHealth;
+        if (PlayerStats.Instance != null)
+        {
+            // Spawned by the GameManager: carry on with this run's health
+            maxHealth = PlayerStats.Instance.MaxHealth;
+            currentHealth = PlayerStats.Instance.CurrentHealth;
+        }
+        else
+        {
+            // No Boot scene (e.g. testing in SampleScene): use the Inspector values
+            maxHealth += RunStats.bonusMaxHealth;   // from +max HP upgrades
+            currentHealth = maxHealth;
+        }
         UpdateText();
     }
 
@@ -40,6 +50,7 @@ public class PlayerHealth : MonoBehaviour
     public void TakeDamage(int amount)
     {
         currentHealth -= amount;
+        SaveHealth();
 
         // Start the 1 second buffer
         invincibleUntil = Time.time + invincibilityTime;
@@ -57,7 +68,14 @@ public class PlayerHealth : MonoBehaviour
     {
         maxHealth += amount;
         currentHealth += amount;
+        SaveHealth();
         UpdateText();
+    }
+
+    // Keep PlayerStats (in Boot) up to date so the next world's Player has this health
+    void SaveHealth()
+    {
+        if (PlayerStats.Instance != null) PlayerStats.Instance.SetCurrentHealth(currentHealth);
     }
 
     void UpdateText()
