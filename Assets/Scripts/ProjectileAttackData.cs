@@ -9,10 +9,25 @@ public class ProjectileAttackData : AttackData
     public float range = 8f;            // how far the projectile travels from where it spawns
     public float spawnOffset = 0.5f;    // how far from the player's centre it starts
 
+    [Header("Multi-shot")]
+    public float spreadAngle = 15f;     // degrees between shots when you have Triple Shot etc.
+
     [Header("Visuals")]
     public float rotationOffset = 0f;   // degrees: image points up = -90, left = 180, down = 90
 
     public override void Perform(PlayerAttack player, Vector2 direction, int finalDamage)
+    {
+        // 1 shot normally, more with Triple Shot. They fan out around the aim direction.
+        int count = 1 + RunStats.extraProjectiles;
+        for (int i = 0; i < count; i++)
+        {
+            float offset = (i - (count - 1) / 2f) * spreadAngle;
+            Vector2 shotDirection = Quaternion.Euler(0, 0, offset) * direction;
+            FireOne(player, shotDirection, finalDamage);
+        }
+    }
+
+    void FireOne(PlayerAttack player, Vector2 direction, int finalDamage)
     {
         // Work out the angle of the direction, in degrees
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
@@ -33,7 +48,7 @@ public class ProjectileAttackData : AttackData
         float lifetime = finalRange / projectileSpeed;
 
         Projectile script = projectile.GetComponent<Projectile>();
-        script.Launch(direction * projectileSpeed, finalDamage, lifetime);
+        script.Launch(direction * projectileSpeed, finalDamage, lifetime, RunStats.piercingProjectiles);
     }
 
     // Base range x every range upgrade (global + projectile-only)

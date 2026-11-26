@@ -1,12 +1,16 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Projectile : MonoBehaviour
 {
     int damage;
+    bool piercing;                                     // goes through enemies instead of stopping
+    HashSet<Health> alreadyHit = new HashSet<Health>(); // so a piercing shot hits each enemy once
 
-    public void Launch(Vector2 velocity, int damageAmount, float lifetime)
+    public void Launch(Vector2 velocity, int damageAmount, float lifetime, bool pierce = false)
     {
         damage = damageAmount;
+        piercing = pierce;
         GetComponent<Rigidbody2D>().linearVelocity = velocity;
 
         // Distance = speed x time, so it travels exactly "range" units
@@ -16,10 +20,11 @@ public class Projectile : MonoBehaviour
     void OnTriggerEnter2D(Collider2D other)
     {
         Health health = other.GetComponent<Health>();
-        if (health != null)
+        if (health != null && !alreadyHit.Contains(health))
         {
+            alreadyHit.Add(health);
             health.TakeDamage(damage);
-            Destroy(gameObject);
+            if (!piercing) Destroy(gameObject);
         }
     }
 
