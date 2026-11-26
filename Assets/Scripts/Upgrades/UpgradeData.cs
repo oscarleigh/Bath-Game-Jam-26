@@ -16,7 +16,9 @@ public enum UpgradeType
     UnlockAttack,     // gives the player Target Attack as a new weapon
     ExtraProjectiles, // more projectiles per shot            amount 2   = 1 -> 3 (Triple Shot)
     PiercingShots,    // projectiles go through enemies
-    TwinSlash         // slash in front AND behind
+    TwinSlash,        // slash in front AND behind
+    ExtraBlades,      // more Orbiting Blades                amount 3 = +3 blades (Blade Storm)
+    ExtraChains       // more Chain Lightning jumps          amount 4 = +4 jumps (Thunderstorm)
 }
 
 // One upgrade = one asset. Right-click in the Project window:
@@ -90,6 +92,14 @@ public class UpgradeData : ScriptableObject
                 return "Projectiles go through enemies";
             case UpgradeType.TwinSlash:
                 return "Also slash behind you";
+            case UpgradeType.ExtraBlades:
+                OrbitAttackData orbit = targetAttack as OrbitAttackData;
+                int blades = (orbit != null ? orbit.bladeCount : 0) + RunStats.extraBlades;
+                return "Blades " + blades + " -> " + (blades + Mathf.RoundToInt(amount));
+            case UpgradeType.ExtraChains:
+                LightningAttackData lightning = targetAttack as LightningAttackData;
+                int jumps = (lightning != null ? lightning.chains : 0) + RunStats.extraChains;
+                return "Chain jumps " + jumps + " -> " + (jumps + Mathf.RoundToInt(amount));
         }
         return "";
     }
@@ -114,6 +124,8 @@ public class UpgradeData : ScriptableObject
             case UpgradeType.ExtraProjectiles: RunStats.extraProjectiles += Mathf.RoundToInt(amount); break;
             case UpgradeType.PiercingShots:    RunStats.piercingProjectiles = true; break;
             case UpgradeType.TwinSlash:        RunStats.twinSlash = true; break;
+            case UpgradeType.ExtraBlades:      RunStats.extraBlades += Mathf.RoundToInt(amount); break;
+            case UpgradeType.ExtraChains:      RunStats.extraChains += Mathf.RoundToInt(amount); break;
         }
     }
 

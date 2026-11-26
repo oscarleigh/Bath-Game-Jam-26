@@ -19,6 +19,8 @@ public static class RunStats
     public static int extraProjectiles = 0;             // Triple Shot = +2
     public static bool piercingProjectiles = false;     // go through enemies
     public static bool twinSlash = false;               // also slash behind you
+    public static int extraBlades = 0;                  // Blade Storm
+    public static int extraChains = 0;                  // Thunderstorm
 
     // ---- Weapons the player owns this run ----
     // Filled from the Player's Attacks list the first time a Player spawns,
@@ -77,6 +79,8 @@ public static class RunStats
         extraProjectiles = 0;
         piercingProjectiles = false;
         twinSlash = false;
+        extraBlades = 0;
+        extraChains = 0;
         ownedAttacks.Clear();
         attacksInitialized = false;
         attackDamageMultipliers.Clear();
