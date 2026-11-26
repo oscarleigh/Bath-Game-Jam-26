@@ -19,6 +19,7 @@ GameObject:
   - component: {fileID: 1007735886266721733}
   - component: {fileID: 181502700918947658}
   - component: {fileID: 4796315267687109515}
+  - component: {fileID: 1890046104869603573}
   m_Layer: 3
   m_Name: Boss_BigTung
   m_TagString: Untagged
@@ -295,3 +296,22 @@ MonoBehaviour:
   xpValue: 25
   healthPrefab: {fileID: 1416050453727489309, guid: e274feab891a14b23945d3faa9baf2c5, type: 3}
   healthDropChance: 0
+--- !u!114 &1890046104869603573
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6924902604913789441}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe1a41d0bb59b47408b2f85a00cfbff8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyFeedback
+  flashColor: {r: 1, g: 0.35, b: 0.35, a: 1}
+  flashSeconds: 0.08
+  showDamageNumbers: 1
+  burstColor: {r: 0.75, g: 0.55, b: 1, a: 1}
+  burstPieces: 28
+  burstSize: 2.5
+  deathShake: 0.6

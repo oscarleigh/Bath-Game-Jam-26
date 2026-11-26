@@ -91,7 +91,8 @@ public class EnemyShooter : MonoBehaviour
 
     void Shoot(Vector2 direction)
     {
-        EnemyBullet bullet = Instantiate(bulletPrefab, transform.position, Quaternion.identity);
+        // Reuse a finished bullet if there is one (much cheaper than creating a new one)
+        EnemyBullet bullet = PrefabPool.Get(bulletPrefab, transform.position);
         bullet.Launch(direction * bulletSpeed, damage, bulletLifetime);
     }
 

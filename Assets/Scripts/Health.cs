@@ -14,6 +14,9 @@ public class Health : MonoBehaviour
     //   health.Died += MyMethod;
     public event Action<Health> Died;
 
+    // Every time it takes damage (with how much). Used for hit flashes and damage numbers.
+    public event Action<Health, int> Damaged;
+
     public int CurrentHealth => currentHealth;
     public bool IsDead => dead;
 
@@ -40,6 +43,7 @@ public class Health : MonoBehaviour
 
         currentHealth -= amount;
         if (logDamage) Debug.Log(gameObject.name + " took " + amount + " damage, " + currentHealth + " left");
+        Damaged?.Invoke(this, amount);
 
         if (currentHealth <= 0)
         {

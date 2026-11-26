@@ -71,6 +71,8 @@ public class PlayerHealth : MonoBehaviour
         if (IsInvincible || IsDead) return;
 
         currentHealth -= amount;
+        CameraFollow.Shake(0.25f);
+        SoundManager.Play(Sound.PlayerHurt);
         SaveHealth();
 
         // Start the 1 second buffer

@@ -162,6 +162,15 @@ public class GameManager : MonoBehaviour
         {
             EscapeWorld();
         }
+
+        // Testing shortcut, only inside the Unity Editor (never in a real build):
+        // F1 skips the rest of the survival timer, straight to apocalypse and the boss
+        if (Application.isEditor && keyboard != null && keyboard.f1Key.wasPressedThisFrame
+            && Phase == WorldPhase.Survival && IsGameplayActive)
+        {
+            Debug.Log("F1: skipping to apocalypse (Editor testing shortcut)");
+            timeInWorld = survivalDuration;
+        }
     }
 
     public void StartGame()

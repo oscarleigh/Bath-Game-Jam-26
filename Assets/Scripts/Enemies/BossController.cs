@@ -53,8 +53,11 @@ public class BossController : MonoBehaviour
         {
             enraged = true;
             foreach (EnemyShooter attack in attacks) attack.FireRateMultiplier *= enragedFireRate;
+            // Through EnemyFeedback if there is one, so its hit flash doesn't undo the tint
+            EnemyFeedback feedback = GetComponent<EnemyFeedback>();
             SpriteRenderer sr = GetComponent<SpriteRenderer>();
-            if (sr != null) sr.color = enragedTint;
+            if (feedback != null) feedback.SetBaseColor(enragedTint);
+            else if (sr != null) sr.color = enragedTint;
         }
     }
 

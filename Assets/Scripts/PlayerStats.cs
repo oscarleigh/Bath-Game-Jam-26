@@ -95,6 +95,7 @@ public class PlayerStats : MonoBehaviour
         if (pendingLevelUps <= 0 || !CanShowLevelUp()) return;
 
         pendingLevelUps--;
+        SoundManager.Play(Sound.LevelUp);
         UpgradeScreen.Instance.Show(null, false, $"LEVEL {Level - pendingLevelUps}!");
     }
 

@@ -25,5 +25,6 @@ public class XpGem : Pickup
     protected override void Collect(Transform player)
     {
         if (PlayerStats.Instance != null) PlayerStats.Instance.AddXp(value);
+        SoundManager.Play(Sound.XpPickup);
     }
 }

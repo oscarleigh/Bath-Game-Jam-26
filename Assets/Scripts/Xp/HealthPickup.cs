@@ -19,5 +19,6 @@ public class HealthPickup : Pickup
     {
         PlayerHealth health = player.GetComponent<PlayerHealth>();
         if (health != null) health.Heal(healAmount);
+        SoundManager.Play(Sound.HealthPickup);
     }
 }
