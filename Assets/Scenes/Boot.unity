@@ -129,6 +129,7 @@ GameObject:
   m_Component:
   - component: {fileID: 703447840}
   - component: {fileID: 703447841}
+  - component: {fileID: 703447842}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -167,15 +168,35 @@ MonoBehaviour:
   worldScenes:
   - BrainrotWorld
   - MovieWorld
-  loopWorlds: 1
+  - World3
+  - World4
+  - World5
   playerPrefab: {fileID: 515243685672179124, guid: c7bf26b353105cb43b775bb5466768d5, type: 3}
-  survivalDuration: 10
+  survivalDuration: 300
   difficultyGrowth: 2
   difficultyPeriod: 60
+  worldDifficultyGrowth: 1.4
   escapeKey: 1
   escapeCooldown: 60
-  largeUpgradeEvery: 3
-  showDebugOverlay: 1
+  showDebugOverlay: 0
+--- !u!114 &703447842
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 703447839}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81364191dc3841240989305d38e1aba4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStats
+  baseMaxHealth: 100
+  baseMoveSpeed: 5
+  healOnNewWorld: 0
+  firstLevelXp: 5
+  extraXpPerLevel: 5
+  baseMagnetRange: 2.5
 --- !u!1 &885439484
 GameObject:
   m_ObjectHideFlags: 0

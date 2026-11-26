@@ -20,5 +20,14 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Worlds/MovieWorld.unity
     guid: 6b2b1f1cf64ae03459799992aaebf88b
+  - enabled: 1
+    path: Assets/Scenes/Worlds/World3.unity
+    guid: 560f2154666354d39bb53ab4c80d0218
+  - enabled: 1
+    path: Assets/Scenes/Worlds/World4.unity
+    guid: 8c94eb10415d9479e8fbdd750a4358bc
+  - enabled: 1
+    path: Assets/Scenes/Worlds/World5.unity
+    guid: 705436cadc57f4ed5b381e51db7c430d
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

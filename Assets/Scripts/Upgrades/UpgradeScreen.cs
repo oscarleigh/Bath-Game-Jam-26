@@ -96,9 +96,23 @@ public class UpgradeScreen : MonoBehaviour
         }
     }
 
-    // GameManager calls this when you escape a world. large = the epic version.
-    public void Show(Action whenPicked, bool large = false)
+    public bool IsShowing => panel != null && panel.activeSelf;
+
+    // Screens asked for while one is already open wait here, then show in order
+    // (e.g. the boss dies while you're choosing a level-up upgrade)
+    readonly Queue<(Action whenPicked, bool large, string title)> waiting = new Queue<(Action, bool, string)>();
+
+    // PlayerStats calls this on level up, GameManager when a boss dies.
+    // large = the epic version (boss reward).
+    // title = optional heading, e.g. "LEVEL 3!" (leave out for the normal one).
+    public void Show(Action whenPicked, bool large = false, string title = null)
     {
+        if (IsShowing)
+        {
+            waiting.Enqueue((whenPicked, large, title));
+            return;
+        }
+
         List<UpgradeData> pool = Available(large ? largeUpgrades : smallUpgrades);
 
         // Nothing large left to offer (you've got everything)? Give a small one instead.
@@ -119,6 +133,12 @@ public class UpgradeScreen : MonoBehaviour
         showingLarge = large;
         shownTime = Time.unscaledTime;
         ApplyStyle(large);
+        subheading.text = large ? "Choose your power" : "Choose an upgrade";
+        if (!string.IsNullOrEmpty(title))
+        {
+            heading.text = title;
+            subheading.gameObject.SetActive(true); // "Choose an upgrade" under the custom title
+        }
 
         // Pick random upgrades with no repeats
         for (int i = 0; i < CardCount; i++)
@@ -146,6 +166,13 @@ public class UpgradeScreen : MonoBehaviour
         panel.SetActive(false);
         Time.timeScale = 1f;
         onPicked?.Invoke();
+
+        // Another screen was waiting? Show it now.
+        if (waiting.Count > 0)
+        {
+            var next = waiting.Dequeue();
+            Show(next.whenPicked, next.large, next.title);
+        }
     }
 
     static List<UpgradeData> Available(List<UpgradeData> all)

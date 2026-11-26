@@ -12,8 +12,21 @@ public class PlayerHealth : MonoBehaviour
 
     public TextMeshPro healthText;         // the text shown below the player
 
+    [Tooltip("How fast the Player blinks while invincible after a hit (blinks per second).")]
+    public float blinkRate = 12f;
+
     int currentHealth;
     float invincibleUntil = 0f;
+    SpriteRenderer spriteRenderer;
+
+    public bool IsDead => currentHealth <= 0;
+    public int CurrentHealth => currentHealth; // for the HUD
+    public bool IsInvincible => Time.time < invincibleUntil;
+
+    void Awake()
+    {
+        spriteRenderer = GetComponent<SpriteRenderer>();
+    }
 
     void Start()
     {
@@ -34,8 +47,12 @@ public class PlayerHealth : MonoBehaviour
 
     void Update()
     {
+        // Blink while invincible, so you can see you just got hit
+        if (spriteRenderer != null)
+            spriteRenderer.enabled = !IsInvincible || Mathf.Repeat(Time.time * blinkRate, 1f) < 0.5f;
+
         // Still in the 1 second buffer? Ignore enemies.
-        if (Time.time < invincibleUntil) return;
+        if (IsInvincible) return;
 
         // Is any enemy touching the player?
         Collider2D enemy = Physics2D.OverlapCircle(
@@ -47,9 +64,15 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
+    // Enemies touching you and enemy bullets both call this.
+    // Does nothing during the invincibility buffer after a hit, or once dead.
     public void TakeDamage(int amount)
     {
+        if (IsInvincible || IsDead) return;
+
         currentHealth -= amount;
+        CameraFollow.Shake(0.25f);
+        SoundManager.Play(Sound.PlayerHurt);
         SaveHealth();
 
         // Start the 1 second buffer
@@ -61,6 +84,17 @@ public class PlayerHealth : MonoBehaviour
         {
             Die();
         }
+    }
+
+    public bool IsFullHealth => currentHealth >= maxHealth;
+
+    // Health pickups call this. Can't go above max health, and can't revive the dead.
+    public void Heal(int amount)
+    {
+        if (IsDead) return;
+        currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
+        SaveHealth();
+        UpdateText();
     }
 
     // Used by +max HP upgrades. Also heals by the same amount.
@@ -94,6 +128,12 @@ public class PlayerHealth : MonoBehaviour
         GetComponent<PlayerMovementScript>().enabled = false;
         GetComponent<PlayerAttack>().enabled = false;
         enabled = false;
+
+        // Don't leave the sprite hidden if we died mid-blink
+        if (spriteRenderer != null) spriteRenderer.enabled = true;
+
+        // Tell the GameManager, which stops the world and shows the game over screen
+        if (GameManager.Instance != null) GameManager.Instance.OnPlayerDied();
     }
 
     // Shows the contact area in the Scene view when the Player is selected

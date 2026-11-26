@@ -5,7 +5,7 @@ using UnityEngine;
 // which reads its numbers from here when it spawns and writes its health back.
 //
 // Upgrades are still stored in RunStats. This holds the BASE stats (set in the
-// Inspector) and the player's current health, and combines the two.
+// Inspector), the player's current health, and their XP and level.
 public class PlayerStats : MonoBehaviour
 {
     public static PlayerStats Instance { get; private set; }
@@ -18,12 +18,29 @@ public class PlayerStats : MonoBehaviour
     [Tooltip("Fully heal the player when they arrive in a new world. If off, damage carries over.")]
     [SerializeField] private bool healOnNewWorld = false;
 
+    [Header("XP and levelling")]
+    [Tooltip("XP needed to go from level 1 to level 2.")]
+    [SerializeField] private int firstLevelXp = 5;
+    [Tooltip("How much more XP each level after that needs. 5 = 5, 10, 15, 20...")]
+    [SerializeField] private int extraXpPerLevel = 5;
+    [Tooltip("XP gems within this many world units fly to the Player.")]
+    [SerializeField] private float baseMagnetRange = 2.5f;
+
     // Final stats = base + upgrades from RunStats
     public int MaxHealth => baseMaxHealth + RunStats.bonusMaxHealth;
     public float MoveSpeed => baseMoveSpeed * RunStats.moveSpeedMultiplier;
+    public float MagnetRange => baseMagnetRange;
 
     public int CurrentHealth { get; private set; }
     public bool IsDead => CurrentHealth <= 0;
+
+    public int Level { get; private set; } = 1;
+    public int Xp { get; private set; }               // XP towards the NEXT level (goes back to 0 on level up)
+    public int XpToNextLevel => firstLevelXp + (Level - 1) * extraXpPerLevel;
+
+    // Level ups that haven't had their upgrade screen yet (several can stack up
+    // if you grab lots of XP at once)
+    int pendingLevelUps;
 
     // Domain Reload is off in this project, so clear the static on each Play
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -40,6 +57,9 @@ public class PlayerStats : MonoBehaviour
     public void ResetForNewRun()
     {
         CurrentHealth = MaxHealth;
+        Level = 1;
+        Xp = 0;
+        pendingLevelUps = 0;
     }
 
     // Called by GameManager just before a Player is spawned in a world
@@ -53,5 +73,36 @@ public class PlayerStats : MonoBehaviour
     public void SetCurrentHealth(int health)
     {
         CurrentHealth = Mathf.Clamp(health, 0, MaxHealth);
+    }
+
+    // XP gems call this when the Player picks them up
+    public void AddXp(int amount)
+    {
+        Xp += amount;
+
+        // "while", not "if": one big gem could be worth more than one level
+        while (Xp >= XpToNextLevel)
+        {
+            Xp -= XpToNextLevel;
+            Level++;
+            pendingLevelUps++;
+        }
+    }
+
+    // Each frame: if a level up is waiting and it's a good moment, show the upgrade screen
+    private void Update()
+    {
+        if (pendingLevelUps <= 0 || !CanShowLevelUp()) return;
+
+        pendingLevelUps--;
+        SoundManager.Play(Sound.LevelUp);
+        UpgradeScreen.Instance.Show(null, false, $"LEVEL {Level - pendingLevelUps}!");
+    }
+
+    // Only while actually playing: not loading, dead, paused or already choosing
+    private bool CanShowLevelUp()
+    {
+        return UpgradeScreen.Instance != null
+            && GameManager.Instance != null && GameManager.Instance.IsGameplayActive;
     }
 }
