@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class PlayerScript : MonoBehaviour
+public class PlayerMovementScript : MonoBehaviour
 {
     public CharacterController characterController;
     public float playerSpeed = 5f;
