@@ -1,10 +1,13 @@
 fileFormatVersion: 2
-guid: 2f40f9d91a2a14131aa7978c621b19e0
+guid: 212b7b069dadd4f678a95dcf851f5d6e
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -2692512045688553936
-    second: white_slash_arc_0
+      213: -7661363146118546210
+    second: skibidi_0
+  - first:
+      213: -2438068535462375050
+    second: skibidi_1
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -46,12 +49,12 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 2
+  spriteMode: 1
   spriteExtrude: 1
-  spriteMeshType: 1
+  spriteMeshType: 0
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 300
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -115,13 +118,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: white_slash_arc_0
+      name: skibidi_0
       rect:
         serializedVersion: 2
-        x: 248
-        y: 19
-        width: 527
-        height: 987
+        x: 249
+        y: 86
+        width: 565
+        height: 721
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +133,30 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 03ef54b5f8642aad0800000000000000
-      internalID: -2692512045688553936
+      spriteID: edcb55c6fce5da590800000000000000
+      internalID: -7661363146118546210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skibidi_1
+      rect:
+        serializedVersion: 2
+        x: 831
+        y: 537
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67155bd959d3a2ed0800000000000000
+      internalID: -2438068535462375050
       vertices: []
       indices: 
       edges: []
@@ -140,7 +165,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
     vertices: []
     indices: 
@@ -150,7 +175,8 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      white_slash_arc_0: -2692512045688553936
+      skibidi_0: -7661363146118546210
+      skibidi_1: -2438068535462375050
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

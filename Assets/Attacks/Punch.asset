@@ -14,14 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MeleeAttackData
   attackName: Attack
   damage: 10
-  cooldown: 0.3
+  cooldown: 0.2
   range: 3
   arcAngle: 90
   targetLayers:
     serializedVersion: 2
     m_Bits: 8
-  effectPrefab: {fileID: 3877401125069171747, guid: 8e0fc53954174448c80eca232f4e2eca, type: 3}
+  effectPrefab: {fileID: 6441436276276477529, guid: 34da9309020c3442f95203798e80c476, type: 3}
   effectDuration: 0.15
-  spriteDesignRange: 5
-  effectOffset: 0
+  spriteDesignRange: 7
+  effectOffset: 2
   showDebugArc: 1

@@ -4,12 +4,13 @@ public class Projectile : MonoBehaviour
 {
     int damage;
 
-    public void Launch(Vector2 velocity, int damageAmount)
+    public void Launch(Vector2 velocity, int damageAmount, float lifetime)
     {
         damage = damageAmount;
         GetComponent<Rigidbody2D>().linearVelocity = velocity;
 
-        Destroy(gameObject, 5f);
+        // Distance = speed x time, so it travels exactly "range" units
+        Destroy(gameObject, lifetime);
     }
 
     void OnTriggerEnter2D(Collider2D other)
@@ -21,6 +22,7 @@ public class Projectile : MonoBehaviour
             Destroy(gameObject);
         }
     }
+
     // Draws the projectile's hitbox in red in the Scene view
     void OnDrawGizmos()
     {
@@ -31,4 +33,3 @@ public class Projectile : MonoBehaviour
         Gizmos.DrawWireCube(col.bounds.center, col.bounds.size);
     }
 }
-

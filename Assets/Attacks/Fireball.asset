@@ -17,3 +17,6 @@ MonoBehaviour:
   cooldown: 1
   projectilePrefab: {fileID: 5667066206989697216, guid: 8ee4104a9d6ed4d5b82d47189757c7fc, type: 3}
   projectileSpeed: 8
+  range: 10
+  spawnOffset: 2
+  rotationOffset: 0
