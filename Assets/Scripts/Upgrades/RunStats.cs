@@ -5,6 +5,7 @@ using System.Collections.Generic;
 // spawns a brand new Player. The Player reads from here when it spawns.
 public static class RunStats
 {
+    // ---- Small upgrades ----
     public static float allDamageMultiplier = 1f;
     public static float rangeMultiplier = 1f;
     public static float cooldownMultiplier = 1f;    // lower = attacks faster
@@ -14,8 +15,24 @@ public static class RunStats
     public static float meleeRangeMultiplier = 1f;      // slash / punch
     public static float projectileSizeMultiplier = 1f;
 
+    // ---- Large upgrades (evolutions) ----
+    public static int extraProjectiles = 0;             // Triple Shot = +2
+    public static bool piercingProjectiles = false;     // go through enemies
+    public static bool twinSlash = false;               // also slash behind you
+    public static int extraBlades = 0;                  // Blade Storm
+    public static int extraChains = 0;                  // Thunderstorm
+
+    // ---- Weapons the player owns this run ----
+    // Filled from the Player's Attacks list the first time a Player spawns,
+    // then new weapons from large upgrades get added here.
+    public static List<AttackData> ownedAttacks = new List<AttackData>();
+    public static bool attacksInitialized = false;
+
     // Damage multipliers for one specific attack (e.g. only the Fireball)
     static Dictionary<AttackData, float> attackDamageMultipliers = new Dictionary<AttackData, float>();
+
+    // Upgrades already picked (so "only once" upgrades don't show again)
+    static HashSet<UpgradeData> takenUpgrades = new HashSet<UpgradeData>();
 
     public static float GetAttackDamageMultiplier(AttackData attack)
     {
@@ -28,6 +45,16 @@ public static class RunStats
     {
         attackDamageMultipliers[attack] = GetAttackDamageMultiplier(attack) * amount;
     }
+
+    public static bool Owns(AttackData attack) { return ownedAttacks.Contains(attack); }
+
+    public static void AddOwnedAttack(AttackData attack)
+    {
+        if (attack != null && !ownedAttacks.Contains(attack)) ownedAttacks.Add(attack);
+    }
+
+    public static bool HasTaken(UpgradeData upgrade) { return takenUpgrades.Contains(upgrade); }
+    public static void MarkTaken(UpgradeData upgrade) { takenUpgrades.Add(upgrade); }
 
     // Runs every time you press Play, so upgrades never carry over between test runs
     // (needed because this project has Domain Reload turned off)
@@ -49,6 +76,14 @@ public static class RunStats
         projectileRangeMultiplier = 1f;
         meleeRangeMultiplier = 1f;
         projectileSizeMultiplier = 1f;
+        extraProjectiles = 0;
+        piercingProjectiles = false;
+        twinSlash = false;
+        extraBlades = 0;
+        extraChains = 0;
+        ownedAttacks.Clear();
+        attacksInitialized = false;
         attackDamageMultipliers.Clear();
+        takenUpgrades.Clear();
     }
 }

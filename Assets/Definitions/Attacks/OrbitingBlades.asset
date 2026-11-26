@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31fe558a3b3c41f9a1dd677044c70512, type: 3}
+  m_Name: OrbitingBlades
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitAttackData
+  attackName: Orbiting Blades
+  damage: 6
+  cooldown: 0.25
+  bladeCount: 2
+  orbitRadius: 3
+  spinSpeed: 200
+  bladeHitRadius: 0.7
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 8
+  bladeSprite: {fileID: 21300000, guid: 4cb8c944de6044aaa6805a29aba35e1f, type: 3}
+  bladeColor: {r: 1, g: 1, b: 1, a: 1}
+  bladeSize: 1.2
+  bladeSelfSpin: 600

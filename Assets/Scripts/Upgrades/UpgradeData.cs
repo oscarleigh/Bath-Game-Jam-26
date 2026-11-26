@@ -1,36 +1,67 @@
 using UnityEngine;
 
-// What an upgrade changes. Add a new line here if you want a new kind.
+// What an upgrade changes. Add new kinds at the END of this list
+// (the upgrade files store the position number, so don't reorder).
 public enum UpgradeType
 {
-    AttackDamage,   // one attack only (set Target Attack)  amount 1.2 = x1.2
-    AllDamage,      // every attack                         amount 1.2 = x1.2
-    Range,          // every attack's range                 amount 1.2 = x1.2
-    AttackSpeed,    // cooldown multiplier                  amount 0.8 = 20% faster
-    MaxHealth,      // flat bonus                           amount 20  = +20 HP
-    MoveSpeed,      // movement speed                       amount 1.1 = x1.1
-    ProjectileRange,// projectile attacks only              amount 1.2 = x1.2
-    SlashRange,     // melee/slash attacks only             amount 1.2 = x1.2
-    ProjectileSize  // bigger projectiles + hitbox          amount 1.2 = x1.2
+    AttackDamage,     // one attack only (set Target Attack)  amount 1.2 = x1.2
+    AllDamage,        // every attack                         amount 1.2 = x1.2
+    Range,            // every attack's range                 amount 1.2 = x1.2
+    AttackSpeed,      // cooldown multiplier                  amount 0.8 = 20% faster
+    MaxHealth,        // flat bonus                           amount 20  = +20 HP
+    MoveSpeed,        // movement speed                       amount 1.1 = x1.1
+    ProjectileRange,  // projectile attacks only              amount 1.2 = x1.2
+    SlashRange,       // melee/slash attacks only             amount 1.2 = x1.2
+    ProjectileSize,   // bigger projectiles + hitbox          amount 1.2 = x1.2
+    UnlockAttack,     // gives the player Target Attack as a new weapon
+    ExtraProjectiles, // more projectiles per shot            amount 2   = 1 -> 3 (Triple Shot)
+    PiercingShots,    // projectiles go through enemies
+    TwinSlash,        // slash in front AND behind
+    ExtraBlades,      // more Orbiting Blades                amount 3 = +3 blades (Blade Storm)
+    ExtraChains       // more Chain Lightning jumps          amount 4 = +4 jumps (Thunderstorm)
 }
 
 // One upgrade = one asset. Right-click in the Project window:
 // Create > Upgrades > Upgrade
+//   Small upgrades go in   Assets/Resources/Upgrades
+//   Large upgrades go in   Assets/Resources/LargeUpgrades
 [CreateAssetMenu(fileName = "NewUpgrade", menuName = "Upgrades/Upgrade")]
 public class UpgradeData : ScriptableObject
 {
     public string upgradeName = "Upgrade";
-    public Sprite icon;                 // picture shown on the card (attack sprite, or player sprite)
+    public Sprite icon;                     // picture shown on the card (attack sprite, or player sprite)
     public Color iconColor = Color.white;   // tint for the picture (white = normal)
     public UpgradeType type;
     public float amount = 1.2f;
 
-    [Tooltip("Only used when Type is Attack Damage")]
+    [Tooltip("The weapon this upgrade is about. The upgrade only shows up if you OWN this weapon " +
+             "(for Unlock Attack: only if you DON'T own it yet). Leave empty for upgrades that are always allowed.")]
     public AttackData targetAttack;
+
+    [Tooltip("Tick for upgrades that can only be picked once per run (evolutions).")]
+    public bool onlyOnce = false;
+
+    [Tooltip("Optional. If filled in, this text is shown on the card instead of the automatic one.")]
+    [TextArea] public string customDescription = "";
+
+    // Can this upgrade be offered right now?
+    public bool IsAvailable()
+    {
+        if (onlyOnce && RunStats.HasTaken(this)) return false;
+
+        if (type == UpgradeType.UnlockAttack)
+            return targetAttack != null && !RunStats.Owns(targetAttack);
+
+        if (targetAttack != null) return RunStats.Owns(targetAttack);
+
+        return true;
+    }
 
     // Text shown on the card, e.g. "Damage 1.0x -> 1.2x"
     public string GetDescription()
     {
+        if (!string.IsNullOrEmpty(customDescription)) return customDescription;
+
         switch (type)
         {
             case UpgradeType.AttackDamage:
@@ -52,6 +83,23 @@ public class UpgradeData : ScriptableObject
                 return "Range " + X(RunStats.meleeRangeMultiplier) + " -> " + X(RunStats.meleeRangeMultiplier * amount);
             case UpgradeType.ProjectileSize:
                 return "Size " + X(RunStats.projectileSizeMultiplier) + " -> " + X(RunStats.projectileSizeMultiplier * amount);
+            case UpgradeType.UnlockAttack:
+                return "New weapon!";
+            case UpgradeType.ExtraProjectiles:
+                int shots = 1 + RunStats.extraProjectiles;
+                return "Projectiles per shot " + shots + " -> " + (shots + Mathf.RoundToInt(amount));
+            case UpgradeType.PiercingShots:
+                return "Projectiles go through enemies";
+            case UpgradeType.TwinSlash:
+                return "Also slash behind you";
+            case UpgradeType.ExtraBlades:
+                OrbitAttackData orbit = targetAttack as OrbitAttackData;
+                int blades = (orbit != null ? orbit.bladeCount : 0) + RunStats.extraBlades;
+                return "Blades " + blades + " -> " + (blades + Mathf.RoundToInt(amount));
+            case UpgradeType.ExtraChains:
+                LightningAttackData lightning = targetAttack as LightningAttackData;
+                int jumps = (lightning != null ? lightning.chains : 0) + RunStats.extraChains;
+                return "Chain jumps " + jumps + " -> " + (jumps + Mathf.RoundToInt(amount));
         }
         return "";
     }
@@ -59,17 +107,25 @@ public class UpgradeData : ScriptableObject
     // Called when the player clicks this card
     public void Apply()
     {
+        RunStats.MarkTaken(this);
+
         switch (type)
         {
-            case UpgradeType.AttackDamage: RunStats.MultiplyAttackDamage(targetAttack, amount); break;
-            case UpgradeType.AllDamage:    RunStats.allDamageMultiplier *= amount; break;
-            case UpgradeType.Range:        RunStats.rangeMultiplier *= amount; break;
-            case UpgradeType.AttackSpeed:  RunStats.cooldownMultiplier *= amount; break;
-            case UpgradeType.MaxHealth:    RunStats.bonusMaxHealth += Mathf.RoundToInt(amount); break;
-            case UpgradeType.MoveSpeed:    RunStats.moveSpeedMultiplier *= amount; break;
-            case UpgradeType.ProjectileRange: RunStats.projectileRangeMultiplier *= amount; break;
-            case UpgradeType.SlashRange:      RunStats.meleeRangeMultiplier *= amount; break;
-            case UpgradeType.ProjectileSize:  RunStats.projectileSizeMultiplier *= amount; break;
+            case UpgradeType.AttackDamage:     RunStats.MultiplyAttackDamage(targetAttack, amount); break;
+            case UpgradeType.AllDamage:        RunStats.allDamageMultiplier *= amount; break;
+            case UpgradeType.Range:            RunStats.rangeMultiplier *= amount; break;
+            case UpgradeType.AttackSpeed:      RunStats.cooldownMultiplier *= amount; break;
+            case UpgradeType.MaxHealth:        RunStats.bonusMaxHealth += Mathf.RoundToInt(amount); break;
+            case UpgradeType.MoveSpeed:        RunStats.moveSpeedMultiplier *= amount; break;
+            case UpgradeType.ProjectileRange:  RunStats.projectileRangeMultiplier *= amount; break;
+            case UpgradeType.SlashRange:       RunStats.meleeRangeMultiplier *= amount; break;
+            case UpgradeType.ProjectileSize:   RunStats.projectileSizeMultiplier *= amount; break;
+            case UpgradeType.UnlockAttack:     RunStats.AddOwnedAttack(targetAttack); break;
+            case UpgradeType.ExtraProjectiles: RunStats.extraProjectiles += Mathf.RoundToInt(amount); break;
+            case UpgradeType.PiercingShots:    RunStats.piercingProjectiles = true; break;
+            case UpgradeType.TwinSlash:        RunStats.twinSlash = true; break;
+            case UpgradeType.ExtraBlades:      RunStats.extraBlades += Mathf.RoundToInt(amount); break;
+            case UpgradeType.ExtraChains:      RunStats.extraChains += Mathf.RoundToInt(amount); break;
         }
     }
 
@@ -82,11 +138,12 @@ public class UpgradeData : ScriptableObject
 
         switch (type)
         {
-            case UpgradeType.Range:       if (attack != null) attack.MultiplyRange(amount); break;
-            case UpgradeType.AttackSpeed: if (attack != null) attack.MultiplyCooldown(amount); break;
-            case UpgradeType.MaxHealth:   if (health != null) health.AddMaxHealth(Mathf.RoundToInt(amount)); break;
-            case UpgradeType.MoveSpeed:   if (movement != null) movement.playerSpeed *= amount; break;
-            // Damage upgrades are read live every attack, so nothing to do here
+            case UpgradeType.Range:        if (attack != null) attack.MultiplyRange(amount); break;
+            case UpgradeType.AttackSpeed:  if (attack != null) attack.MultiplyCooldown(amount); break;
+            case UpgradeType.MaxHealth:    if (health != null) health.AddMaxHealth(Mathf.RoundToInt(amount)); break;
+            case UpgradeType.MoveSpeed:    if (movement != null) movement.playerSpeed *= amount; break;
+            case UpgradeType.UnlockAttack: if (attack != null) attack.AddAttack(targetAttack); break;
+            // Everything else is read live from RunStats every attack, so nothing to do here
         }
     }
 

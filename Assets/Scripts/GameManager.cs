@@ -36,6 +36,10 @@ public class GameManager : MonoBehaviour
     [Tooltip("Seconds after escaping before the player can escape again. The first escape is always allowed.")]
     [SerializeField] private float escapeCooldown = 60f;
 
+    [Header("Upgrades")]
+    [Tooltip("Every Nth escape gives a LARGE upgrade (new weapons / evolutions) instead of a small one. 3 = escapes 3, 6, 9...")]
+    [SerializeField] private int largeUpgradeEvery = 3;
+
     [Header("Debug")]
     [Tooltip("Shows world, phase, timer and difficulty in the top-left corner during play.")]
     [SerializeField] private bool showDebugOverlay = true;
@@ -76,6 +80,7 @@ public class GameManager : MonoBehaviour
     private bool isLoading;
     private float timeInWorld;
     private float nextEscapeTime;
+    private int escapeCount;
 
     // "Reload Domain" is off in this project's Play Mode settings, so statics
     // survive between play sessions. Clear it each time Play is pressed.
@@ -115,6 +120,7 @@ public class GameManager : MonoBehaviour
     {
         nextEscapeTime = 0f; // fresh run: escape is available straight away
         RunStats.Reset();    // fresh run: no upgrades yet
+        escapeCount = 0;
         LoadWorld(0);
     }
 
@@ -143,10 +149,12 @@ public class GameManager : MonoBehaviour
         };
 
         // Let the player pick an upgrade first, then move on once they've chosen
+        escapeCount++;
+        bool large = largeUpgradeEvery > 0 && escapeCount % largeUpgradeEvery == 0;
         if (UpgradeScreen.Instance != null)
         {
             Phase = WorldPhase.None; // stops the timer and escape key while choosing
-            UpgradeScreen.Instance.Show(goToNextWorld);
+            UpgradeScreen.Instance.Show(goToNextWorld, large);
         }
         else goToNextWorld();
     }

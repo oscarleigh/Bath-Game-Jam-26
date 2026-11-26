@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 public class PlayerAttack : MonoBehaviour
 {
     // Every attack the player has. All of them run at the same time.
+    // This list is the STARTING loadout; weapons from large upgrades are added during the run.
     public List<AttackData> attacks = new List<AttackData>();
 
     // Upgrades that apply to every attack
@@ -22,6 +23,15 @@ public class PlayerAttack : MonoBehaviour
         // Apply upgrades picked earlier in the run
         rangeMultiplier *= RunStats.rangeMultiplier;
         cooldownMultiplier *= RunStats.cooldownMultiplier;
+
+        // Weapons: the first Player of a run sets the starting loadout,
+        // later Players (next worlds) get everything owned so far
+        if (!RunStats.attacksInitialized)
+        {
+            foreach (AttackData attack in attacks) RunStats.AddOwnedAttack(attack);
+            RunStats.attacksInitialized = true;
+        }
+        attacks = new List<AttackData>(RunStats.ownedAttacks);
 
         // Set up anything the attacks need (like the aura's circle)
         foreach (AttackData attack in attacks)

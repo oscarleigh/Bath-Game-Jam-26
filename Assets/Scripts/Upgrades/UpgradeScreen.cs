@@ -7,22 +7,39 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using TMPro;
 
-// The "pick 1 of 3 upgrades" screen.
+// The "pick 1 of 3 upgrades" screen, in two flavours: small and LARGE.
 // It creates itself when the game starts and stays on top of every scene,
 // so you don't need to put it in any scene.
 //
-// TO ADD/CHANGE UPGRADES: edit or add assets in  Assets/Resources/Upgrades
-// (right-click > Create > Upgrades > Upgrade). Every asset in that folder can show up.
+// TO ADD/CHANGE UPGRADES: edit or add assets in
+//   Assets/Resources/Upgrades        (small upgrades)
+//   Assets/Resources/LargeUpgrades   (large upgrades: new weapons + evolutions)
+// (right-click > Create > Upgrades > Upgrade). Every asset in those folders can show up.
 public class UpgradeScreen : MonoBehaviour
 {
     public static UpgradeScreen Instance { get; private set; }
 
     const int CardCount = 3;
 
-    List<UpgradeData> allUpgrades;
-    GameObject panel;
+    // ---- Colours (change these to restyle) ----
+    static readonly Color Gold = new Color(1f, 0.78f, 0.2f);
+    static readonly Color SmallBackground = new Color(0f, 0f, 0f, 0.8f);
+    static readonly Color LargeBackground = new Color(0.1f, 0.02f, 0.18f, 0.92f);
+
+    List<UpgradeData> smallUpgrades;
+    List<UpgradeData> largeUpgrades;
+
+    Image panelImage;
+    TMP_Text heading;
+    TMP_Text subheading;
+    RectTransform rays;
+    Image flash;
     UpgradeCard[] cards = new UpgradeCard[CardCount];
+
+    GameObject panel;
     Action onPicked;
+    bool showingLarge;
+    float shownTime;
 
     // Clears the old screen from the last play session (Domain Reload is off in this project)
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -40,43 +57,81 @@ public class UpgradeScreen : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
 
-        allUpgrades = new List<UpgradeData>(Resources.LoadAll<UpgradeData>("Upgrades"));
+        smallUpgrades = new List<UpgradeData>(Resources.LoadAll<UpgradeData>("Upgrades"));
+        largeUpgrades = new List<UpgradeData>(Resources.LoadAll<UpgradeData>("LargeUpgrades"));
         BuildUI();
         panel.SetActive(false);
     }
 
     void Update()
     {
-        // Testing shortcut: press U in the editor to open the screen any time
-        if (Application.isEditor && Keyboard.current != null &&
-            Keyboard.current.uKey.wasPressedThisFrame && !panel.activeSelf)
+        // Testing shortcuts in the editor: U = small upgrade, Y = large upgrade
+        if (Application.isEditor && Keyboard.current != null && !panel.activeSelf)
         {
-            Show(null);
+            if (Keyboard.current.uKey.wasPressedThisFrame) Show(null, false);
+            else if (Keyboard.current.yKey.wasPressedThisFrame) Show(null, true);
+        }
+
+        if (!panel.activeSelf) return;
+
+        float t = Time.unscaledTime - shownTime;
+
+        // Screen flash fades out
+        if (flash.gameObject.activeSelf)
+        {
+            float a = 1f - t / 0.6f;
+            if (a <= 0f) flash.gameObject.SetActive(false);
+            else flash.color = new Color(1f, 0.95f, 0.8f, a);
+        }
+
+        if (showingLarge)
+        {
+            // Spinning rays behind the cards
+            rays.localRotation = Quaternion.Euler(0, 0, t * 12f);
+
+            // Pulsing gold title
+            float pulse = (Mathf.Sin(t * 4f) + 1f) * 0.5f;
+            heading.rectTransform.localScale = Vector3.one * (1f + pulse * 0.06f);
+            heading.color = Color.Lerp(Gold, Color.white, pulse * 0.5f);
         }
     }
 
-    // GameManager calls this when a world ends
-    public void Show(Action whenPicked)
+    // GameManager calls this when you escape a world. large = the epic version.
+    public void Show(Action whenPicked, bool large = false)
     {
-        if (allUpgrades.Count == 0)
+        List<UpgradeData> pool = Available(large ? largeUpgrades : smallUpgrades);
+
+        // Nothing large left to offer (you've got everything)? Give a small one instead.
+        if (large && pool.Count == 0)
         {
-            Debug.LogWarning("No upgrades found in Assets/Resources/Upgrades");
+            large = false;
+            pool = Available(smallUpgrades);
+        }
+
+        if (pool.Count == 0)
+        {
+            Debug.LogWarning("No upgrades available. Add some in Assets/Resources/Upgrades");
             whenPicked?.Invoke();
             return;
         }
 
         onPicked = whenPicked;
+        showingLarge = large;
+        shownTime = Time.unscaledTime;
+        ApplyStyle(large);
 
         // Pick random upgrades with no repeats
-        List<UpgradeData> pool = new List<UpgradeData>(allUpgrades);
         for (int i = 0; i < CardCount; i++)
         {
             if (pool.Count == 0) { cards[i].gameObject.SetActive(false); continue; }
 
             int index = UnityEngine.Random.Range(0, pool.Count);
-            cards[i].gameObject.SetActive(true);
-            cards[i].Setup(pool[index], this);
+            UpgradeData upgrade = pool[index];
             pool.RemoveAt(index);
+
+            cards[i].gameObject.SetActive(true);
+            float delay = large ? 0.35f + i * 0.18f : i * 0.06f;
+            cards[i].Setup(upgrade, this, large ? TagFor(upgrade) : "", delay, large ? 1.08f : 1f);
         }
 
         MakeSureEventSystemExists();
@@ -93,6 +148,50 @@ public class UpgradeScreen : MonoBehaviour
         onPicked?.Invoke();
     }
 
+    static List<UpgradeData> Available(List<UpgradeData> all)
+    {
+        List<UpgradeData> result = new List<UpgradeData>();
+        foreach (UpgradeData upgrade in all)
+        {
+            if (upgrade != null && upgrade.IsAvailable()) result.Add(upgrade);
+        }
+        return result;
+    }
+
+    // The little label at the top of a large card
+    static string TagFor(UpgradeData upgrade)
+    {
+        if (upgrade.type == UpgradeType.UnlockAttack) return "NEW WEAPON";
+        if (upgrade.onlyOnce) return "EVOLUTION";
+        return "POWER";
+    }
+
+    void ApplyStyle(bool large)
+    {
+        panelImage.color = large ? LargeBackground : SmallBackground;
+
+        heading.text = large ? "LEGENDARY UPGRADE" : "Choose an upgrade";
+        heading.fontSize = large ? 84 : 64;
+        heading.color = large ? Gold : Color.white;
+        heading.rectTransform.localScale = Vector3.one;
+
+        subheading.gameObject.SetActive(large);
+        rays.gameObject.SetActive(large);
+        flash.gameObject.SetActive(large);
+
+        foreach (UpgradeCard card in cards)
+        {
+            card.outline.enabled = large;
+            ColorBlock colors = card.button.colors;
+            colors.normalColor = large ? new Color(0.25f, 0.1f, 0.35f) : new Color(0.18f, 0.18f, 0.24f);
+            colors.highlightedColor = large ? new Color(0.45f, 0.25f, 0.55f) : new Color(0.32f, 0.32f, 0.45f);
+            colors.pressedColor = large ? new Color(0.6f, 0.45f, 0.2f) : new Color(0.12f, 0.12f, 0.16f);
+            colors.selectedColor = colors.normalColor;
+            colors.disabledColor = colors.normalColor;   // no grey flash while popping in
+            card.button.colors = colors;
+        }
+    }
+
     // Buttons need an EventSystem to be clickable. Not every scene has one.
     void MakeSureEventSystemExists()
     {
@@ -102,7 +201,7 @@ public class UpgradeScreen : MonoBehaviour
         es.AddComponent<InputSystemUIInputModule>();
     }
 
-    // ---------- Builds the screen. Change sizes/colours here. ----------
+    // ---------- Builds the screen. Change sizes here. ----------
 
     void BuildUI()
     {
@@ -119,68 +218,97 @@ public class UpgradeScreen : MonoBehaviour
         // Dark background over the whole screen
         RectTransform panelRect = NewRect("Panel", transform);
         Stretch(panelRect);
-        panelRect.gameObject.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.8f);
+        panelImage = panelRect.gameObject.AddComponent<Image>();
         panel = panelRect.gameObject;
 
-        TMP_Text heading = NewText("Heading", panelRect, "Choose an upgrade", 64);
+        // Sunburst rays (large only)
+        rays = NewRect("Rays", panelRect);
+        rays.anchoredPosition = new Vector2(0, -40);
+        for (int i = 0; i < 12; i++)
+        {
+            RectTransform ray = NewRect("Ray", rays);
+            ray.sizeDelta = new Vector2(70, 2600);
+            ray.localRotation = Quaternion.Euler(0, 0, i * 15f);
+            Image rayImage = ray.gameObject.AddComponent<Image>();
+            rayImage.color = new Color(Gold.r, Gold.g, Gold.b, 0.07f);
+            rayImage.raycastTarget = false;
+        }
+
+        heading = NewText("Heading", panelRect, "", 64);
         heading.fontStyle = FontStyles.Bold;
         RectTransform headingRect = heading.rectTransform;
         headingRect.anchorMin = headingRect.anchorMax = new Vector2(0.5f, 1f);
-        headingRect.sizeDelta = new Vector2(1200, 100);
-        headingRect.anchoredPosition = new Vector2(0, -150);
+        headingRect.sizeDelta = new Vector2(1400, 110);
+        headingRect.anchoredPosition = new Vector2(0, -130);
+
+        subheading = NewText("Subheading", panelRect, "Choose your power", 36);
+        subheading.color = new Color(1f, 1f, 1f, 0.8f);
+        RectTransform subRect = subheading.rectTransform;
+        subRect.anchorMin = subRect.anchorMax = new Vector2(0.5f, 1f);
+        subRect.sizeDelta = new Vector2(1200, 60);
+        subRect.anchoredPosition = new Vector2(0, -205);
 
         // Row that lines the cards up side by side
         RectTransform row = NewRect("Cards", panelRect);
-        row.sizeDelta = new Vector2(1500, 520);
-        row.anchoredPosition = new Vector2(0, -40);
+        row.sizeDelta = new Vector2(1500, 540);
+        row.anchoredPosition = new Vector2(0, -60);
         HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
         layout.childAlignment = TextAnchor.MiddleCenter;
-        layout.spacing = 60;
+        layout.spacing = 70;
         layout.childControlWidth = layout.childControlHeight = false;
         layout.childForceExpandWidth = layout.childForceExpandHeight = false;
 
         for (int i = 0; i < CardCount; i++) cards[i] = BuildCard(row, i);
+
+        // White flash over everything (large only)
+        RectTransform flashRect = NewRect("Flash", panelRect);
+        Stretch(flashRect);
+        flash = flashRect.gameObject.AddComponent<Image>();
+        flash.raycastTarget = false;
     }
 
     UpgradeCard BuildCard(Transform parent, int number)
     {
         RectTransform rect = NewRect("Card " + (number + 1), parent);
-        rect.sizeDelta = new Vector2(380, 500);
+        rect.sizeDelta = new Vector2(380, 520);
 
         Image background = rect.gameObject.AddComponent<Image>();
-        background.color = Color.white;   // the button colours below tint this
+        background.color = Color.white;   // the button colours tint this
+
+        Outline outline = rect.gameObject.AddComponent<Outline>();
+        outline.effectColor = Gold;
+        outline.effectDistance = new Vector2(6, -6);
 
         Button button = rect.gameObject.AddComponent<Button>();
         button.targetGraphic = background;
-        ColorBlock colors = button.colors;
-        colors.normalColor = new Color(0.18f, 0.18f, 0.24f);
-        colors.highlightedColor = new Color(0.32f, 0.32f, 0.45f);
-        colors.pressedColor = new Color(0.12f, 0.12f, 0.16f);
-        colors.selectedColor = colors.normalColor;
-        button.colors = colors;
+
+        // Label at the top (NEW WEAPON / EVOLUTION), large only
+        TMP_Text tag = NewText("Tag", rect, "", 26);
+        tag.fontStyle = FontStyles.Bold;
+        tag.color = Gold;
+        TopAnchor(tag.rectTransform, new Vector2(340, 40), -32);
 
         // Picture
         RectTransform iconRect = NewRect("Icon", rect);
-        iconRect.anchorMin = iconRect.anchorMax = new Vector2(0.5f, 1f);
-        iconRect.sizeDelta = new Vector2(240, 240);
-        iconRect.anchoredPosition = new Vector2(0, -150);
+        TopAnchor(iconRect, new Vector2(240, 240), -175);
         Image icon = iconRect.gameObject.AddComponent<Image>();
         icon.raycastTarget = false;
 
         // Name
         TMP_Text title = NewText("Title", rect, "", 40);
         title.fontStyle = FontStyles.Bold;
-        title.rectTransform.sizeDelta = new Vector2(340, 60);
-        title.rectTransform.anchoredPosition = new Vector2(0, -70);
+        TopAnchor(title.rectTransform, new Vector2(350, 60), -340);
 
         // What it does
-        TMP_Text description = NewText("Description", rect, "", 32);
+        TMP_Text description = NewText("Description", rect, "", 30);
         description.color = new Color(1f, 0.85f, 0.3f);
-        description.rectTransform.sizeDelta = new Vector2(340, 120);
-        description.rectTransform.anchoredPosition = new Vector2(0, -170);
+        TopAnchor(description.rectTransform, new Vector2(340, 120), -435);
 
         UpgradeCard card = rect.gameObject.AddComponent<UpgradeCard>();
+        card.background = background;
+        card.outline = outline;
         card.iconImage = icon;
+        card.tagText = tag;
         card.titleText = title;
         card.descriptionText = description;
         card.button = button;
@@ -199,6 +327,14 @@ public class UpgradeScreen : MonoBehaviour
         rect.anchorMin = Vector2.zero;
         rect.anchorMax = Vector2.one;
         rect.offsetMin = rect.offsetMax = Vector2.zero;
+    }
+
+    // Places a child by its centre, measured down from the top of its parent
+    static void TopAnchor(RectTransform rect, Vector2 size, float y)
+    {
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
+        rect.sizeDelta = size;
+        rect.anchoredPosition = new Vector2(0, y);
     }
 
     static TMP_Text NewText(string name, Transform parent, string text, float size)

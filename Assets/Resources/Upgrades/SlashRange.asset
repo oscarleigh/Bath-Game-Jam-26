@@ -17,4 +17,4 @@ MonoBehaviour:
   iconColor: {r: 1, g: 1, b: 1, a: 1}
   type: 7
   amount: 1.2
-  targetAttack: {fileID: 0}
+  targetAttack: {fileID: 11400000, guid: 16cfb47e519aa4b2ca807e2fbe6fb17c, type: 2}

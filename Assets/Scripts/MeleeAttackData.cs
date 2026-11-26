@@ -19,6 +19,14 @@ public class MeleeAttackData : AttackData
 
     public override void Perform(PlayerAttack player, Vector2 direction, int finalDamage)
     {
+        Swing(player, direction, finalDamage);
+
+        // Twin Slash evolution: a second swing behind you
+        if (RunStats.twinSlash) Swing(player, -direction, finalDamage);
+    }
+
+    void Swing(PlayerAttack player, Vector2 direction, int finalDamage)
+    {
         Vector2 playerPosition = player.transform.position;
         float finalRange = FinalRange(player);
 
