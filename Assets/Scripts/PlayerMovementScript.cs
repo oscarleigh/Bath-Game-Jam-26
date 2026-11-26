@@ -8,7 +8,10 @@ public class PlayerMovementScript : MonoBehaviour
 
     void Start()
     {
-        playerSpeed *= RunStats.moveSpeedMultiplier;   // from speed upgrades
+        if (PlayerStats.Instance != null)
+            playerSpeed = PlayerStats.Instance.MoveSpeed;      // base speed + upgrades, from Boot
+        else
+            playerSpeed *= RunStats.moveSpeedMultiplier;       // testing without Boot: Inspector value + upgrades
     }
 
     void Update()

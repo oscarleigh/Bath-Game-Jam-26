@@ -100,6 +100,10 @@ public class GameManager : MonoBehaviour
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
         DontDestroyOnLoad(gameObject);
+
+        // Player stats live on this object. Add it automatically if nobody has yet
+        // (add it in the Inspector yourself to change the base stats).
+        if (GetComponent<PlayerStats>() == null) gameObject.AddComponent<PlayerStats>();
     }
 
     private void Start() => ReturnToMenu();
@@ -128,6 +132,7 @@ public class GameManager : MonoBehaviour
     {
         nextEscapeTime = 0f; // fresh run: escape is available straight away
         RunStats.Reset();    // fresh run: no upgrades yet
+        PlayerStats.Instance.ResetForNewRun();
         escapeCount = 0;
         LoadWorld(0);
     }
@@ -206,6 +211,8 @@ public class GameManager : MonoBehaviour
 
     private void SpawnPlayer()
     {
+        PlayerStats.Instance.OnEnterWorld();
+
         // Someone left a Player in the world scene: use that one instead of spawning a second
         var existing = FindAnyObjectByType<PlayerMovementScript>();
         if (existing != null)
