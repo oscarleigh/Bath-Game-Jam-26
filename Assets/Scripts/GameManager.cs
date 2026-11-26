@@ -236,7 +236,32 @@ public class GameManager : MonoBehaviour
             CurrentPlayer.name = playerPrefab.name;
         }
 
+        SetUpCamera();
+        SetUpBackground();
         PlayerSpawned?.Invoke(CurrentPlayer);
+    }
+
+    // Makes the world's Main Camera follow the Player. Adds a CameraFollow to it
+    // if the world scene doesn't already have one set up.
+    private void SetUpCamera()
+    {
+        Camera cam = Camera.main; // the camera tagged "MainCamera" in this scene
+        if (cam == null)
+        {
+            Debug.LogWarning($"{CurrentWorldName} has no camera tagged MainCamera, so nothing follows the Player.");
+            return;
+        }
+
+        var follow = cam.GetComponent<CameraFollow>();
+        if (follow == null) follow = cam.gameObject.AddComponent<CameraFollow>();
+        follow.SetTarget(CurrentPlayer.transform);
+    }
+
+    // Gives the world an endless floor, unless the world scene already has its own
+    private void SetUpBackground()
+    {
+        if (FindAnyObjectByType<InfiniteBackground>() != null) return;
+        new GameObject("Background").AddComponent<InfiniteBackground>();
     }
 
     private void OnGUI()
