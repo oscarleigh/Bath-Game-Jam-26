@@ -22,6 +22,8 @@ public class EnemySpawnEntry
 //   - Survival: spawns get gradually faster, from Start Interval to Survival End Interval
 //   - Apocalypse: GameManager's difficulty number grows exponentially. Spawns
 //     come that many times faster, and new enemies get tougher.
+//   - Later worlds: everything above is multiplied by the world's difficulty
+//     (GameManager's World Difficulty Growth), and the boss gets more health.
 public class EnemySpawner : MonoBehaviour
 {
     [Header("Enemies")]
@@ -45,7 +47,7 @@ public class EnemySpawner : MonoBehaviour
     [Tooltip("How far beyond the edge of the screen enemies appear.")]
     public float spawnMargin = 2f;
 
-    [Header("Apocalypse: how much the difficulty affects new enemies")]
+    [Header("How much the difficulty (world x apocalypse) affects new enemies")]
     [Tooltip("1 = health is multiplied by the full difficulty, 0 = health never changes.")]
     public float healthScaling = 1f;
     [Tooltip("How much faster enemies walk per extra point of difficulty.")]
@@ -80,6 +82,11 @@ public class EnemySpawner : MonoBehaviour
             {
                 GameObject boss = Instantiate(bossPrefab, SpawnPosition(player.position), Quaternion.identity);
                 boss.name = bossPrefab.name;
+
+                // Later worlds' bosses are tougher
+                Health bossHealth = boss.GetComponent<Health>();
+                if (bossHealth != null)
+                    bossHealth.SetMaxHealth(Mathf.RoundToInt(bossHealth.maxHealth * gm.WorldDifficulty));
             }
         }
 
@@ -94,7 +101,7 @@ public class EnemySpawner : MonoBehaviour
             alive.RemoveAll(h => h == null); // forget enemies that have been destroyed
             if (alive.Count >= maxAlive) continue;
 
-            SpawnOne(player.position, gm.DifficultyMultiplier);
+            SpawnOne(player.position, gm.TotalDifficulty);
         }
     }
 
@@ -102,7 +109,7 @@ public class EnemySpawner : MonoBehaviour
     float CurrentInterval(GameManager gm)
     {
         float survivalInterval = Mathf.Lerp(startInterval, survivalEndInterval, gm.SurvivalProgress);
-        return Mathf.Max(minInterval, survivalInterval / gm.DifficultyMultiplier);
+        return Mathf.Max(minInterval, survivalInterval / gm.TotalDifficulty);
     }
 
     void SpawnOne(Vector3 playerPosition, float difficulty)

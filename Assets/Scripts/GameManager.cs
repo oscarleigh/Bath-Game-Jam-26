@@ -17,9 +17,8 @@ public class GameManager : MonoBehaviour
 
     [Header("Scenes")]
     [SerializeField] private string menuScene = "MainMenu";
+    [Tooltip("The worlds in order. Escaping the LAST one wins the game.")]
     [SerializeField] private string[] worldScenes;
-    [Tooltip("After the last world, go back to the first one. If off, escaping the last world returns to the menu.")]
-    [SerializeField] private bool loopWorlds = true;
 
     [Header("Player")]
     [Tooltip("The Player prefab to spawn in each world.")]
@@ -34,6 +33,10 @@ public class GameManager : MonoBehaviour
     [SerializeField] private float difficultyGrowth = 2f;
     [Tooltip("Seconds it takes for difficulty to grow by Difficulty Growth.")]
     [SerializeField] private float difficultyPeriod = 60f;
+
+    [Header("World difficulty")]
+    [Tooltip("Each world is this many times harder than the one before. 1.4 = World 1 x1, World 2 x1.4, World 3 x1.96...")]
+    [SerializeField] private float worldDifficultyGrowth = 1.4f;
 
     [Header("Escape")]
     [SerializeField] private Key escapeKey = Key.Space;
@@ -70,6 +73,19 @@ public class GameManager : MonoBehaviour
         ? Mathf.Pow(difficultyGrowth, ApocalypseTime / difficultyPeriod)
         : 1f;
 
+    /// How much harder this world is than World 1 (1 in World 1, then grows each world).
+    public float WorldDifficulty => Mathf.Pow(worldDifficultyGrowth, CurrentWorldIndex);
+
+    /// Everything together: the world's difficulty times the apocalypse difficulty.
+    /// This is the number the spawner uses.
+    public float TotalDifficulty => WorldDifficulty * DifficultyMultiplier;
+
+    /// True in the last world, where escaping wins the game.
+    public bool IsFinalWorld => CurrentWorldIndex >= WorldCount - 1;
+
+    /// How many worlds' bosses were beaten this run.
+    public int BossesKilled { get; private set; }
+
     /// Seconds between escapes. Other scripts (e.g. buffs) can change this at runtime.
     public float EscapeCooldown
     {
@@ -91,6 +107,7 @@ public class GameManager : MonoBehaviour
     public event Action<int> ApocalypseStarted;   // world index
     public event Action<int, float> WorldEscaped; // world index, seconds spent in apocalypse
     public event Action PlayerDied;
+    public event Action RunWon;
     public event Action<int> BossKilled;          // world index
 
     /// True once this world's boss is dead (resets when a new world loads).
@@ -145,6 +162,7 @@ public class GameManager : MonoBehaviour
         RunStats.Reset();    // fresh run: no upgrades yet
         PlayerStats.Instance.ResetForNewRun();
         RunTime = 0f;
+        BossesKilled = 0;
         LoadWorld(0);
     }
 
@@ -158,7 +176,7 @@ public class GameManager : MonoBehaviour
         Debug.Log($"Game over in {CurrentWorldName} after {RunTime:F0}s");
         PlayerDied?.Invoke();
 
-        if (GameOverScreen.Instance != null) GameOverScreen.Instance.Show();
+        if (GameOverScreen.Instance != null) GameOverScreen.Instance.ShowGameOver();
     }
 
     /// BossController calls this when the world's boss dies.
@@ -167,6 +185,7 @@ public class GameManager : MonoBehaviour
     {
         if (WorldCleared) return;
         WorldCleared = true;
+        BossesKilled++;
 
         Debug.Log($"Boss of {CurrentWorldName} defeated");
         BossKilled?.Invoke(CurrentWorldIndex);
@@ -192,17 +211,21 @@ public class GameManager : MonoBehaviour
         Debug.Log($"Escaped {CurrentWorldName} after {ApocalypseTime:F1}s of apocalypse");
         WorldEscaped?.Invoke(CurrentWorldIndex, ApocalypseTime);
 
-        int next = CurrentWorldIndex + 1;
-        void goToNextWorld()
-        {
-            if (next < worldScenes.Length) LoadWorld(next);
-            else if (loopWorlds) LoadWorld(0);
-            else ReturnToMenu();
-        }
-
         // Escaping gives no reward: upgrades come from levelling up, and the
-        // legendary upgrade only from killing a world's boss
-        goToNextWorld();
+        // legendary upgrade only from killing a world's boss.
+        // Escaping the last world means you made it through them all: you win.
+        if (IsFinalWorld) WinGame();
+        else LoadWorld(CurrentWorldIndex + 1);
+    }
+
+    /// The Player escaped the final world. Stops everything and shows the victory screen.
+    private void WinGame()
+    {
+        Phase = WorldPhase.None;
+        Debug.Log($"Run won in {RunTime:F0}s, {BossesKilled} of {WorldCount} bosses beaten");
+        RunWon?.Invoke();
+
+        if (GameOverScreen.Instance != null) GameOverScreen.Instance.ShowVictory();
     }
 
     public void ReturnToMenu()
@@ -302,15 +325,16 @@ public class GameManager : MonoBehaviour
     {
         if (!showDebugOverlay || Phase == WorldPhase.None) return;
 
+        string world = $"World {CurrentWorldIndex + 1} of {WorldCount}: {CurrentWorldName}  (difficulty x{TotalDifficulty:F2})";
         string text = Phase == WorldPhase.Survival
-            ? $"{CurrentWorldName}\nSurvival: {SurvivalTimeRemaining:F0}s until apocalypse"
-            : $"{CurrentWorldName}\nAPOCALYPSE: {ApocalypseTime:F0}s  (difficulty x{DifficultyMultiplier:F2})";
-        string escape = CanEscape ? "[Space] escape to next world"
+            ? $"{world}\nSurvival: {SurvivalTimeRemaining:F0}s until apocalypse"
+            : $"{world}\nAPOCALYPSE: {ApocalypseTime:F0}s";
+        string escape = CanEscape ? (IsFinalWorld ? "[Space] escape and WIN" : "[Space] escape to next world")
             : EscapeCooldownRemaining > 0f ? $"Escape ready in {EscapeCooldownRemaining:F0}s"
             : ""; // e.g. while choosing an upgrade
         PlayerStats stats = PlayerStats.Instance;
         string xp = stats != null ? $"Level {stats.Level}   XP {stats.Xp} / {stats.XpToNextLevel}" : "";
         string boss = WorldCleared ? "Boss defeated!" : "";
-        GUI.Label(new Rect(10, 10, 400, 100), text + "\n" + escape + "\n" + xp + "\n" + boss);
+        GUI.Label(new Rect(10, 10, 600, 100), text + "\n" + escape + "\n" + xp + "\n" + boss);
     }
 }
