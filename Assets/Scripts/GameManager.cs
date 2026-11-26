@@ -91,6 +91,10 @@ public class GameManager : MonoBehaviour
     public event Action<int> ApocalypseStarted;   // world index
     public event Action<int, float> WorldEscaped; // world index, seconds spent in apocalypse
     public event Action PlayerDied;
+    public event Action<int> BossKilled;          // world index
+
+    /// True once this world's boss is dead (resets when a new world loads).
+    public bool WorldCleared { get; private set; }
 
     private bool isLoading;
     private float timeInWorld;
@@ -157,6 +161,21 @@ public class GameManager : MonoBehaviour
         if (GameOverScreen.Instance != null) GameOverScreen.Instance.Show();
     }
 
+    /// BossController calls this when the world's boss dies.
+    /// The reward for beating it is a legendary (large) upgrade.
+    public void OnBossKilled()
+    {
+        if (WorldCleared) return;
+        WorldCleared = true;
+
+        Debug.Log($"Boss of {CurrentWorldName} defeated");
+        BossKilled?.Invoke(CurrentWorldIndex);
+
+        // No reward if the Player died at the same moment
+        if (Phase == WorldPhase.None) return;
+        if (UpgradeScreen.Instance != null) UpgradeScreen.Instance.Show(null, true);
+    }
+
     /// Leave the current world and go to the next one. Called by the escape key,
     /// but also public so a button/portal could call it.
     public void EscapeWorld()
@@ -201,6 +220,7 @@ public class GameManager : MonoBehaviour
         }
         Phase = WorldPhase.None;
         CurrentWorldIndex = worldIndex;
+        WorldCleared = false;
         StartCoroutine(LoadSceneRoutine(worldScenes[worldIndex], true));
     }
 
@@ -290,6 +310,7 @@ public class GameManager : MonoBehaviour
             : ""; // e.g. while choosing an upgrade
         PlayerStats stats = PlayerStats.Instance;
         string xp = stats != null ? $"Level {stats.Level}   XP {stats.Xp} / {stats.XpToNextLevel}" : "";
-        GUI.Label(new Rect(10, 10, 400, 80), text + "\n" + escape + "\n" + xp);
+        string boss = WorldCleared ? "Boss defeated!" : "";
+        GUI.Label(new Rect(10, 10, 400, 100), text + "\n" + escape + "\n" + xp + "\n" + boss);
     }
 }

@@ -37,6 +37,10 @@ public class EnemySpawner : MonoBehaviour
     [Tooltip("Stop spawning while this many enemies are alive (stops the game slowing down).")]
     public int maxAlive = 200;
 
+    [Header("Boss")]
+    [Tooltip("Appears once, the moment apocalypse mode starts. Leave empty for no boss.")]
+    public GameObject bossPrefab;
+
     [Header("Where")]
     [Tooltip("How far beyond the edge of the screen enemies appear.")]
     public float spawnMargin = 2f;
@@ -53,6 +57,7 @@ public class EnemySpawner : MonoBehaviour
 
     float timeInWorld;  // seconds since this world started (only counts while playing)
     float spawnTimer;   // counts down to the next spawn
+    bool bossSpawned;
     readonly List<Health> alive = new List<Health>();
 
     void Update()
@@ -66,6 +71,17 @@ public class EnemySpawner : MonoBehaviour
 
         timeInWorld += Time.deltaTime;
         spawnTimer -= Time.deltaTime;
+
+        // The first frame of apocalypse: bring in the boss (only once per world)
+        if (!bossSpawned && gm.Phase == WorldPhase.Apocalypse)
+        {
+            bossSpawned = true;
+            if (bossPrefab != null)
+            {
+                GameObject boss = Instantiate(bossPrefab, SpawnPosition(player.position), Quaternion.identity);
+                boss.name = bossPrefab.name;
+            }
+        }
 
         // If spawns are faster than the frame rate, several can be due in one
         // frame. The cap of 10 stops a huge burst after a lag spike.

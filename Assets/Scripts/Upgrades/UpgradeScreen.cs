@@ -98,10 +98,21 @@ public class UpgradeScreen : MonoBehaviour
 
     public bool IsShowing => panel != null && panel.activeSelf;
 
-    // PlayerStats calls this on level up. large = the epic version (boss reward).
+    // Screens asked for while one is already open wait here, then show in order
+    // (e.g. the boss dies while you're choosing a level-up upgrade)
+    readonly Queue<(Action whenPicked, bool large, string title)> waiting = new Queue<(Action, bool, string)>();
+
+    // PlayerStats calls this on level up, GameManager when a boss dies.
+    // large = the epic version (boss reward).
     // title = optional heading, e.g. "LEVEL 3!" (leave out for the normal one).
     public void Show(Action whenPicked, bool large = false, string title = null)
     {
+        if (IsShowing)
+        {
+            waiting.Enqueue((whenPicked, large, title));
+            return;
+        }
+
         List<UpgradeData> pool = Available(large ? largeUpgrades : smallUpgrades);
 
         // Nothing large left to offer (you've got everything)? Give a small one instead.
@@ -155,6 +166,13 @@ public class UpgradeScreen : MonoBehaviour
         panel.SetActive(false);
         Time.timeScale = 1f;
         onPicked?.Invoke();
+
+        // Another screen was waiting? Show it now.
+        if (waiting.Count > 0)
+        {
+            var next = waiting.Dequeue();
+            Show(next.whenPicked, next.large, next.title);
+        }
     }
 
     static List<UpgradeData> Available(List<UpgradeData> all)
