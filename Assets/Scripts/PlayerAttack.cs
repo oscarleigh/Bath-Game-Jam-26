@@ -19,6 +19,10 @@ public class PlayerAttack : MonoBehaviour
 
     void Start()
     {
+        // Apply upgrades picked earlier in the run
+        rangeMultiplier *= RunStats.rangeMultiplier;
+        cooldownMultiplier *= RunStats.cooldownMultiplier;
+
         // Set up anything the attacks need (like the aura's circle)
         foreach (AttackData attack in attacks)
         {
@@ -75,7 +79,8 @@ public class PlayerAttack : MonoBehaviour
     {
         nextAttackTimes[attack] = Time.time + attack.cooldown * cooldownMultiplier;
 
-        int finalDamage = attack.damage + bonusDamage;
+        float multiplier = RunStats.allDamageMultiplier * RunStats.GetAttackDamageMultiplier(attack);
+        int finalDamage = Mathf.RoundToInt((attack.damage + bonusDamage) * multiplier);
         attack.Perform(this, direction, finalDamage);
     }
 

@@ -30,15 +30,25 @@ public class GameManager : MonoBehaviour
         timer -= Time.deltaTime;
         if (timer < 0)
         {
+            isTimerRunning = false;
             int next = currentWorldIndex + 1;
-            if (next < worldScenes.Length) LoadWorld(next);
+            if (next < worldScenes.Length)
+            {
+                // Show the upgrade choice, then load the next world once one is picked
+                if (UpgradeScreen.Instance != null) UpgradeScreen.Instance.Show(() => LoadWorld(next));
+                else LoadWorld(next);
+            }
             else ReturnToMenu();
         }
     }
 
     private void Start() => ReturnToMenu();
 
-    public void StartGame() => LoadWorld(0);
+    public void StartGame()
+    {
+        RunStats.Reset();   // fresh run, no upgrades yet
+        LoadWorld(0);
+    }
 
     private void ReturnToMenu()
     {

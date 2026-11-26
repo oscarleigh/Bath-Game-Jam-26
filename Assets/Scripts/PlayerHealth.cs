@@ -17,6 +17,7 @@ public class PlayerHealth : MonoBehaviour
 
     void Start()
     {
+        maxHealth += RunStats.bonusMaxHealth;   // from +max HP upgrades
         currentHealth = maxHealth;
         UpdateText();
     }
@@ -49,6 +50,14 @@ public class PlayerHealth : MonoBehaviour
         {
             Die();
         }
+    }
+
+    // Used by +max HP upgrades. Also heals by the same amount.
+    public void AddMaxHealth(int amount)
+    {
+        maxHealth += amount;
+        currentHealth += amount;
+        UpdateText();
     }
 
     void UpdateText()
