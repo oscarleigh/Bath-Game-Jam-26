@@ -1,77 +1,202 @@
+using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+
+public enum WorldPhase
+{
+    None,       // in the menu or loading
+    Survival,   // the normal timed phase at the start of a world
+    Apocalypse  // after the timer runs out: gets harder the longer you stay
+}
 
 public class GameManager : MonoBehaviour
 {
     public static GameManager Instance { get; private set; }
 
-    private string menuScene = "MainMenu";
-
+    [Header("Scenes")]
+    [SerializeField] private string menuScene = "MainMenu";
     [SerializeField] private string[] worldScenes;
-    [SerializeField] private float worldDuration = 10f;
+    [Tooltip("After the last world, go back to the first one. If off, escaping the last world returns to the menu.")]
+    [SerializeField] private bool loopWorlds = true;
+
+    [Header("Timing")]
+    [Tooltip("Seconds of normal survival before apocalypse mode starts (300 = 5 minutes).")]
+    [SerializeField] private float survivalDuration = 300f;
+
+    [Header("Apocalypse difficulty")]
+    [Tooltip("Difficulty is multiplied by this every Doubling Period. 2 = doubles.")]
+    [SerializeField] private float difficultyGrowth = 2f;
+    [Tooltip("Seconds it takes for difficulty to grow by Difficulty Growth.")]
+    [SerializeField] private float difficultyPeriod = 60f;
+
+    [Header("Escape")]
+    [SerializeField] private Key escapeKey = Key.Space;
+    [Tooltip("Seconds after escaping before the player can escape again. The first escape is always allowed.")]
+    [SerializeField] private float escapeCooldown = 60f;
+
+    [Header("Debug")]
+    [Tooltip("Shows world, phase, timer and difficulty in the top-left corner during play.")]
+    [SerializeField] private bool showDebugOverlay = true;
+
+    // ---- Things other scripts can read ----
+    public WorldPhase Phase { get; private set; } = WorldPhase.None;
+    public int CurrentWorldIndex { get; private set; }
+    public string CurrentWorldName => worldScenes != null && worldScenes.Length > 0 ? worldScenes[CurrentWorldIndex] : "";
+
+    /// Seconds left before apocalypse starts (0 once it has started).
+    public float SurvivalTimeRemaining => Phase == WorldPhase.Survival ? Mathf.Max(0f, survivalDuration - timeInWorld) : 0f;
+
+    /// Seconds spent in apocalypse mode in the current world (use this for buffs later).
+    public float ApocalypseTime => Phase == WorldPhase.Apocalypse ? timeInWorld - survivalDuration : 0f;
+
+    /// 1 during survival, then grows exponentially during apocalypse.
+    /// Spawners can multiply spawn rate / enemy health / damage by this.
+    public float DifficultyMultiplier => Phase == WorldPhase.Apocalypse
+        ? Mathf.Pow(difficultyGrowth, ApocalypseTime / difficultyPeriod)
+        : 1f;
+
+    /// Seconds between escapes. Other scripts (e.g. buffs) can change this at runtime.
+    public float EscapeCooldown
+    {
+        get => escapeCooldown;
+        set => escapeCooldown = Mathf.Max(0f, value);
+    }
+
+    /// Seconds until the player can escape again (0 = ready now).
+    public float EscapeCooldownRemaining => Mathf.Max(0f, nextEscapeTime - Time.time);
+    public bool CanEscape => !isLoading && Phase != WorldPhase.None && EscapeCooldownRemaining <= 0f;
+
+    // ---- Events other scripts can listen to ----
+    public event Action<int> WorldEntered;        // world index
+    public event Action<int> ApocalypseStarted;   // world index
+    public event Action<int, float> WorldEscaped; // world index, seconds spent in apocalypse
 
     private bool isLoading;
-    private bool isTimerRunning;
-    private float timer;
-    private int currentWorldIndex;
+    private float timeInWorld;
+    private float nextEscapeTime;
+
+    // "Reload Domain" is off in this project's Play Mode settings, so statics
+    // survive between play sessions. Clear it each time Play is pressed.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => Instance = null;
 
     private void Awake()
     {
-        if (Instance != null) { Destroy(gameObject); return; }
+        if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
         DontDestroyOnLoad(gameObject);
     }
 
+    private void Start() => ReturnToMenu();
+
     private void Update()
     {
-        if (!isTimerRunning || isLoading) return;
+        if (isLoading || Phase == WorldPhase.None) return;
 
-        timer -= Time.deltaTime;
-        if (timer < 0)
+        timeInWorld += Time.deltaTime;
+
+        if (Phase == WorldPhase.Survival && timeInWorld >= survivalDuration)
         {
-            isTimerRunning = false;
-            int next = currentWorldIndex + 1;
-            if (next < worldScenes.Length)
-            {
-                // Show the upgrade choice, then load the next world once one is picked
-                if (UpgradeScreen.Instance != null) UpgradeScreen.Instance.Show(() => LoadWorld(next));
-                else LoadWorld(next);
-            }
-            else ReturnToMenu();
+            Phase = WorldPhase.Apocalypse;
+            Debug.Log($"Apocalypse started in {CurrentWorldName}");
+            ApocalypseStarted?.Invoke(CurrentWorldIndex);
+        }
+
+        var keyboard = Keyboard.current;
+        if (keyboard != null && keyboard[escapeKey].wasPressedThisFrame)
+        {
+            EscapeWorld();
         }
     }
 
-    private void Start() => ReturnToMenu();
-
     public void StartGame()
     {
-        RunStats.Reset();   // fresh run, no upgrades yet
+        nextEscapeTime = 0f; // fresh run: escape is available straight away
+        RunStats.Reset();    // fresh run: no upgrades yet
         LoadWorld(0);
     }
 
-    private void ReturnToMenu()
+    /// Leave the current world and go to the next one. Called by the escape key,
+    /// but also public so a button/portal could call it.
+    public void EscapeWorld()
     {
-        isTimerRunning = false;
+        if (!CanEscape)
+        {
+            if (!isLoading && Phase != WorldPhase.None)
+                Debug.Log($"Escape on cooldown: {EscapeCooldownRemaining:F0}s left");
+            return;
+        }
+
+        nextEscapeTime = Time.time + escapeCooldown;
+
+        Debug.Log($"Escaped {CurrentWorldName} after {ApocalypseTime:F1}s of apocalypse");
+        WorldEscaped?.Invoke(CurrentWorldIndex, ApocalypseTime);
+
+        int next = CurrentWorldIndex + 1;
+        Action goToNextWorld = () =>
+        {
+            if (next < worldScenes.Length) LoadWorld(next);
+            else if (loopWorlds) LoadWorld(0);
+            else ReturnToMenu();
+        };
+
+        // Let the player pick an upgrade first, then move on once they've chosen
+        if (UpgradeScreen.Instance != null)
+        {
+            Phase = WorldPhase.None; // stops the timer and escape key while choosing
+            UpgradeScreen.Instance.Show(goToNextWorld);
+        }
+        else goToNextWorld();
+    }
+
+    public void ReturnToMenu()
+    {
+        Phase = WorldPhase.None;
         StartCoroutine(LoadSceneRoutine(menuScene, false));
     }
 
     private void LoadWorld(int worldIndex)
     {
-        isTimerRunning = false;
-        currentWorldIndex = worldIndex;
+        if (worldScenes == null || worldScenes.Length == 0)
+        {
+            Debug.LogError("GameManager has no world scenes set.");
+            return;
+        }
+        Phase = WorldPhase.None;
+        CurrentWorldIndex = worldIndex;
         StartCoroutine(LoadSceneRoutine(worldScenes[worldIndex], true));
     }
 
-    private IEnumerator LoadSceneRoutine(string sceneName, bool startTimer)
+    private IEnumerator LoadSceneRoutine(string sceneName, bool isWorld)
     {
         isLoading = true;
 
         var load = SceneManager.LoadSceneAsync(sceneName);
         while (!load.isDone) yield return null;
 
-        timer = worldDuration;
-        isTimerRunning = startTimer;
+        timeInWorld = 0f;
         isLoading = false;
+
+        if (isWorld)
+        {
+            Phase = WorldPhase.Survival;
+            Debug.Log($"Entered {sceneName}");
+            WorldEntered?.Invoke(CurrentWorldIndex);
+        }
+    }
+
+    private void OnGUI()
+    {
+        if (!showDebugOverlay || Phase == WorldPhase.None) return;
+
+        string text = Phase == WorldPhase.Survival
+            ? $"{CurrentWorldName}\nSurvival: {SurvivalTimeRemaining:F0}s until apocalypse"
+            : $"{CurrentWorldName}\nAPOCALYPSE: {ApocalypseTime:F0}s  (difficulty x{DifficultyMultiplier:F2})";
+        string escape = CanEscape
+            ? "[Space] escape to next world"
+            : $"Escape ready in {EscapeCooldownRemaining:F0}s";
+        GUI.Label(new Rect(10, 10, 400, 60), text + "\n" + escape);
     }
 }
