@@ -21,6 +21,10 @@ public class GameManager : MonoBehaviour
     [Tooltip("After the last world, go back to the first one. If off, escaping the last world returns to the menu.")]
     [SerializeField] private bool loopWorlds = true;
 
+    [Header("Player")]
+    [Tooltip("The Player prefab to spawn in each world.")]
+    [SerializeField] private GameObject playerPrefab;
+
     [Header("Timing")]
     [Tooltip("Seconds of normal survival before apocalypse mode starts (300 = 5 minutes).")]
     [SerializeField] private float survivalDuration = 300f;
@@ -72,8 +76,12 @@ public class GameManager : MonoBehaviour
     public float EscapeCooldownRemaining => Mathf.Max(0f, nextEscapeTime - Time.time);
     public bool CanEscape => !isLoading && Phase != WorldPhase.None && EscapeCooldownRemaining <= 0f;
 
+    /// The Player in the current world (null in the menu).
+    public GameObject CurrentPlayer { get; private set; }
+
     // ---- Events other scripts can listen to ----
-    public event Action<int> WorldEntered;        // world index
+    public event Action<int> WorldEntered;        // world index (the Player has already spawned)
+    public event Action<GameObject> PlayerSpawned; // e.g. for a camera to start following
     public event Action<int> ApocalypseStarted;   // world index
     public event Action<int, float> WorldEscaped; // world index, seconds spent in apocalypse
 
@@ -189,10 +197,39 @@ public class GameManager : MonoBehaviour
 
         if (isWorld)
         {
+            SpawnPlayer();
             Phase = WorldPhase.Survival;
             Debug.Log($"Entered {sceneName}");
             WorldEntered?.Invoke(CurrentWorldIndex);
         }
+    }
+
+    private void SpawnPlayer()
+    {
+        // Someone left a Player in the world scene: use that one instead of spawning a second
+        var existing = FindAnyObjectByType<PlayerMovementScript>();
+        if (existing != null)
+        {
+            Debug.LogWarning($"{CurrentWorldName} already has a Player in it. Remove it and let GameManager spawn one.");
+            CurrentPlayer = existing.gameObject;
+        }
+        else if (playerPrefab == null)
+        {
+            Debug.LogError("GameManager has no Player Prefab set, so no Player was spawned.");
+            CurrentPlayer = null;
+            return;
+        }
+        else
+        {
+            var spawnPoint = FindAnyObjectByType<PlayerSpawnPoint>();
+            Vector3 position = spawnPoint != null ? spawnPoint.transform.position : Vector3.zero;
+            if (spawnPoint == null) Debug.LogWarning($"{CurrentWorldName} has no PlayerSpawnPoint, spawning at (0, 0).");
+
+            CurrentPlayer = Instantiate(playerPrefab, position, Quaternion.identity);
+            CurrentPlayer.name = playerPrefab.name;
+        }
+
+        PlayerSpawned?.Invoke(CurrentPlayer);
     }
 
     private void OnGUI()
