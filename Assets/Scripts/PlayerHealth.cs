@@ -83,6 +83,17 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
+    public bool IsFullHealth => currentHealth >= maxHealth;
+
+    // Health pickups call this. Can't go above max health, and can't revive the dead.
+    public void Heal(int amount)
+    {
+        if (IsDead) return;
+        currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
+        SaveHealth();
+        UpdateText();
+    }
+
     // Used by +max HP upgrades. Also heals by the same amount.
     public void AddMaxHealth(int amount)
     {

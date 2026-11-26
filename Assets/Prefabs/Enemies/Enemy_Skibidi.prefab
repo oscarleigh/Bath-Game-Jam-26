@@ -204,3 +204,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::XpDropper
   gemPrefab: {fileID: 7734785066851118285, guid: dfacc7b919f8e4023a3b6e8cba86864d, type: 3}
   xpValue: 1
+  healthPrefab: {fileID: 1416050453727489309, guid: e274feab891a14b23945d3faa9baf2c5, type: 3}
+  healthDropChance: 0.05
