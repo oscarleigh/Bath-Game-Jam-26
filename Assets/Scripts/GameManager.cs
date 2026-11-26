@@ -51,10 +51,19 @@ public class GameManager : MonoBehaviour
     // ---- Things other scripts can read ----
     public WorldPhase Phase { get; private set; } = WorldPhase.None;
     public int CurrentWorldIndex { get; private set; }
+    public int WorldCount => worldScenes != null ? worldScenes.Length : 0;
+
+    /// Seconds of actual play this run (pauses while loading or picking upgrades).
+    public float RunTime { get; private set; }
     public string CurrentWorldName => worldScenes != null && worldScenes.Length > 0 ? worldScenes[CurrentWorldIndex] : "";
 
     /// Seconds left before apocalypse starts (0 once it has started).
     public float SurvivalTimeRemaining => Phase == WorldPhase.Survival ? Mathf.Max(0f, survivalDuration - timeInWorld) : 0f;
+
+    /// How far through the survival phase we are: 0 at the start, 1 when apocalypse begins.
+    public float SurvivalProgress => Phase == WorldPhase.Survival
+        ? Mathf.Clamp01(timeInWorld / Mathf.Max(0.01f, survivalDuration))
+        : 1f;
 
     /// Seconds spent in apocalypse mode in the current world (use this for buffs later).
     public float ApocalypseTime => Phase == WorldPhase.Apocalypse ? timeInWorld - survivalDuration : 0f;
@@ -84,6 +93,7 @@ public class GameManager : MonoBehaviour
     public event Action<GameObject> PlayerSpawned; // e.g. for a camera to start following
     public event Action<int> ApocalypseStarted;   // world index
     public event Action<int, float> WorldEscaped; // world index, seconds spent in apocalypse
+    public event Action PlayerDied;
 
     private bool isLoading;
     private float timeInWorld;
@@ -113,6 +123,7 @@ public class GameManager : MonoBehaviour
         if (isLoading || Phase == WorldPhase.None) return;
 
         timeInWorld += Time.deltaTime;
+        RunTime += Time.deltaTime;
 
         if (Phase == WorldPhase.Survival && timeInWorld >= survivalDuration)
         {
@@ -134,7 +145,21 @@ public class GameManager : MonoBehaviour
         RunStats.Reset();    // fresh run: no upgrades yet
         PlayerStats.Instance.ResetForNewRun();
         escapeCount = 0;
+        RunTime = 0f;
         LoadWorld(0);
+    }
+
+    /// PlayerHealth calls this when the Player's health hits 0.
+    /// Stops the world (timer, spawning, escaping) and shows the game over screen.
+    public void OnPlayerDied()
+    {
+        if (Phase == WorldPhase.None) return; // already over
+        Phase = WorldPhase.None;
+
+        Debug.Log($"Game over in {CurrentWorldName} after {RunTime:F0}s");
+        PlayerDied?.Invoke();
+
+        if (GameOverScreen.Instance != null) GameOverScreen.Instance.Show();
     }
 
     /// Leave the current world and go to the next one. Called by the escape key,

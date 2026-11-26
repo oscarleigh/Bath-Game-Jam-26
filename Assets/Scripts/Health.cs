@@ -1,25 +1,54 @@
+using System;
 using UnityEngine;
 
+// Health for enemies (the Player uses PlayerHealth instead).
+// When it reaches 0 the enemy announces it died, then is removed.
 public class Health : MonoBehaviour
 {
     public int maxHealth = 30;
-    int currentHealth;
 
-    void Start()
+    [Tooltip("Print a line to the Console every time this takes damage. Handy for testing, noisy with lots of enemies.")]
+    public bool logDamage = false;
+
+    // Other scripts can listen for this, e.g. to drop XP or count kills:
+    //   health.Died += MyMethod;
+    public event Action<Health> Died;
+
+    public int CurrentHealth => currentHealth;
+    public bool IsDead => dead;
+
+    int currentHealth;
+    bool dead;
+
+    // Awake runs as soon as the enemy is created, so it's ready even if it
+    // gets hit on its very first frame
+    void Awake()
     {
+        currentHealth = maxHealth;
+    }
+
+    // The spawner uses this to make enemies tougher as the game gets harder
+    public void SetMaxHealth(int value)
+    {
+        maxHealth = Mathf.Max(1, value);
         currentHealth = maxHealth;
     }
 
     public void TakeDamage(int amount)
     {
+        if (dead) return; // already dying: don't die twice
+
         currentHealth -= amount;
-        Debug.Log(gameObject.name + " took " + amount + " damage, " + currentHealth + " left");
+        if (logDamage) Debug.Log(gameObject.name + " took " + amount + " damage, " + currentHealth + " left");
 
         if (currentHealth <= 0)
         {
+            dead = true;
+            Died?.Invoke(this); // tell everyone listening ("?." = only if someone is)
             Destroy(gameObject);
         }
     }
+
     void OnDrawGizmos()
     {
         Collider2D col = GetComponent<Collider2D>();
@@ -27,5 +56,5 @@ public class Health : MonoBehaviour
 
         Gizmos.color = Color.green;
         Gizmos.DrawWireCube(col.bounds.center, col.bounds.size);
-}
+    }
 }
