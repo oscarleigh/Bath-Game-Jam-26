@@ -40,10 +40,6 @@ public class GameManager : MonoBehaviour
     [Tooltip("Seconds after escaping before the player can escape again. The first escape is always allowed.")]
     [SerializeField] private float escapeCooldown = 60f;
 
-    [Header("Upgrades")]
-    [Tooltip("Every Nth escape gives a LARGE upgrade (new weapons / evolutions) instead of a small one. 3 = escapes 3, 6, 9...")]
-    [SerializeField] private int largeUpgradeEvery = 3;
-
     [Header("Debug")]
     [Tooltip("Shows world, phase, timer and difficulty in the top-left corner during play.")]
     [SerializeField] private bool showDebugOverlay = true;
@@ -83,7 +79,8 @@ public class GameManager : MonoBehaviour
 
     /// Seconds until the player can escape again (0 = ready now).
     public float EscapeCooldownRemaining => Mathf.Max(0f, nextEscapeTime - Time.time);
-    public bool CanEscape => !isLoading && Phase != WorldPhase.None && EscapeCooldownRemaining <= 0f;
+    public bool CanEscape => !isLoading && Phase != WorldPhase.None && EscapeCooldownRemaining <= 0f
+        && !(UpgradeScreen.Instance != null && UpgradeScreen.Instance.IsShowing); // not mid-choice
 
     /// The Player in the current world (null in the menu).
     public GameObject CurrentPlayer { get; private set; }
@@ -98,7 +95,6 @@ public class GameManager : MonoBehaviour
     private bool isLoading;
     private float timeInWorld;
     private float nextEscapeTime;
-    private int escapeCount;
 
     // "Reload Domain" is off in this project's Play Mode settings, so statics
     // survive between play sessions. Clear it each time Play is pressed.
@@ -144,7 +140,6 @@ public class GameManager : MonoBehaviour
         nextEscapeTime = 0f; // fresh run: escape is available straight away
         RunStats.Reset();    // fresh run: no upgrades yet
         PlayerStats.Instance.ResetForNewRun();
-        escapeCount = 0;
         RunTime = 0f;
         LoadWorld(0);
     }
@@ -179,22 +174,16 @@ public class GameManager : MonoBehaviour
         WorldEscaped?.Invoke(CurrentWorldIndex, ApocalypseTime);
 
         int next = CurrentWorldIndex + 1;
-        Action goToNextWorld = () =>
+        void goToNextWorld()
         {
             if (next < worldScenes.Length) LoadWorld(next);
             else if (loopWorlds) LoadWorld(0);
             else ReturnToMenu();
-        };
-
-        // Let the player pick an upgrade first, then move on once they've chosen
-        escapeCount++;
-        bool large = largeUpgradeEvery > 0 && escapeCount % largeUpgradeEvery == 0;
-        if (UpgradeScreen.Instance != null)
-        {
-            Phase = WorldPhase.None; // stops the timer and escape key while choosing
-            UpgradeScreen.Instance.Show(goToNextWorld, large);
         }
-        else goToNextWorld();
+
+        // Escaping gives no reward: upgrades come from levelling up, and the
+        // legendary upgrade only from killing a world's boss
+        goToNextWorld();
     }
 
     public void ReturnToMenu()
@@ -296,9 +285,11 @@ public class GameManager : MonoBehaviour
         string text = Phase == WorldPhase.Survival
             ? $"{CurrentWorldName}\nSurvival: {SurvivalTimeRemaining:F0}s until apocalypse"
             : $"{CurrentWorldName}\nAPOCALYPSE: {ApocalypseTime:F0}s  (difficulty x{DifficultyMultiplier:F2})";
-        string escape = CanEscape
-            ? "[Space] escape to next world"
-            : $"Escape ready in {EscapeCooldownRemaining:F0}s";
-        GUI.Label(new Rect(10, 10, 400, 60), text + "\n" + escape);
+        string escape = CanEscape ? "[Space] escape to next world"
+            : EscapeCooldownRemaining > 0f ? $"Escape ready in {EscapeCooldownRemaining:F0}s"
+            : ""; // e.g. while choosing an upgrade
+        PlayerStats stats = PlayerStats.Instance;
+        string xp = stats != null ? $"Level {stats.Level}   XP {stats.Xp} / {stats.XpToNextLevel}" : "";
+        GUI.Label(new Rect(10, 10, 400, 80), text + "\n" + escape + "\n" + xp);
     }
 }

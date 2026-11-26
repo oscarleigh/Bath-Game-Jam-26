@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 597757228889361194}
   - component: {fileID: 217884591045026173}
   - component: {fileID: 5085648050080599063}
+  - component: {fileID: 580256737565819828}
   m_Layer: 3
   m_Name: Enemy_Tung
   m_TagString: Untagged
@@ -213,3 +214,17 @@ MonoBehaviour:
   fireInterval: 2.5
   range: 10
   firstShotDelay: 1
+--- !u!114 &580256737565819828
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4431524678739291605}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da73d9492fe12474b921a1389c0e6610, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::XpDropper
+  gemPrefab: {fileID: 7734785066851118285, guid: dfacc7b919f8e4023a3b6e8cba86864d, type: 3}
+  xpValue: 3

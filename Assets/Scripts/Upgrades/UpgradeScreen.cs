@@ -96,8 +96,11 @@ public class UpgradeScreen : MonoBehaviour
         }
     }
 
-    // GameManager calls this when you escape a world. large = the epic version.
-    public void Show(Action whenPicked, bool large = false)
+    public bool IsShowing => panel != null && panel.activeSelf;
+
+    // PlayerStats calls this on level up. large = the epic version (boss reward).
+    // title = optional heading, e.g. "LEVEL 3!" (leave out for the normal one).
+    public void Show(Action whenPicked, bool large = false, string title = null)
     {
         List<UpgradeData> pool = Available(large ? largeUpgrades : smallUpgrades);
 
@@ -119,6 +122,12 @@ public class UpgradeScreen : MonoBehaviour
         showingLarge = large;
         shownTime = Time.unscaledTime;
         ApplyStyle(large);
+        subheading.text = large ? "Choose your power" : "Choose an upgrade";
+        if (!string.IsNullOrEmpty(title))
+        {
+            heading.text = title;
+            subheading.gameObject.SetActive(true); // "Choose an upgrade" under the custom title
+        }
 
         // Pick random upgrades with no repeats
         for (int i = 0; i < CardCount; i++)

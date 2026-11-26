@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 3565930295536536897}
   - component: {fileID: 1623626601809150181}
   - component: {fileID: 1497485723695926473}
+  - component: {fileID: 8582856032763054742}
   m_Layer: 3
   m_Name: Enemy_Skibidi
   m_TagString: Untagged
@@ -189,3 +190,17 @@ MonoBehaviour:
   moveSpeed: 2.8
   stopDistance: 0
   artFacesRight: 0
+--- !u!114 &8582856032763054742
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4763528197379799468}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da73d9492fe12474b921a1389c0e6610, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::XpDropper
+  gemPrefab: {fileID: 7734785066851118285, guid: dfacc7b919f8e4023a3b6e8cba86864d, type: 3}
+  xpValue: 1
