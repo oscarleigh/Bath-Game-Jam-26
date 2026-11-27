@@ -87,11 +87,21 @@ public class PlayerAttack : MonoBehaviour
 
     void Fire(AttackData attack, Vector2 direction)
     {
-        nextAttackTimes[attack] = Time.time + attack.cooldown * cooldownMultiplier;
+        nextAttackTimes[attack] = Time.time + FinalCooldown(attack);
+        attack.Perform(this, direction, FinalDamage(attack));
+    }
 
+    // A weapon's damage with every upgrade applied
+    public int FinalDamage(AttackData attack)
+    {
         float multiplier = RunStats.allDamageMultiplier * RunStats.GetAttackDamageMultiplier(attack);
-        int finalDamage = Mathf.RoundToInt((attack.damage + bonusDamage) * multiplier);
-        attack.Perform(this, direction, finalDamage);
+        return Mathf.RoundToInt((attack.damage + bonusDamage) * multiplier);
+    }
+
+    // Cooldown = the weapon's own cooldown x all-weapon upgrades x this weapon's upgrades
+    public float FinalCooldown(AttackData attack)
+    {
+        return attack.cooldown * cooldownMultiplier * RunStats.GetAttackCooldownMultiplier(attack);
     }
 
     // ----- Call these from items and upgrades -----

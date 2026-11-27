@@ -24,7 +24,15 @@ public class OrbitAttackData : AttackData
 
     public int TotalBlades { get { return bladeCount + RunStats.extraBlades; } }
 
-    public float FinalRadius(PlayerAttack player) { return orbitRadius * player.rangeMultiplier; }
+    // Size upgrades (Bigger Blades) make the blades bigger AND orbit further from the Player
+    public float SizeMultiplier { get { return RunStats.GetAttackSizeMultiplier(this); } }
+    public float FinalRadius(PlayerAttack player) { return orbitRadius * player.rangeMultiplier * SizeMultiplier; }
+    public float FinalBladeSize { get { return bladeSize * SizeMultiplier; } }
+    public float FinalHitRadius { get { return bladeHitRadius * SizeMultiplier; } }
+
+    // Outer Ring evolution: a second ring of blades this much further out, spinning the other way
+    public const float OuterRingDistance = 1.7f;
+    public int OuterRingBlades { get { return RunStats.outerRingBlades; } }
 
     public override void OnEquipped(PlayerAttack player)
     {
@@ -39,26 +47,10 @@ public class OrbitAttackData : AttackData
         if (orbit != null) Destroy(orbit);
     }
 
-    // Runs once per cooldown: damages every enemy touching any blade (once each)
-    public override void Perform(PlayerAttack player, Vector2 direction, int finalDamage)
-    {
-        OrbitBlades orbit = player.GetComponent<OrbitBlades>();
-        if (orbit == null) return;
-
-        HashSet<Health> hitThisTick = new HashSet<Health>();
-        foreach (Vector2 bladePosition in orbit.BladePositions())
-        {
-            Collider2D[] hits = Physics2D.OverlapCircleAll(bladePosition, bladeHitRadius, targetLayers);
-            foreach (Collider2D hit in hits)
-            {
-                Health health = hit.GetComponent<Health>();
-                if (health != null && hitThisTick.Add(health))
-                {
-                    health.TakeDamage(finalDamage);
-                }
-            }
-        }
-    }
+    // Nothing to do here: the blades check for hits EVERY FRAME in OrbitBlades.
+    // (Checking only once per cooldown let fast blades skip straight past enemies.)
+    // The cooldown is now how often the same enemy can be hit again.
+    public override void Perform(PlayerAttack player, Vector2 direction, int finalDamage) { }
 
     public override void DrawGizmos(PlayerAttack player, Vector2 direction)
     {

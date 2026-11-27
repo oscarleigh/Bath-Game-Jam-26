@@ -11,6 +11,12 @@ public class AuraAttackData : AttackData
     public GameObject auraPrefab;       // your blue circle
     public float spriteDiameter = 1f;   // how wide the prefab is at scale 1, in world units
 
+    // The aura's real radius: its Range x all-weapon range upgrades x aura range upgrades (Wider Aura)
+    public float FinalRange(PlayerAttack player)
+    {
+        return range * player.rangeMultiplier * RunStats.GetAttackRangeMultiplier(this);
+    }
+
     // The aura is always on, so it doesn't need IJKL
     public override bool RequiresDirection { get { return false; } }
 
@@ -33,6 +39,9 @@ public class AuraAttackData : AttackData
 
     public override void OnRemoved(PlayerAttack player)
     {
+        AuraFieldSpawner spawner = player.GetComponent<AuraFieldSpawner>();
+        if (spawner != null) Destroy(spawner);
+
         Transform visual = player.transform.Find(VisualName);
         if (visual != null)
         {
@@ -45,7 +54,11 @@ public class AuraAttackData : AttackData
     {
         UpdateVisual(player);
 
-        float finalRange = range * player.rangeMultiplier;
+        // Aura Fields evolution: make small auras appear around the level
+        if (RunStats.auraFields && player.GetComponent<AuraFieldSpawner>() == null)
+            player.gameObject.AddComponent<AuraFieldSpawner>().Setup(this, player);
+
+        float finalRange = FinalRange(player);
 
         // Everything whose collider touches the circle
         Collider2D[] hits = Physics2D.OverlapCircleAll(
@@ -67,7 +80,7 @@ public class AuraAttackData : AttackData
         Transform visual = player.transform.Find(VisualName);
         if (visual == null) return;
 
-        float finalRange = range * player.rangeMultiplier;
+        float finalRange = FinalRange(player);
         float worldDiameter = finalRange * 2f;
 
         // Divide by the player's scale so the circle isn't affected by it
@@ -78,6 +91,6 @@ public class AuraAttackData : AttackData
     public override void DrawGizmos(PlayerAttack player, Vector2 direction)
     {
         Gizmos.color = Color.blue;
-        Gizmos.DrawWireSphere(player.transform.position, range * player.rangeMultiplier);
+        Gizmos.DrawWireSphere(player.transform.position, FinalRange(player));
     }
 }

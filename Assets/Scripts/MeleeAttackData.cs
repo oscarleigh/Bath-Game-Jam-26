@@ -25,6 +25,8 @@ public class MeleeAttackData : AttackData
         if (RunStats.twinSlash) Swing(player, -direction, finalDamage);
     }
 
+    const float KnockbackSeconds = 0.15f; // how long a punched enemy flies back for
+
     void Swing(PlayerAttack player, Vector2 direction, int finalDamage)
     {
         Vector2 playerPosition = player.transform.position;
@@ -54,6 +56,13 @@ public class MeleeAttackData : AttackData
                 if (health != null)
                 {
                     health.TakeDamage(finalDamage);
+                }
+
+                // Knockout Punch evolution: shove the enemy away from the Player
+                if (RunStats.punchKnockback > 0f)
+                {
+                    EnemyChase chase = hit.GetComponent<EnemyChase>();
+                    if (chase != null) chase.Knockback(toTarget.normalized * RunStats.punchKnockback, KnockbackSeconds);
                 }
             }
         }

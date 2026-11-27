@@ -18,7 +18,7 @@ EditorBuildSettings:
     path: Assets/Scenes/Worlds/BrainrotWorld.unity
     guid: 4915cc136e9372249bff66a6e682f6e4
   - enabled: 1
-    path: Assets/Scenes/Worlds/MovieWorld.unity
+    path: Assets/Scenes/Worlds/ChristmasWorld.unity
     guid: 6b2b1f1cf64ae03459799992aaebf88b
   - enabled: 1
     path: Assets/Scenes/Worlds/World3.unity

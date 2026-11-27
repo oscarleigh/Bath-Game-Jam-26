@@ -4,6 +4,7 @@ using TMPro;
 public class PlayerHealth : MonoBehaviour
 {
     public int maxHealth = 100;
+    [Tooltip("Damage from touching an enemy that doesn't set its own (enemies set theirs on EnemyChase).")]
     public int contactDamage = 10;
     public float invincibilityTime = 1f;
 
@@ -54,14 +55,18 @@ public class PlayerHealth : MonoBehaviour
         // Still in the 1 second buffer? Ignore enemies.
         if (IsInvincible) return;
 
-        // Is any enemy touching the player?
-        Collider2D enemy = Physics2D.OverlapCircle(
+        // Is any enemy touching the player? If several are, the hardest-hitting one counts.
+        Collider2D[] touching = Physics2D.OverlapCircleAll(
             transform.position, contactRadius, enemyLayers);
-        
-        if (enemy != null)
+        if (touching.Length == 0) return;
+
+        int damage = 0;
+        foreach (Collider2D enemy in touching)
         {
-            TakeDamage(contactDamage);
+            EnemyChase chase = enemy.GetComponent<EnemyChase>();
+            damage = Mathf.Max(damage, chase != null ? chase.contactDamage : contactDamage);
         }
+        TakeDamage(damage);
     }
 
     // Enemies touching you and enemy bullets both call this.

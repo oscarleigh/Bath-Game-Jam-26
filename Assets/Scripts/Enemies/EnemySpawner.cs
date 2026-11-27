@@ -27,8 +27,8 @@ public class EnemySpawnEntry
 //   - Later worlds: everything above is multiplied by the world's difficulty
 //     (GameManager's World Difficulty Growth), and the boss gets more health.
 //
-// Testing shortcut (Unity Editor only): T spawns a Tung just in front of the
-// Player, in the direction they last walked.
+// Testing shortcut (Unity Editor only): T spawns one of every enemy in this
+// world's Enemies list just in front of the Player, in the direction they last walked.
 public class EnemySpawner : MonoBehaviour
 {
     [Header("Enemies")]
@@ -77,7 +77,7 @@ public class EnemySpawner : MonoBehaviour
         Transform player = PlayerLocator.Find();
         if (player == null) return; // no Player (or they died): stop spawning
 
-        TestSpawnTung(player, gm.TotalDifficulty);
+        TestSpawnAll(player, gm.TotalDifficulty);
 
         timeInWorld += Time.deltaTime;
         spawnTimer -= Time.deltaTime;
@@ -152,9 +152,10 @@ public class EnemySpawner : MonoBehaviour
             shooter.FireRateMultiplier = 1f + extra * fireRateScaling;
     }
 
-    // Testing only: press T in the Unity Editor to spawn a Tung in front of the Player.
-    // It's made just as tough as a normal Tung would be right now.
-    void TestSpawnTung(Transform player, float difficulty)
+    // Testing only: press T in the Unity Editor to spawn one of every enemy in this
+    // world's Enemies list, in a row in front of the Player. They're made just as
+    // tough as normal spawns would be right now. (The boss isn't included.)
+    void TestSpawnAll(Transform player, float difficulty)
     {
         if (!Application.isEditor) return;
 
@@ -166,17 +167,23 @@ public class EnemySpawner : MonoBehaviour
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null || !keyboard.tKey.wasPressedThisFrame) return;
 
-        // Find the Tung in this world's Enemies list
-        GameObject tung = null;
+        // Line them up side by side, 4 units in front of the Player, 2 units apart
+        List<GameObject> prefabs = new List<GameObject>();
         foreach (EnemySpawnEntry entry in enemies)
-            if (entry.prefab != null && entry.prefab.name.Contains("Tung")) tung = entry.prefab;
-        if (tung == null)
+            if (entry.prefab != null && !prefabs.Contains(entry.prefab)) prefabs.Add(entry.prefab);
+        if (prefabs.Count == 0)
         {
-            Debug.LogWarning("T test key: this world's EnemySpawner has no Tung in its Enemies list.");
+            Debug.LogWarning("T test key: this world's EnemySpawner has no enemies in its list.");
             return;
         }
 
-        SpawnAt(tung, player.position + (Vector3)(playerFacing * 3f), difficulty);
+        Vector2 sideways = new Vector2(-playerFacing.y, playerFacing.x);
+        for (int i = 0; i < prefabs.Count; i++)
+        {
+            float across = (i - (prefabs.Count - 1) / 2f) * 2f;
+            Vector2 spot = (Vector2)player.position + playerFacing * 4f + sideways * across;
+            SpawnAt(prefabs[i], spot, difficulty);
+        }
     }
 
     // Picks a random enemy from the list, using the weights.

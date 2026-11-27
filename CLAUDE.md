@@ -12,7 +12,7 @@ A 2D top-down bullet-hell roguelite made in Unity by a student team. Read this b
 
 These design rules were agreed with the team. Don't change them without asking.
 
-Controls: WASD move, IJKL attack, Space escape, Esc/P pause. Editor-only test keys: F1 skips to apocalypse, U/Y open a small/legendary upgrade screen, T spawns a Tung in front of the Player.
+Controls: WASD move, IJKL attack, Space escape, Esc/P pause. Editor-only test keys: F1 skips to apocalypse, U/Y open a small/legendary upgrade screen, B/N show every available small/legendary upgrade, T spawns one of each of the world's enemies in front of the Player.
 
 ## Stack and layout
 - **Unity 6000.6.10f1**, URP 2D, new Input System, TextMeshPro, C#.
@@ -35,11 +35,19 @@ Controls: WASD move, IJKL attack, Space escape, Esc/P pause. Editor-only test ke
   - Upgrades persist through the static `RunStats`; health, XP and level through `PlayerStats`.
   - Use `GameManager.IsGameplayActive` for "actually playing": not loading, paused, choosing an upgrade or dead.
   - `GameManager.TotalDifficulty` is world × apocalypse difficulty.
+- **Weapons and upgrades:**
+  - Each upgrade asset has a `UpgradeType` (enum in `UpgradeData.cs`; add new types at the END only). Small cards sort themselves by type: `IsPlayerUpgrade` (left card), `IsAllWeaponsUpgrade` (20% of middle/right), everything else is single-weapon.
+  - Per-weapon multipliers (damage, range, size, cooldown) live in `RunStats` and are read live; `PlayerAttack.FinalDamage` / `FinalCooldown` combine everything.
+  - Per-weapon cooldown upgrades get weaker each pick (`RunStats.CooldownFalloff`, 0.6).
+  - Evolutions are `onlyOnce` legendaries that need their weapon. `requiresUpgrade` can chain one upgrade after another, but none use it right now (any order is allowed).
+  - Orbiting Blades check for hits every frame in `OrbitBlades` (with a per-enemy cooldown); checking once per cooldown let fast blades skip past enemies.
+  - Aura Fields are made by `AuraFieldSpawner` on the Player; its tuning constants are at the top of that file.
+- **Enemies:** touch damage is per enemy (`EnemyChase.contactDamage`); `PlayerHealth.contactDamage` is only the fallback. Knockback goes through `EnemyChase.Knockback`.
 - **Tuning is Inspector values:**
   - Boot → GameManager / Player Stats
   - each world → EnemySpawner (and WorldMap, if it has one)
   - legendary-every-N-levels → Boot → Player Stats → Legendary Every Levels; small-card rules are constants at the top of `UpgradeScreen`
-  - enemy prefabs → Health, EnemyChase, EnemyShooter, EnemyDrops, EnemyFeedback, BossController
+  - enemy prefabs → Health, EnemyChase (speed and touch damage), EnemyShooter, EnemyDrops, EnemyFeedback, BossController
 
 ## Code rules
 - **Domain Reload is off.** Every `static` field must be reset in a `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]` method, and static event subscriptions must be removed before being re-added. Existing scripts show the pattern.
@@ -80,6 +88,7 @@ The project includes the **Unity Pipeline** package (`com.unity.pipeline`), so t
 
 ## Open work (as of the first full-loop PR)
 - **Placeholders:**
+  - World 2 is ChristmasWorld (was MovieWorld): Elf and Reindeer enemies, still the endless floor and the Big Tung boss.
   - Worlds 3–5 are copies of BrainrotWorld with only a different floor colour.
   - `Boss_BigTung` is a purple-tinted Tung.
   - Sounds are generated beeps: add real clips via a `SoundManager` in Boot.

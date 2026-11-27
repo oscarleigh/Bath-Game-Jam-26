@@ -19,7 +19,14 @@ public enum UpgradeType
     TwinSlash,        // slash in front AND behind
     ExtraBlades,      // more Orbiting Blades                amount 3 = +3 blades (Blade Storm)
     ExtraChains,      // more Chain Lightning jumps          amount 4 = +4 jumps (Thunderstorm)
-    Heal              // heal part of your max HP right now  amount 0.75 = heal 75%
+    Heal,             // heal part of your max HP right now  amount 0.75 = heal 75%
+    WeaponRange,      // one weapon's range (set Target Attack) amount 1.2 = x1.2 (Aura: bigger circle)
+    WeaponSize,       // one weapon's size (set Target Attack)  amount 1.2 = x1.2 (Blades: bigger AND further out)
+    WeaponCooldown,   // one weapon attacks faster, but each pick is weaker than the last
+                      //   amount 0.15 = first pick 15% faster (see RunStats.CooldownFalloff)
+    PunchKnockback,   // punches push enemies away              amount 14 = push speed (Knockout Punch)
+    AuraFields,       // small auras appear around the level    (Aura Fields; sizes are in AuraFieldSpawner)
+    OuterBladeRing    // a second, wider ring of blades         amount 2 = 2 blades (Outer Ring)
 }
 
 // One upgrade = one asset. Right-click in the Project window:
@@ -38,6 +45,9 @@ public class UpgradeData : ScriptableObject
     [Tooltip("The weapon this upgrade is about. The upgrade only shows up if you OWN this weapon " +
              "(for Unlock Attack: only if you DON'T own it yet). Leave empty for upgrades that are always allowed.")]
     public AttackData targetAttack;
+
+    [Tooltip("Optional. This upgrade only shows up after you've taken that one (e.g. Outer Ring needs Blade Storm).")]
+    public UpgradeData requiresUpgrade;
 
     [Tooltip("Tick for upgrades that can only be picked once per run (evolutions).")]
     public bool onlyOnce = false;
@@ -60,6 +70,7 @@ public class UpgradeData : ScriptableObject
     public bool IsAvailable()
     {
         if (onlyOnce && RunStats.HasTaken(this)) return false;
+        if (requiresUpgrade != null && !RunStats.HasTaken(requiresUpgrade)) return false;
 
         // No point offering a heal when you're already at full health
         if (type == UpgradeType.Heal)
@@ -121,6 +132,15 @@ public class UpgradeData : ScriptableObject
                 return "Chain jumps " + jumps + " -> " + (jumps + Mathf.RoundToInt(amount));
             case UpgradeType.Heal:
                 return "Heal " + Mathf.RoundToInt(amount * 100f) + "% of your max HP";
+            case UpgradeType.WeaponRange:
+                float range = RunStats.GetAttackRangeMultiplier(targetAttack);
+                return "Range " + X(range) + " -> " + X(range * amount);
+            case UpgradeType.WeaponSize:
+                float size = RunStats.GetAttackSizeMultiplier(targetAttack);
+                return "Size " + X(size) + " -> " + X(size * amount);
+            case UpgradeType.WeaponCooldown:
+                float cooldown = RunStats.GetAttackCooldownMultiplier(targetAttack);
+                return "Cooldown " + X(cooldown) + " -> " + X(cooldown * RunStats.NextCooldownStep(targetAttack, amount));
         }
         return "";
     }
@@ -147,6 +167,12 @@ public class UpgradeData : ScriptableObject
             case UpgradeType.TwinSlash:        RunStats.twinSlash = true; break;
             case UpgradeType.ExtraBlades:      RunStats.extraBlades += Mathf.RoundToInt(amount); break;
             case UpgradeType.ExtraChains:      RunStats.extraChains += Mathf.RoundToInt(amount); break;
+            case UpgradeType.WeaponRange:      RunStats.MultiplyAttackRange(targetAttack, amount); break;
+            case UpgradeType.WeaponSize:       RunStats.MultiplyAttackSize(targetAttack, amount); break;
+            case UpgradeType.WeaponCooldown:   RunStats.TakeCooldownUpgrade(targetAttack, amount); break;
+            case UpgradeType.PunchKnockback:   RunStats.punchKnockback += amount; break;
+            case UpgradeType.AuraFields:       RunStats.auraFields = true; break;
+            case UpgradeType.OuterBladeRing:   RunStats.outerRingBlades += Mathf.RoundToInt(amount); break;
         }
     }
 

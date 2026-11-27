@@ -21,6 +21,9 @@ public static class RunStats
     public static bool twinSlash = false;               // also slash behind you
     public static int extraBlades = 0;                  // Blade Storm
     public static int extraChains = 0;                  // Thunderstorm
+    public static float punchKnockback = 0f;            // Knockout Punch: how hard punches push (0 = no knockback)
+    public static bool auraFields = false;              // Aura Fields: small auras appear around you
+    public static int outerRingBlades = 0;              // Outer Ring: blades in a second, wider ring
 
     // ---- Weapons the player owns this run ----
     // Filled from the Player's Attacks list the first time a Player spawns,
@@ -28,8 +31,17 @@ public static class RunStats
     public static List<AttackData> ownedAttacks = new List<AttackData>();
     public static bool attacksInitialized = false;
 
-    // Damage multipliers for one specific attack (e.g. only the Fireball)
+    // Multipliers for one specific attack (e.g. only the Fireball)
     static Dictionary<AttackData, float> attackDamageMultipliers = new Dictionary<AttackData, float>();
+    static Dictionary<AttackData, float> attackRangeMultipliers = new Dictionary<AttackData, float>();
+    static Dictionary<AttackData, float> attackSizeMultipliers = new Dictionary<AttackData, float>();
+    static Dictionary<AttackData, float> attackCooldownMultipliers = new Dictionary<AttackData, float>();
+    static Dictionary<AttackData, int> attackCooldownPicks = new Dictionary<AttackData, int>(); // how many cooldown upgrades each weapon has had
+
+    // Weapon cooldown upgrades get weaker each time you take one: every pick is
+    // this fraction as strong as the one before. 0.6 with a first pick of 15% faster
+    // gives 15%, 9%, 5.4%, 3.2%... so you can never get to a zero cooldown.
+    public const float CooldownFalloff = 0.6f;
 
     // Upgrades already picked (so "only once" upgrades don't show again)
     static HashSet<UpgradeData> takenUpgrades = new HashSet<UpgradeData>();
@@ -44,6 +56,34 @@ public static class RunStats
     public static void MultiplyAttackDamage(AttackData attack, float amount)
     {
         attackDamageMultipliers[attack] = GetAttackDamageMultiplier(attack) * amount;
+    }
+
+    public static float GetAttackRangeMultiplier(AttackData attack) { return Get(attackRangeMultipliers, attack); }
+    public static void MultiplyAttackRange(AttackData attack, float amount) { attackRangeMultipliers[attack] = GetAttackRangeMultiplier(attack) * amount; }
+
+    public static float GetAttackSizeMultiplier(AttackData attack) { return Get(attackSizeMultipliers, attack); }
+    public static void MultiplyAttackSize(AttackData attack, float amount) { attackSizeMultipliers[attack] = GetAttackSizeMultiplier(attack) * amount; }
+
+    public static float GetAttackCooldownMultiplier(AttackData attack) { return Get(attackCooldownMultipliers, attack); }
+
+    // What the NEXT cooldown upgrade for this weapon would multiply its cooldown by.
+    // firstReduction 0.15 = the first pick is 15% faster; later picks shrink by CooldownFalloff.
+    public static float NextCooldownStep(AttackData attack, float firstReduction)
+    {
+        int picks = attack != null && attackCooldownPicks.ContainsKey(attack) ? attackCooldownPicks[attack] : 0;
+        return 1f - firstReduction * UnityEngine.Mathf.Pow(CooldownFalloff, picks);
+    }
+
+    public static void TakeCooldownUpgrade(AttackData attack, float firstReduction)
+    {
+        attackCooldownMultipliers[attack] = GetAttackCooldownMultiplier(attack) * NextCooldownStep(attack, firstReduction);
+        attackCooldownPicks[attack] = (attackCooldownPicks.ContainsKey(attack) ? attackCooldownPicks[attack] : 0) + 1;
+    }
+
+    // Looks up a weapon in one of the lists above. Weapons not in the list are 1 (unchanged).
+    static float Get(Dictionary<AttackData, float> list, AttackData attack)
+    {
+        return attack != null && list.ContainsKey(attack) ? list[attack] : 1f;
     }
 
     public static bool Owns(AttackData attack) { return ownedAttacks.Contains(attack); }
@@ -81,9 +121,16 @@ public static class RunStats
         twinSlash = false;
         extraBlades = 0;
         extraChains = 0;
+        punchKnockback = 0f;
+        auraFields = false;
+        outerRingBlades = 0;
         ownedAttacks.Clear();
         attacksInitialized = false;
         attackDamageMultipliers.Clear();
+        attackRangeMultipliers.Clear();
+        attackSizeMultipliers.Clear();
+        attackCooldownMultipliers.Clear();
+        attackCooldownPicks.Clear();
         takenUpgrades.Clear();
     }
 }
