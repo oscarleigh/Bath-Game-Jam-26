@@ -91,7 +91,7 @@ The project includes the **Unity Pipeline** package (`com.unity.pipeline`), so t
 - **Placeholders:**
   - World 2 is ChristmasWorld (was MovieWorld): Elf and Reindeer enemies, still the endless floor and the Big Tung boss.
   - Worlds 3–5 are copies of BrainrotWorld with only a different floor colour.
-  - `Boss_BigTung` is a purple-tinted Tung.
+  - `Boss_BigTung` is a purple-tinted Tung. Its bullet output was cut to about 10% (playtest: far too hard); it fires roughly 1–3 bullets a second instead of 7–27.
   - Sounds are generated beeps: add real clips via a `SoundManager` in Boot.
   - There's no music.
 - **Open design questions:** the escape speedrun (surviving 60s per world and escaping); escaping World 5 as the win condition; the floating player health text duplicating the HUD.

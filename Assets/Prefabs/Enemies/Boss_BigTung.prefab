@@ -212,10 +212,10 @@ MonoBehaviour:
   bulletSpeed: 4.5
   bulletLifetime: 6
   pattern: 2
-  bulletsPerShot: 4
+  bulletsPerShot: 2
   spreadAngle: 15
   spiralTurn: 13
-  fireInterval: 0.15
+  fireInterval: 0.75
   range: 16
   firstShotDelay: 0.5
 --- !u!114 &7128378658181593340
@@ -235,10 +235,10 @@ MonoBehaviour:
   bulletSpeed: 4
   bulletLifetime: 6
   pattern: 1
-  bulletsPerShot: 20
+  bulletsPerShot: 8
   spreadAngle: 15
   spiralTurn: 12
-  fireInterval: 1.2
+  fireInterval: 4.8
   range: 16
   firstShotDelay: 0.5
 --- !u!114 &1007735886266721733
@@ -258,10 +258,10 @@ MonoBehaviour:
   bulletSpeed: 6.5
   bulletLifetime: 6
   pattern: 0
-  bulletsPerShot: 5
+  bulletsPerShot: 3
   spreadAngle: 12
   spiralTurn: 12
-  fireInterval: 0.8
+  fireInterval: 4.8
   range: 16
   firstShotDelay: 0.5
 --- !u!114 &181502700918947658
