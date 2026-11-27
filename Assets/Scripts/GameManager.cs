@@ -193,6 +193,10 @@ public class GameManager : MonoBehaviour
         Debug.Log($"Game over in {CurrentWorldName} after {RunTime:F0}s");
         PlayerDied?.Invoke();
 
+        // An upgrade screen that opened as the Player died would sit on top of
+        // the game over screen and block its buttons, so close it
+        CloseUpgradeScreens();
+
         if (GameOverScreen.Instance != null) GameOverScreen.Instance.ShowGameOver();
     }
 
@@ -248,6 +252,7 @@ public class GameManager : MonoBehaviour
     public void ReturnToMenu()
     {
         Phase = WorldPhase.None;
+        CloseUpgradeScreens();
         StartCoroutine(LoadSceneRoutine(menuScene, false));
     }
 
@@ -259,9 +264,16 @@ public class GameManager : MonoBehaviour
             return;
         }
         Phase = WorldPhase.None;
+        CloseUpgradeScreens(); // never carry an open upgrade screen into a new world or run
         CurrentWorldIndex = worldIndex;
         WorldCleared = false;
         StartCoroutine(LoadSceneRoutine(worldScenes[worldIndex], true));
+    }
+
+    // Closes any upgrade screen (and any waiting to show) without giving an upgrade
+    private void CloseUpgradeScreens()
+    {
+        if (UpgradeScreen.Instance != null) UpgradeScreen.Instance.CloseWithoutPicking();
     }
 
     private IEnumerator LoadSceneRoutine(string sceneName, bool isWorld)

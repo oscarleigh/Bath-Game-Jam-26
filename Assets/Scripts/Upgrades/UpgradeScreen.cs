@@ -249,6 +249,20 @@ public class UpgradeScreen : MonoBehaviour
         return upgrade;
     }
 
+    /// Closes the screen without giving an upgrade, and forgets any screens that
+    /// were waiting their turn. GameManager calls this when the Player dies and
+    /// whenever a world or the menu loads, so an upgrade screen can never be left
+    /// stuck on top of the game over screen or carried into a new run.
+    public void CloseWithoutPicking()
+    {
+        waiting.Clear();
+        onPicked = null;
+        if (!panel.activeSelf) return;
+
+        panel.SetActive(false);
+        Time.timeScale = 1f; // the screen froze the game: unfreeze it
+    }
+
     static List<UpgradeData> Available(List<UpgradeData> all)
     {
         List<UpgradeData> result = new List<UpgradeData>();
