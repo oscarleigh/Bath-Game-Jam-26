@@ -291,9 +291,9 @@ MonoBehaviour:
   - prefab: {fileID: 4431524678739291605, guid: eb76f8bd4707a4abfb7c6faab0114027, type: 3}
     weight: 1
     appearsAfter: 30
-  startInterval: 1.5
-  survivalEndInterval: 0.5
-  minInterval: 0.05
+  startInterval: 2.15
+  survivalEndInterval: 0.72
+  minInterval: 0.07
   maxAlive: 200
   bossPrefab: {fileID: 6924902604913789441, guid: 992f55e4e02f84e6ba2d1ecccf6e2ac4, type: 3}
   spawnMargin: 2

@@ -46,7 +46,7 @@ Controls: WASD move, IJKL attack, Space escape, Esc/P pause. Editor-only test ke
 - **Enemies:** touch damage is per enemy (`EnemyChase.contactDamage`); `PlayerHealth.contactDamage` is only the fallback. Knockback goes through `EnemyChase.Knockback`.
 - **Tuning is Inspector values:**
   - Boot → GameManager / Player Stats
-  - each world → EnemySpawner (and WorldMap, if it has one)
+  - each world → EnemySpawner (and WorldMap, if it has one). Spawn gaps are 2.15s at the start of survival, 0.72s at the end, never under 0.07s, all ÷ difficulty (cut to ~70% of the original rate after playtesting)
   - legendary-every-N-levels → Boot → Player Stats → Legendary Every Levels; small-card rules are constants at the top of `UpgradeScreen`
   - enemy prefabs → Health, EnemyChase (speed and touch damage), EnemyShooter, EnemyDrops, EnemyFeedback, BossController
 
