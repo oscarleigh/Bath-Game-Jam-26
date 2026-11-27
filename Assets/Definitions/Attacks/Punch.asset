@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MeleeAttackData
   attackName: Attack
   damage: 10
-  cooldown: 0.2
+  cooldown: 0.5
   range: 3
   arcAngle: 90
   targetLayers:

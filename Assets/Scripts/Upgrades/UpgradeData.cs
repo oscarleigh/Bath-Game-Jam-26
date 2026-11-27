@@ -18,7 +18,8 @@ public enum UpgradeType
     PiercingShots,    // projectiles go through enemies
     TwinSlash,        // slash in front AND behind
     ExtraBlades,      // more Orbiting Blades                amount 3 = +3 blades (Blade Storm)
-    ExtraChains       // more Chain Lightning jumps          amount 4 = +4 jumps (Thunderstorm)
+    ExtraChains,      // more Chain Lightning jumps          amount 4 = +4 jumps (Thunderstorm)
+    Heal              // heal part of your max HP right now  amount 0.75 = heal 75%
 }
 
 // One upgrade = one asset. Right-click in the Project window:
@@ -44,10 +45,28 @@ public class UpgradeData : ScriptableObject
     [Tooltip("Optional. If filled in, this text is shown on the card instead of the automatic one.")]
     [TextArea] public string customDescription = "";
 
+    // Upgrades to the Player themselves (health, speed, healing). Everything else
+    // counts as a weapon upgrade. On small level-ups, the left card is always a
+    // Player upgrade and the other two are weapon upgrades.
+    public bool IsPlayerUpgrade =>
+        type == UpgradeType.MaxHealth || type == UpgradeType.MoveSpeed || type == UpgradeType.Heal;
+
+    // Weapon upgrades that boost EVERY weapon at once (Rage, Fast Hands). They
+    // stack with the weapon-specific ones, so they're offered less often.
+    public bool IsAllWeaponsUpgrade =>
+        type == UpgradeType.AllDamage || type == UpgradeType.AttackSpeed || type == UpgradeType.Range;
+
     // Can this upgrade be offered right now?
     public bool IsAvailable()
     {
         if (onlyOnce && RunStats.HasTaken(this)) return false;
+
+        // No point offering a heal when you're already at full health
+        if (type == UpgradeType.Heal)
+        {
+            PlayerHealth player = Object.FindAnyObjectByType<PlayerHealth>();
+            return player != null && !player.IsFullHealth;
+        }
 
         if (type == UpgradeType.UnlockAttack)
             return targetAttack != null && !RunStats.Owns(targetAttack);
@@ -100,6 +119,8 @@ public class UpgradeData : ScriptableObject
                 LightningAttackData lightning = targetAttack as LightningAttackData;
                 int jumps = (lightning != null ? lightning.chains : 0) + RunStats.extraChains;
                 return "Chain jumps " + jumps + " -> " + (jumps + Mathf.RoundToInt(amount));
+            case UpgradeType.Heal:
+                return "Heal " + Mathf.RoundToInt(amount * 100f) + "% of your max HP";
         }
         return "";
     }
@@ -143,6 +164,7 @@ public class UpgradeData : ScriptableObject
             case UpgradeType.MaxHealth:    if (health != null) health.AddMaxHealth(Mathf.RoundToInt(amount)); break;
             case UpgradeType.MoveSpeed:    if (movement != null) movement.playerSpeed *= amount; break;
             case UpgradeType.UnlockAttack: if (attack != null) attack.AddAttack(targetAttack); break;
+            case UpgradeType.Heal:         if (health != null) health.Heal(Mathf.RoundToInt(health.maxHealth * amount)); break;
             // Everything else is read live from RunStats every attack, so nothing to do here
         }
     }

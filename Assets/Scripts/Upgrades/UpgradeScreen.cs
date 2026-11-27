@@ -21,6 +21,13 @@ public class UpgradeScreen : MonoBehaviour
 
     const int CardCount = 3;
 
+    // Small screens: the right-hand card is locked until the Player reaches this level
+    const int ThirdCardLevel = 5;
+
+    // Small screens: chance that the middle or right card is an all-weapons
+    // upgrade (Rage, Fast Hands) instead of one for a single weapon. 0.2 = 20%.
+    const float AllWeaponsChance = 0.2f;
+
     // ---- Colours (change these to restyle) ----
     static readonly Color Gold = new Color(1f, 0.78f, 0.2f);
     static readonly Color SmallBackground = new Color(0f, 0f, 0f, 0.8f);
@@ -100,16 +107,17 @@ public class UpgradeScreen : MonoBehaviour
 
     // Screens asked for while one is already open wait here, then show in order
     // (e.g. the boss dies while you're choosing a level-up upgrade)
-    readonly Queue<(Action whenPicked, bool large, string title)> waiting = new Queue<(Action, bool, string)>();
+    readonly Queue<(Action whenPicked, bool large, string title, string subtitle)> waiting = new Queue<(Action, bool, string, string)>();
 
     // PlayerStats calls this on level up, GameManager when a boss dies.
     // large = the epic version (boss reward).
     // title = optional heading, e.g. "LEVEL 3!" (leave out for the normal one).
-    public void Show(Action whenPicked, bool large = false, string title = null)
+    // subtitle = optional line under the heading, explaining why you got this screen.
+    public void Show(Action whenPicked, bool large = false, string title = null, string subtitle = null)
     {
         if (IsShowing)
         {
-            waiting.Enqueue((whenPicked, large, title));
+            waiting.Enqueue((whenPicked, large, title, subtitle));
             return;
         }
 
@@ -139,20 +147,14 @@ public class UpgradeScreen : MonoBehaviour
             heading.text = title;
             subheading.gameObject.SetActive(true); // "Choose an upgrade" under the custom title
         }
-
-        // Pick random upgrades with no repeats
-        for (int i = 0; i < CardCount; i++)
+        if (!string.IsNullOrEmpty(subtitle))
         {
-            if (pool.Count == 0) { cards[i].gameObject.SetActive(false); continue; }
-
-            int index = UnityEngine.Random.Range(0, pool.Count);
-            UpgradeData upgrade = pool[index];
-            pool.RemoveAt(index);
-
-            cards[i].gameObject.SetActive(true);
-            float delay = large ? 0.35f + i * 0.18f : i * 0.06f;
-            cards[i].Setup(upgrade, this, large ? TagFor(upgrade) : "", delay, large ? 1.08f : 1f);
+            subheading.text = subtitle;
+            subheading.gameObject.SetActive(true);
         }
+
+        if (large) SetUpLargeCards(pool);
+        else SetUpSmallCards(pool);
 
         MakeSureEventSystemExists();
         Time.timeScale = 0f;     // freeze the game while choosing
@@ -171,8 +173,80 @@ public class UpgradeScreen : MonoBehaviour
         if (waiting.Count > 0)
         {
             var next = waiting.Dequeue();
-            Show(next.whenPicked, next.large, next.title);
+            Show(next.whenPicked, next.large, next.title, next.subtitle);
         }
+    }
+
+    // Large screens: 3 random legendary upgrades, no repeats
+    void SetUpLargeCards(List<UpgradeData> pool)
+    {
+        for (int i = 0; i < CardCount; i++)
+        {
+            if (pool.Count == 0) { cards[i].gameObject.SetActive(false); continue; }
+
+            UpgradeData upgrade = TakeRandom(pool);
+            cards[i].gameObject.SetActive(true);
+            cards[i].Setup(upgrade, this, TagFor(upgrade), 0.35f + i * 0.18f, 1.08f);
+        }
+    }
+
+    // Small screens: the left card is a Player upgrade (health, speed, healing),
+    // the other two are weapon upgrades. Each of those has a 20% chance to boost
+    // every weapon (Rage, Fast Hands), otherwise it's for one weapon.
+    // The right card is locked until level 5.
+    void SetUpSmallCards(List<UpgradeData> pool)
+    {
+        // Sort what's on offer into the two kinds
+        List<UpgradeData> playerUpgrades = new List<UpgradeData>();
+        List<UpgradeData> allWeaponsUpgrades = new List<UpgradeData>();
+        List<UpgradeData> oneWeaponUpgrades = new List<UpgradeData>();
+        foreach (UpgradeData upgrade in pool)
+        {
+            if (upgrade.IsPlayerUpgrade) playerUpgrades.Add(upgrade);
+            else if (upgrade.IsAllWeaponsUpgrade) allWeaponsUpgrades.Add(upgrade);
+            else oneWeaponUpgrades.Add(upgrade);
+        }
+
+        // No PlayerStats means testing a world without Boot: show all three cards
+        int level = PlayerStats.Instance != null ? PlayerStats.Instance.Level : ThirdCardLevel;
+
+        for (int i = 0; i < CardCount; i++)
+        {
+            float delay = i * 0.06f;
+            cards[i].gameObject.SetActive(true);
+
+            // The last card: locked until the Player is high enough level
+            if (i == CardCount - 1 && level < ThirdCardLevel)
+            {
+                cards[i].SetupLocked($"Unlocks at level {ThirdCardLevel}", delay);
+                continue;
+            }
+
+            // Which lists to try, best first. If a list has run out, the next one is used.
+            List<UpgradeData>[] tryInOrder;
+            if (i == 0)
+                tryInOrder = new[] { playerUpgrades, oneWeaponUpgrades, allWeaponsUpgrades };
+            else if (UnityEngine.Random.value < AllWeaponsChance)
+                tryInOrder = new[] { allWeaponsUpgrades, oneWeaponUpgrades, playerUpgrades };
+            else
+                tryInOrder = new[] { oneWeaponUpgrades, allWeaponsUpgrades, playerUpgrades };
+
+            List<UpgradeData> from = null;
+            foreach (List<UpgradeData> list in tryInOrder)
+                if (list.Count > 0) { from = list; break; }
+            if (from == null) { cards[i].gameObject.SetActive(false); continue; }
+
+            cards[i].Setup(TakeRandom(from), this, "", delay, 1f);
+        }
+    }
+
+    // Removes a random upgrade from a list and returns it (so it can't come up twice)
+    static UpgradeData TakeRandom(List<UpgradeData> list)
+    {
+        int index = UnityEngine.Random.Range(0, list.Count);
+        UpgradeData upgrade = list[index];
+        list.RemoveAt(index);
+        return upgrade;
     }
 
     static List<UpgradeData> Available(List<UpgradeData> all)
@@ -309,6 +383,9 @@ public class UpgradeScreen : MonoBehaviour
         Button button = rect.gameObject.AddComponent<Button>();
         button.targetGraphic = background;
 
+        // Lets a locked card fade the whole card at once
+        CanvasGroup canvasGroup = rect.gameObject.AddComponent<CanvasGroup>();
+
         // Label at the top (NEW WEAPON / EVOLUTION), large only
         TMP_Text tag = NewText("Tag", rect, "", 26);
         tag.fontStyle = FontStyles.Bold;
@@ -339,6 +416,7 @@ public class UpgradeScreen : MonoBehaviour
         card.titleText = title;
         card.descriptionText = description;
         card.button = button;
+        card.canvasGroup = canvasGroup;
         return card;
     }
 

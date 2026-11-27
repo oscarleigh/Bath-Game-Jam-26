@@ -23,6 +23,8 @@ public class PlayerStats : MonoBehaviour
     [SerializeField] private int firstLevelXp = 5;
     [Tooltip("How much more XP each level after that needs. 5 = 5, 10, 15, 20...")]
     [SerializeField] private int extraXpPerLevel = 5;
+    [Tooltip("Every this many levels, the level-up gives a LEGENDARY upgrade instead of a small one. 0 = never.")]
+    [SerializeField] private int legendaryEveryLevels = 5;
     [Tooltip("XP gems within this many world units fly to the Player.")]
     [SerializeField] private float baseMagnetRange = 2.5f;
 
@@ -96,7 +98,17 @@ public class PlayerStats : MonoBehaviour
 
         pendingLevelUps--;
         SoundManager.Play(Sound.LevelUp);
-        UpgradeScreen.Instance.Show(null, false, $"LEVEL {Level - pendingLevelUps}!");
+        int level = Level - pendingLevelUps; // the level this screen is for
+
+        // Every few levels (5, 10, 15...) you get a legendary upgrade instead of a small one
+        if (legendaryEveryLevels > 0 && level % legendaryEveryLevels == 0)
+        {
+            UpgradeScreen.Instance.Show(null, true, $"LEVEL {level}!",
+                $"Every {legendaryEveryLevels} levels = a LEGENDARY upgrade!  Next one at level {level + legendaryEveryLevels}");
+            return;
+        }
+
+        UpgradeScreen.Instance.Show(null, false, $"LEVEL {level}!");
     }
 
     // Only while actually playing: not loading, dead, paused or already choosing

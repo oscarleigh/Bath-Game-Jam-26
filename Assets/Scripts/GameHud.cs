@@ -5,7 +5,7 @@ using TMPro;
 // The always-on display while playing:
 //   - XP bar across the very top, with your level
 //   - health bar (top left)
-//   - world, timer and escape status (top right)
+//   - world number and name, timer and escape status (top right)
 //
 // Like the other screens, it creates itself when the game starts and stays on
 // top of every scene, so you don't need to put it in any scene. It only shows
@@ -25,7 +25,7 @@ public class GameHud : MonoBehaviour
     GameObject root;
     RectTransform healthFill, xpFill;
     Image healthFillImage;
-    TMP_Text healthText, levelText, worldText, timerText, escapeText;
+    TMP_Text healthText, levelText, worldText, worldNameText, timerText, escapeText;
 
     // Clears the old one from the last play session (Domain Reload is off in this project)
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -82,6 +82,7 @@ public class GameHud : MonoBehaviour
     void UpdateWorldInfo(GameManager gm)
     {
         worldText.text = $"WORLD {gm.CurrentWorldIndex + 1} / {gm.WorldCount}";
+        worldNameText.text = NiceName(gm.CurrentWorldName);
 
         // Timer: counts DOWN to apocalypse, then counts UP how long you've lasted in it
         if (gm.Phase == WorldPhase.Apocalypse)
@@ -107,6 +108,21 @@ public class GameHud : MonoBehaviour
             escapeText.text = gm.IsFinalWorld ? "[SPACE] Escape and WIN" : "[SPACE] Escape";
             escapeText.color = ReadyGreen;
         }
+    }
+
+    // Turns a scene name into something readable: "BrainrotWorld" -> "Brainrot World",
+    // "World3" -> "World 3". (Adds a space before each capital letter or number.)
+    static string NiceName(string sceneName)
+    {
+        var result = new System.Text.StringBuilder();
+        for (int i = 0; i < sceneName.Length; i++)
+        {
+            char c = sceneName[i];
+            bool startsNewWord = i > 0 && (char.IsUpper(c) || (char.IsDigit(c) && !char.IsDigit(sceneName[i - 1])));
+            if (startsNewWord) result.Append(' ');
+            result.Append(c);
+        }
+        return result.ToString();
     }
 
     // 75.4 seconds -> "1:15"
@@ -165,11 +181,15 @@ public class GameHud : MonoBehaviour
         worldText = NewText("World", rootRect, "", 40, TextAlignmentOptions.Right);
         Corner(worldText.rectTransform, new Vector2(1f, 1f), new Vector2(500, 50), new Vector2(-30, -32));
 
+        worldNameText = NewText("WorldName", rootRect, "", 32, TextAlignmentOptions.Right);
+        worldNameText.color = new Color(1f, 0.85f, 0.3f);   // gold, so it stands out from the numbers
+        Corner(worldNameText.rectTransform, new Vector2(1f, 1f), new Vector2(500, 44), new Vector2(-30, -80));
+
         timerText = NewText("Timer", rootRect, "", 36, TextAlignmentOptions.TopRight);
-        Corner(timerText.rectTransform, new Vector2(1f, 1f), new Vector2(500, 90), new Vector2(-30, -82));
+        Corner(timerText.rectTransform, new Vector2(1f, 1f), new Vector2(500, 90), new Vector2(-30, -128));
 
         escapeText = NewText("Escape", rootRect, "", 30, TextAlignmentOptions.Right);
-        Corner(escapeText.rectTransform, new Vector2(1f, 1f), new Vector2(500, 44), new Vector2(-30, -172));
+        Corner(escapeText.rectTransform, new Vector2(1f, 1f), new Vector2(500, 44), new Vector2(-30, -218));
     }
 
     // A coloured bar inside a background, inset by "inset" pixels

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 // One kind of enemy the spawner can create
 [Serializable]
@@ -14,6 +15,7 @@ public class EnemySpawnEntry
 }
 
 // Keeps creating enemies in a ring just outside the screen, around the Player.
+// In a world with a WorldMap, enemies only appear on the ground, never in the lava.
 //
 // Put ONE of these in each world scene (an empty GameObject with this component)
 // and fill in its Enemies list, so every world can have its own enemies.
@@ -24,6 +26,9 @@ public class EnemySpawnEntry
 //     come that many times faster, and new enemies get tougher.
 //   - Later worlds: everything above is multiplied by the world's difficulty
 //     (GameManager's World Difficulty Growth), and the boss gets more health.
+//
+// Testing shortcut (Unity Editor only): T spawns a Tung just in front of the
+// Player, in the direction they last walked.
 public class EnemySpawner : MonoBehaviour
 {
     [Header("Enemies")]
@@ -61,6 +66,7 @@ public class EnemySpawner : MonoBehaviour
     float spawnTimer;   // counts down to the next spawn
     bool bossSpawned;
     readonly List<Health> alive = new List<Health>();
+    Vector2 playerFacing = Vector2.right; // the way the Player last walked (for the T test key)
 
     void Update()
     {
@@ -70,6 +76,8 @@ public class EnemySpawner : MonoBehaviour
 
         Transform player = PlayerLocator.Find();
         if (player == null) return; // no Player (or they died): stop spawning
+
+        TestSpawnTung(player, gm.TotalDifficulty);
 
         timeInWorld += Time.deltaTime;
         spawnTimer -= Time.deltaTime;
@@ -116,8 +124,13 @@ public class EnemySpawner : MonoBehaviour
     {
         GameObject prefab = PickEnemy();
         if (prefab == null) return;
+        SpawnAt(prefab, SpawnPosition(playerPosition), difficulty);
+    }
 
-        GameObject enemy = Instantiate(prefab, SpawnPosition(playerPosition), Quaternion.identity);
+    // Creates one enemy at a position and makes it as tough as the difficulty says
+    void SpawnAt(GameObject prefab, Vector3 position, float difficulty)
+    {
+        GameObject enemy = Instantiate(prefab, position, Quaternion.identity);
         enemy.name = prefab.name;
 
         // Make it tougher based on the difficulty (difficulty 1 = no change)
@@ -137,6 +150,33 @@ public class EnemySpawner : MonoBehaviour
         EnemyShooter shooter = enemy.GetComponent<EnemyShooter>();
         if (shooter != null)
             shooter.FireRateMultiplier = 1f + extra * fireRateScaling;
+    }
+
+    // Testing only: press T in the Unity Editor to spawn a Tung in front of the Player.
+    // It's made just as tough as a normal Tung would be right now.
+    void TestSpawnTung(Transform player, float difficulty)
+    {
+        if (!Application.isEditor) return;
+
+        // Remember which way the Player last walked, so "in front" still works when they stop
+        Rigidbody2D body = player.GetComponent<Rigidbody2D>();
+        if (body != null && body.linearVelocity.sqrMagnitude > 0.01f)
+            playerFacing = body.linearVelocity.normalized;
+
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null || !keyboard.tKey.wasPressedThisFrame) return;
+
+        // Find the Tung in this world's Enemies list
+        GameObject tung = null;
+        foreach (EnemySpawnEntry entry in enemies)
+            if (entry.prefab != null && entry.prefab.name.Contains("Tung")) tung = entry.prefab;
+        if (tung == null)
+        {
+            Debug.LogWarning("T test key: this world's EnemySpawner has no Tung in its Enemies list.");
+            return;
+        }
+
+        SpawnAt(tung, player.position + (Vector3)(playerFacing * 3f), difficulty);
     }
 
     // Picks a random enemy from the list, using the weights.
@@ -178,7 +218,18 @@ public class EnemySpawner : MonoBehaviour
         }
         radius += spawnMargin;
 
-        float angle = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
-        return playerPosition + new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * radius;
+        // A world with a hand-drawn map has lava around the edge. Try a few
+        // random spots on the circle and keep the first one that's on the ground.
+        WorldMap map = WorldMap.Current;
+        for (int attempt = 0; attempt < 20; attempt++)
+        {
+            float angle = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+            Vector3 spot = playerPosition + new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * radius;
+            if (map == null || map.IsWalkable(spot, map.SpawnDistanceFromWall)) return spot;
+        }
+
+        // The Player is so close to the lava that the whole circle is lava:
+        // spawn somewhere else on the map instead
+        return map.RandomWalkablePoint();
     }
 }

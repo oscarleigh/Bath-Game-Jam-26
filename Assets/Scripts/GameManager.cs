@@ -331,10 +331,12 @@ public class GameManager : MonoBehaviour
         follow.SetTarget(CurrentPlayer.transform);
     }
 
-    // Gives the world an endless floor, unless the world scene already has its own
+    // Gives the world an endless floor, unless the world scene already has its own,
+    // or has a WorldMap (a hand-drawn map is the floor)
     private void SetUpBackground()
     {
         if (FindAnyObjectByType<InfiniteBackground>() != null) return;
+        if (FindAnyObjectByType<WorldMap>() != null) return;
         new GameObject("Background").AddComponent<InfiniteBackground>();
     }
 
