@@ -4,18 +4,22 @@ A 2D top-down bullet-hell roguelite made in Unity by a student team. Read this b
 
 ## The game
 - Spawn in a world and **survive 5 minutes** while enemies swarm. Then **apocalypse**: difficulty grows exponentially and a **boss** appears.
-- **Killing the boss gives a legendary upgrade.** Kills drop **XP gems** (5% drop a **heart**, +5 HP instead). Levelling up opens the upgrade picker.
+- **Killing the boss gives a legendary upgrade.** Kills drop **XP gems**; enemies no longer drop hearts (healing is the **Second Wind** upgrade, which heals 75% of max HP).
+- **Levelling up** opens the small upgrade picker: left card = a Player upgrade (Tough Skin, Quick Feet, Second Wind), middle and right = weapon upgrades (20% chance each of an all-weapons one, Rage or Fast Hands). The right card is locked until level 5.
+- **Every 5th level (5, 10, 15...) gives a legendary upgrade** instead, with a heading saying why and when the next one is.
 - **Space escapes to the next world** at any time (60s cooldown) and gives **no reward**. The cost of leaving early is missing that world's legendary upgrade.
 - 5 worlds, each ×1.4 harder. **Escaping World 5 wins.** Dying shows game over.
 
 These design rules were agreed with the team. Don't change them without asking.
 
-Controls: WASD move, IJKL attack, Space escape, Esc/P pause. Editor-only test keys: F1 skips to apocalypse, U/Y open a small/legendary upgrade screen.
+Controls: WASD move, IJKL attack, Space escape, Esc/P pause. Editor-only test keys: F1 skips to apocalypse, U/Y open a small/legendary upgrade screen, B/N show every available small/legendary upgrade, T spawns one of each of the world's enemies in front of the Player.
 
 ## Stack and layout
 - **Unity 6000.6.10f1**, URP 2D, new Input System, TextMeshPro, C#.
 - Always play from `Assets/Scenes/Boot.unity`. It holds `GameManager` + `PlayerStats` (`DontDestroyOnLoad`), which load `MainMenu` and the worlds in `Assets/Scenes/Worlds/`. `SampleScene` is an old test scene, not part of the game.
-- A world scene only needs: Main Camera, `PlayerSpawnPoint`, `EnemySpawner`, and optionally `Background` (`InfiniteBackground`). Camera follow and a default floor are added at runtime.
+- A world scene only needs: Main Camera (orthographic size 8.5), `PlayerSpawnPoint`, `EnemySpawner`, and optionally a floor. Camera follow and a default endless floor are added at runtime.
+- **Floors:** either `InfiniteBackground` (endless tiled floor) or `WorldMap` (one hand-drawn map with walls). Only BrainrotWorld has a `WorldMap` so far.
+- **`WorldMap`** (`Assets/Scripts/WorldMap.cs`): a map sprite plus a `Walkable Outline` (points in the map's local space). At runtime it builds an `EdgeCollider2D` loop so nothing walks into the lava. `WorldMap.Current` is used by `CameraFollow` (stops at the map edge), `EnemySpawner` (only spawns on the ground) and `GameManager` (no endless floor). Resize a map with the object's Scale, not the sprite's Pixels Per Unit. The BrainrotWorld outline was traced from the image's green and purple pixels.
 - Scripts in `Assets/Scripts/`:
   - root: GameManager, player, camera, screens
   - `Enemies/`: chase, shooter, bullet, spawner, boss
@@ -31,10 +35,19 @@ Controls: WASD move, IJKL attack, Space escape, Esc/P pause. Editor-only test ke
   - Upgrades persist through the static `RunStats`; health, XP and level through `PlayerStats`.
   - Use `GameManager.IsGameplayActive` for "actually playing": not loading, paused, choosing an upgrade or dead.
   - `GameManager.TotalDifficulty` is world × apocalypse difficulty.
+- **Weapons and upgrades:**
+  - Each upgrade asset has a `UpgradeType` (enum in `UpgradeData.cs`; add new types at the END only). Small cards sort themselves by type: `IsPlayerUpgrade` (left card), `IsAllWeaponsUpgrade` (20% of middle/right), everything else is single-weapon.
+  - Per-weapon multipliers (damage, range, size, cooldown) live in `RunStats` and are read live; `PlayerAttack.FinalDamage` / `FinalCooldown` combine everything.
+  - Per-weapon cooldown upgrades get weaker each pick (`RunStats.CooldownFalloff`, 0.6).
+  - Evolutions are `onlyOnce` legendaries that need their weapon. `requiresUpgrade` can chain one upgrade after another, but none use it right now (any order is allowed).
+  - Orbiting Blades check for hits every frame in `OrbitBlades` (with a per-enemy cooldown); checking once per cooldown let fast blades skip past enemies.
+  - Aura Fields are made by `AuraFieldSpawner` on the Player; its tuning constants are at the top of that file.
+- **Enemies:** touch damage is per enemy (`EnemyChase.contactDamage`); `PlayerHealth.contactDamage` is only the fallback. Knockback goes through `EnemyChase.Knockback`.
 - **Tuning is Inspector values:**
   - Boot → GameManager / Player Stats
-  - each world → EnemySpawner
-  - enemy prefabs → Health, EnemyChase, EnemyShooter, EnemyDrops, EnemyFeedback, BossController
+  - each world → EnemySpawner (and WorldMap, if it has one)
+  - legendary-every-N-levels → Boot → Player Stats → Legendary Every Levels; small-card rules are constants at the top of `UpgradeScreen`
+  - enemy prefabs → Health, EnemyChase (speed and touch damage), EnemyShooter, EnemyDrops, EnemyFeedback, BossController
 
 ## Code rules
 - **Domain Reload is off.** Every `static` field must be reset in a `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]` method, and static event subscriptions must be removed before being re-added. Existing scripts show the pattern.
@@ -75,9 +88,14 @@ The project includes the **Unity Pipeline** package (`com.unity.pipeline`), so t
 
 ## Open work (as of the first full-loop PR)
 - **Placeholders:**
+  - World 2 is ChristmasWorld (was MovieWorld): Elf and Reindeer enemies, still the endless floor and the Big Tung boss.
   - Worlds 3–5 are copies of BrainrotWorld with only a different floor colour.
   - `Boss_BigTung` is a purple-tinted Tung.
   - Sounds are generated beeps: add real clips via a `SoundManager` in Boot.
   - There's no music.
 - **Open design questions:** the escape speedrun (surviving 60s per world and escaping); escaping World 5 as the win condition; the floating player health text duplicating the HUD.
 - **Still to do:** a balance pass from real playtests, a Windows build, and a manual check of the F1 key.
+- **Known issues:**
+  - `Boss_BigTung` has a Kinematic Rigidbody2D, so it ignores the `WorldMap` lava wall and can wander into the lava.
+  - Only BrainrotWorld has a hand-drawn map; the other worlds still use the endless floor.
+  - Enemy damage, bullet speed and XP don't scale with difficulty; only health, walk speed (capped at 2x, which outruns the base Player) and Tung fire rate do.

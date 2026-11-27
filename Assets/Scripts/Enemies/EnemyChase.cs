@@ -15,8 +15,11 @@ public class EnemyChase : MonoBehaviour
 
     [Tooltip("Tick if the drawing faces right. The sprite is mirrored so the enemy always looks at the Player.")]
     public bool artFacesRight = false;
+    [Tooltip("Damage the Player takes from touching this enemy.")]
+    public int contactDamage = 10;
 
     Rigidbody2D body;
+    float knockedBackUntil; // while Time.time is before this, the enemy is flying back and doesn't chase
     SpriteRenderer spriteRenderer;
 
     void Awake()
@@ -25,9 +28,20 @@ public class EnemyChase : MonoBehaviour
         spriteRenderer = GetComponent<SpriteRenderer>();
     }
 
+    /// Pushes the enemy away for a moment (Knockout Punch). Heavier enemies
+    /// (higher Rigidbody2D Mass, like the boss) are pushed less.
+    public void Knockback(Vector2 velocity, float seconds)
+    {
+        body.linearVelocity = velocity / Mathf.Max(0.01f, body.mass);
+        knockedBackUntil = Time.time + seconds;
+    }
+
     // FixedUpdate = physics step, the right place to move a Rigidbody2D
     void FixedUpdate()
     {
+        // Being knocked back: let it fly instead of walking
+        if (Time.time < knockedBackUntil) return;
+
         Transform player = PlayerLocator.Find();
         if (player == null)
         {

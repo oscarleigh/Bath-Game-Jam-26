@@ -167,7 +167,7 @@ MonoBehaviour:
   menuScene: MainMenu
   worldScenes:
   - BrainrotWorld
-  - MovieWorld
+  - ChristmasWorld
   - World3
   - World4
   - World5

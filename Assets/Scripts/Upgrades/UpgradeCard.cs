@@ -14,6 +14,7 @@ public class UpgradeCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     public TMP_Text titleText;
     public TMP_Text descriptionText;
     public Button button;
+    public CanvasGroup canvasGroup;   // fades the whole card (used for locked cards)
 
     const float PopDuration = 0.35f;
     const float HoverScale = 1.08f;
@@ -23,6 +24,7 @@ public class UpgradeCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     float appearTimer;
     bool appearing;
     bool hovered;
+    bool locked;   // a locked card can't be clicked
 
     public void Setup(UpgradeData upgrade, UpgradeScreen screen, string tag, float delay, float scale)
     {
@@ -39,7 +41,28 @@ public class UpgradeCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         button.onClick.RemoveAllListeners();
         button.onClick.AddListener(() => screen.Pick(upgrade));
 
-        // Start invisible, then pop in after "delay" seconds
+        locked = false;
+        canvasGroup.alpha = 1f;
+        StartPopIn(delay, scale);
+    }
+
+    // A faded card that can't be picked, e.g. "Unlocks at level 5"
+    public void SetupLocked(string message, float delay)
+    {
+        iconImage.enabled = false;
+        tagText.gameObject.SetActive(false);
+        titleText.text = "LOCKED";
+        descriptionText.text = message;
+        button.onClick.RemoveAllListeners();
+
+        locked = true;
+        canvasGroup.alpha = 0.4f;
+        StartPopIn(delay, 1f);
+    }
+
+    // Start invisible, then pop in after "delay" seconds
+    void StartPopIn(float delay, float scale)
+    {
         baseScale = scale;
         appearDelay = delay;
         appearTimer = 0f;
@@ -62,7 +85,7 @@ public class UpgradeCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
             if (t >= 1f)
             {
                 appearing = false;
-                button.interactable = true;
+                button.interactable = !locked;
                 transform.localScale = Vector3.one * baseScale;
                 return;
             }
@@ -70,7 +93,7 @@ public class UpgradeCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
             return;
         }
 
-        float target = baseScale * (hovered ? HoverScale : 1f);
+        float target = baseScale * (hovered && !locked ? HoverScale : 1f);
         transform.localScale = Vector3.Lerp(transform.localScale, Vector3.one * target, 1f - Mathf.Exp(-15f * dt));
     }
 

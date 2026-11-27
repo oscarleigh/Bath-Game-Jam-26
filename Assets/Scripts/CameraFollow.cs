@@ -1,6 +1,8 @@
 using UnityEngine;
 
 // Makes the camera smoothly follow the Player around the world, and can shake it.
+// In a world with a WorldMap, the camera stops scrolling at the edge of the map
+// picture, so you never see past it.
 //
 // You don't need to add this to anything: when the Player spawns, GameManager
 // adds it to the world's Main Camera automatically. Only add it to a camera
@@ -34,7 +36,7 @@ public class CameraFollow : MonoBehaviour
         if (target == null) return;
 
         // Jump straight to the Player so the camera doesn't slide in from (0, 0)
-        followPosition = TargetPosition();
+        followPosition = KeepInsideMap(TargetPosition());
         transform.position = followPosition;
         velocity = Vector3.zero;
     }
@@ -56,9 +58,11 @@ public class CameraFollow : MonoBehaviour
     {
         if (target == null) return;
 
+        // Aim for the Player, but never past the edge of the map
+        Vector3 goal = KeepInsideMap(TargetPosition());
         followPosition = smoothTime <= 0f
-            ? TargetPosition()
-            : Vector3.SmoothDamp(followPosition, TargetPosition(), ref velocity, smoothTime);
+            ? goal
+            : Vector3.SmoothDamp(followPosition, goal, ref velocity, smoothTime);
 
         // Shake: a random offset that gets smaller as the shake runs out
         Vector3 shake = Vector3.zero;
@@ -69,7 +73,33 @@ public class CameraFollow : MonoBehaviour
             shake = (Vector3)(Random.insideUnitCircle * shakeStrength * fade);
         }
 
-        transform.position = followPosition + shake;
+        // Clamp again after the shake, so shaking at the edge can't show past the map
+        transform.position = KeepInsideMap(followPosition + shake);
+    }
+
+    // Moves a camera position back so the screen stays inside the map picture.
+    // Worlds without a WorldMap are endless, so nothing changes there.
+    private Vector3 KeepInsideMap(Vector3 position)
+    {
+        WorldMap map = WorldMap.Current;
+        Camera cam = GetComponent<Camera>();
+        if (map == null || cam == null) return position;
+
+        Bounds area = map.Bounds;
+        // Half of what the screen shows, in world units
+        float halfHeight = cam.orthographicSize;
+        float halfWidth = halfHeight * cam.aspect;
+
+        position.x = ClampAxis(position.x, area.min.x + halfWidth, area.max.x - halfWidth, area.center.x);
+        position.y = ClampAxis(position.y, area.min.y + halfHeight, area.max.y - halfHeight, area.center.y);
+        return position;
+    }
+
+    // Keeps a value between min and max. If the map is smaller than the screen
+    // (min ends up bigger than max), just centre the camera on the map.
+    private static float ClampAxis(float value, float min, float max, float centre)
+    {
+        return min > max ? centre : Mathf.Clamp(value, min, max);
     }
 
     // Where the camera wants to be: over the Player, but keeping its own Z

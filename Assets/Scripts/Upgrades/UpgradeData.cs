@@ -18,7 +18,15 @@ public enum UpgradeType
     PiercingShots,    // projectiles go through enemies
     TwinSlash,        // slash in front AND behind
     ExtraBlades,      // more Orbiting Blades                amount 3 = +3 blades (Blade Storm)
-    ExtraChains       // more Chain Lightning jumps          amount 4 = +4 jumps (Thunderstorm)
+    ExtraChains,      // more Chain Lightning jumps          amount 4 = +4 jumps (Thunderstorm)
+    Heal,             // heal part of your max HP right now  amount 0.75 = heal 75%
+    WeaponRange,      // one weapon's range (set Target Attack) amount 1.2 = x1.2 (Aura: bigger circle)
+    WeaponSize,       // one weapon's size (set Target Attack)  amount 1.2 = x1.2 (Blades: bigger AND further out)
+    WeaponCooldown,   // one weapon attacks faster, but each pick is weaker than the last
+                      //   amount 0.15 = first pick 15% faster (see RunStats.CooldownFalloff)
+    PunchKnockback,   // punches push enemies away              amount 14 = push speed (Knockout Punch)
+    AuraFields,       // small auras appear around the level    (Aura Fields; sizes are in AuraFieldSpawner)
+    OuterBladeRing    // a second, wider ring of blades         amount 2 = 2 blades (Outer Ring)
 }
 
 // One upgrade = one asset. Right-click in the Project window:
@@ -38,16 +46,38 @@ public class UpgradeData : ScriptableObject
              "(for Unlock Attack: only if you DON'T own it yet). Leave empty for upgrades that are always allowed.")]
     public AttackData targetAttack;
 
+    [Tooltip("Optional. This upgrade only shows up after you've taken that one (e.g. Outer Ring needs Blade Storm).")]
+    public UpgradeData requiresUpgrade;
+
     [Tooltip("Tick for upgrades that can only be picked once per run (evolutions).")]
     public bool onlyOnce = false;
 
     [Tooltip("Optional. If filled in, this text is shown on the card instead of the automatic one.")]
     [TextArea] public string customDescription = "";
 
+    // Upgrades to the Player themselves (health, speed, healing). Everything else
+    // counts as a weapon upgrade. On small level-ups, the left card is always a
+    // Player upgrade and the other two are weapon upgrades.
+    public bool IsPlayerUpgrade =>
+        type == UpgradeType.MaxHealth || type == UpgradeType.MoveSpeed || type == UpgradeType.Heal;
+
+    // Weapon upgrades that boost EVERY weapon at once (Rage, Fast Hands). They
+    // stack with the weapon-specific ones, so they're offered less often.
+    public bool IsAllWeaponsUpgrade =>
+        type == UpgradeType.AllDamage || type == UpgradeType.AttackSpeed || type == UpgradeType.Range;
+
     // Can this upgrade be offered right now?
     public bool IsAvailable()
     {
         if (onlyOnce && RunStats.HasTaken(this)) return false;
+        if (requiresUpgrade != null && !RunStats.HasTaken(requiresUpgrade)) return false;
+
+        // No point offering a heal when you're already at full health
+        if (type == UpgradeType.Heal)
+        {
+            PlayerHealth player = Object.FindAnyObjectByType<PlayerHealth>();
+            return player != null && !player.IsFullHealth;
+        }
 
         if (type == UpgradeType.UnlockAttack)
             return targetAttack != null && !RunStats.Owns(targetAttack);
@@ -100,6 +130,17 @@ public class UpgradeData : ScriptableObject
                 LightningAttackData lightning = targetAttack as LightningAttackData;
                 int jumps = (lightning != null ? lightning.chains : 0) + RunStats.extraChains;
                 return "Chain jumps " + jumps + " -> " + (jumps + Mathf.RoundToInt(amount));
+            case UpgradeType.Heal:
+                return "Heal " + Mathf.RoundToInt(amount * 100f) + "% of your max HP";
+            case UpgradeType.WeaponRange:
+                float range = RunStats.GetAttackRangeMultiplier(targetAttack);
+                return "Range " + X(range) + " -> " + X(range * amount);
+            case UpgradeType.WeaponSize:
+                float size = RunStats.GetAttackSizeMultiplier(targetAttack);
+                return "Size " + X(size) + " -> " + X(size * amount);
+            case UpgradeType.WeaponCooldown:
+                float cooldown = RunStats.GetAttackCooldownMultiplier(targetAttack);
+                return "Cooldown " + X(cooldown) + " -> " + X(cooldown * RunStats.NextCooldownStep(targetAttack, amount));
         }
         return "";
     }
@@ -126,6 +167,12 @@ public class UpgradeData : ScriptableObject
             case UpgradeType.TwinSlash:        RunStats.twinSlash = true; break;
             case UpgradeType.ExtraBlades:      RunStats.extraBlades += Mathf.RoundToInt(amount); break;
             case UpgradeType.ExtraChains:      RunStats.extraChains += Mathf.RoundToInt(amount); break;
+            case UpgradeType.WeaponRange:      RunStats.MultiplyAttackRange(targetAttack, amount); break;
+            case UpgradeType.WeaponSize:       RunStats.MultiplyAttackSize(targetAttack, amount); break;
+            case UpgradeType.WeaponCooldown:   RunStats.TakeCooldownUpgrade(targetAttack, amount); break;
+            case UpgradeType.PunchKnockback:   RunStats.punchKnockback += amount; break;
+            case UpgradeType.AuraFields:       RunStats.auraFields = true; break;
+            case UpgradeType.OuterBladeRing:   RunStats.outerRingBlades += Mathf.RoundToInt(amount); break;
         }
     }
 
@@ -143,6 +190,7 @@ public class UpgradeData : ScriptableObject
             case UpgradeType.MaxHealth:    if (health != null) health.AddMaxHealth(Mathf.RoundToInt(amount)); break;
             case UpgradeType.MoveSpeed:    if (movement != null) movement.playerSpeed *= amount; break;
             case UpgradeType.UnlockAttack: if (attack != null) attack.AddAttack(targetAttack); break;
+            case UpgradeType.Heal:         if (health != null) health.Heal(Mathf.RoundToInt(health.maxHealth * amount)); break;
             // Everything else is read live from RunStats every attack, so nothing to do here
         }
     }

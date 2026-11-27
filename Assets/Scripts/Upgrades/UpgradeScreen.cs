@@ -21,6 +21,13 @@ public class UpgradeScreen : MonoBehaviour
 
     const int CardCount = 3;
 
+    // Small screens: the right-hand card is locked until the Player reaches this level
+    const int ThirdCardLevel = 5;
+
+    // Small screens: chance that the middle or right card is an all-weapons
+    // upgrade (Rage, Fast Hands) instead of one for a single weapon. 0.2 = 20%.
+    const float AllWeaponsChance = 0.2f;
+
     // ---- Colours (change these to restyle) ----
     static readonly Color Gold = new Color(1f, 0.78f, 0.2f);
     static readonly Color SmallBackground = new Color(0f, 0f, 0f, 0.8f);
@@ -34,7 +41,13 @@ public class UpgradeScreen : MonoBehaviour
     TMP_Text subheading;
     RectTransform rays;
     Image flash;
-    UpgradeCard[] cards = new UpgradeCard[CardCount];
+    List<UpgradeCard> cards = new List<UpgradeCard>(); // 3 normally; the B/N test screens add more
+    RectTransform cardRow;       // the grid the cards sit in
+    GridLayoutGroup cardGrid;
+
+    // Card size and gaps in the grid
+    static readonly Vector2 CardSize = new Vector2(380, 520);
+    static readonly Vector2 CardGap = new Vector2(70, 40);
 
     GameObject panel;
     Action onPicked;
@@ -65,11 +78,14 @@ public class UpgradeScreen : MonoBehaviour
 
     void Update()
     {
-        // Testing shortcuts in the editor: U = small upgrade, Y = large upgrade
+        // Testing shortcuts in the editor: U = small upgrade, Y = large upgrade,
+        // B = EVERY small upgrade available right now, N = every large one
         if (Application.isEditor && Keyboard.current != null && !panel.activeSelf)
         {
             if (Keyboard.current.uKey.wasPressedThisFrame) Show(null, false);
             else if (Keyboard.current.yKey.wasPressedThisFrame) Show(null, true);
+            else if (Keyboard.current.bKey.wasPressedThisFrame) ShowAll(false);
+            else if (Keyboard.current.nKey.wasPressedThisFrame) ShowAll(true);
         }
 
         if (!panel.activeSelf) return;
@@ -100,16 +116,17 @@ public class UpgradeScreen : MonoBehaviour
 
     // Screens asked for while one is already open wait here, then show in order
     // (e.g. the boss dies while you're choosing a level-up upgrade)
-    readonly Queue<(Action whenPicked, bool large, string title)> waiting = new Queue<(Action, bool, string)>();
+    readonly Queue<(Action whenPicked, bool large, string title, string subtitle)> waiting = new Queue<(Action, bool, string, string)>();
 
     // PlayerStats calls this on level up, GameManager when a boss dies.
     // large = the epic version (boss reward).
     // title = optional heading, e.g. "LEVEL 3!" (leave out for the normal one).
-    public void Show(Action whenPicked, bool large = false, string title = null)
+    // subtitle = optional line under the heading, explaining why you got this screen.
+    public void Show(Action whenPicked, bool large = false, string title = null, string subtitle = null)
     {
         if (IsShowing)
         {
-            waiting.Enqueue((whenPicked, large, title));
+            waiting.Enqueue((whenPicked, large, title, subtitle));
             return;
         }
 
@@ -139,20 +156,15 @@ public class UpgradeScreen : MonoBehaviour
             heading.text = title;
             subheading.gameObject.SetActive(true); // "Choose an upgrade" under the custom title
         }
-
-        // Pick random upgrades with no repeats
-        for (int i = 0; i < CardCount; i++)
+        if (!string.IsNullOrEmpty(subtitle))
         {
-            if (pool.Count == 0) { cards[i].gameObject.SetActive(false); continue; }
-
-            int index = UnityEngine.Random.Range(0, pool.Count);
-            UpgradeData upgrade = pool[index];
-            pool.RemoveAt(index);
-
-            cards[i].gameObject.SetActive(true);
-            float delay = large ? 0.35f + i * 0.18f : i * 0.06f;
-            cards[i].Setup(upgrade, this, large ? TagFor(upgrade) : "", delay, large ? 1.08f : 1f);
+            subheading.text = subtitle;
+            subheading.gameObject.SetActive(true);
         }
+
+        UseCardLayout(CardCount);
+        if (large) SetUpLargeCards(pool);
+        else SetUpSmallCards(pool);
 
         MakeSureEventSystemExists();
         Time.timeScale = 0f;     // freeze the game while choosing
@@ -171,8 +183,152 @@ public class UpgradeScreen : MonoBehaviour
         if (waiting.Count > 0)
         {
             var next = waiting.Dequeue();
-            Show(next.whenPicked, next.large, next.title);
+            Show(next.whenPicked, next.large, next.title, next.subtitle);
         }
+    }
+
+    /// Testing only (B and N keys): shows EVERY upgrade that could be offered right
+    /// now, small or large, so you can check them all. Picking one works as normal.
+    public void ShowAll(bool large)
+    {
+        if (IsShowing) return;
+
+        List<UpgradeData> pool = Available(large ? largeUpgrades : smallUpgrades);
+        if (pool.Count == 0)
+        {
+            Debug.Log($"No {(large ? "large" : "small")} upgrades available right now.");
+            return;
+        }
+
+        onPicked = null;
+        showingLarge = large;
+        shownTime = Time.unscaledTime;
+
+        // Make sure there's a card for every upgrade
+        while (cards.Count < pool.Count) cards.Add(BuildCard(cardRow, cards.Count));
+        ApplyStyle(large);
+        heading.text = large ? "ALL LARGE UPGRADES" : "ALL SMALL UPGRADES";
+        subheading.text = $"Test screen: {pool.Count} available right now. Pick one to take it.";
+        subheading.gameObject.SetActive(true);
+        flash.gameObject.SetActive(false);
+
+        UseCardLayout(pool.Count);
+        for (int i = 0; i < cards.Count; i++)
+        {
+            bool used = i < pool.Count;
+            cards[i].gameObject.SetActive(used);
+            if (used) cards[i].Setup(pool[i], this, large ? TagFor(pool[i]) : "", i * 0.02f, 1f);
+        }
+
+        MakeSureEventSystemExists();
+        Time.timeScale = 0f;
+        panel.SetActive(true);
+    }
+
+    // Lines up "count" cards: one row of up to 7, more rows if needed, shrunk to fit the screen.
+    // Hides any spare cards. Normal screens use 3 cards at full size.
+    void UseCardLayout(int count)
+    {
+        for (int i = count; i < cards.Count; i++) cards[i].gameObject.SetActive(false);
+
+        int columns = Mathf.Clamp(count, 1, 7);
+        int rows = Mathf.CeilToInt(count / (float)columns);
+        cardGrid.constraintCount = columns;
+
+        Vector2 size = new Vector2(
+            columns * CardSize.x + (columns - 1) * CardGap.x,
+            rows * CardSize.y + (rows - 1) * CardGap.y);
+        cardRow.sizeDelta = size;
+
+        // Shrink the whole grid if it's bigger than the space under the heading
+        float scale = Mathf.Min(1f, 1700f / size.x, 740f / size.y);
+        cardRow.localScale = Vector3.one * scale;
+    }
+
+    // Large screens: 3 random legendary upgrades, no repeats
+    void SetUpLargeCards(List<UpgradeData> pool)
+    {
+        for (int i = 0; i < CardCount; i++)
+        {
+            if (pool.Count == 0) { cards[i].gameObject.SetActive(false); continue; }
+
+            UpgradeData upgrade = TakeRandom(pool);
+            cards[i].gameObject.SetActive(true);
+            cards[i].Setup(upgrade, this, TagFor(upgrade), 0.35f + i * 0.18f, 1.08f);
+        }
+    }
+
+    // Small screens: the left card is a Player upgrade (health, speed, healing),
+    // the other two are weapon upgrades. Each of those has a 20% chance to boost
+    // every weapon (Rage, Fast Hands), otherwise it's for one weapon.
+    // The right card is locked until level 5.
+    void SetUpSmallCards(List<UpgradeData> pool)
+    {
+        // Sort what's on offer into the two kinds
+        List<UpgradeData> playerUpgrades = new List<UpgradeData>();
+        List<UpgradeData> allWeaponsUpgrades = new List<UpgradeData>();
+        List<UpgradeData> oneWeaponUpgrades = new List<UpgradeData>();
+        foreach (UpgradeData upgrade in pool)
+        {
+            if (upgrade.IsPlayerUpgrade) playerUpgrades.Add(upgrade);
+            else if (upgrade.IsAllWeaponsUpgrade) allWeaponsUpgrades.Add(upgrade);
+            else oneWeaponUpgrades.Add(upgrade);
+        }
+
+        // No PlayerStats means testing a world without Boot: show all three cards
+        int level = PlayerStats.Instance != null ? PlayerStats.Instance.Level : ThirdCardLevel;
+
+        for (int i = 0; i < CardCount; i++)
+        {
+            float delay = i * 0.06f;
+            cards[i].gameObject.SetActive(true);
+
+            // The last card: locked until the Player is high enough level
+            if (i == CardCount - 1 && level < ThirdCardLevel)
+            {
+                cards[i].SetupLocked($"Unlocks at level {ThirdCardLevel}", delay);
+                continue;
+            }
+
+            // Which lists to try, best first. If a list has run out, the next one is used.
+            List<UpgradeData>[] tryInOrder;
+            if (i == 0)
+                tryInOrder = new[] { playerUpgrades, oneWeaponUpgrades, allWeaponsUpgrades };
+            else if (UnityEngine.Random.value < AllWeaponsChance)
+                tryInOrder = new[] { allWeaponsUpgrades, oneWeaponUpgrades, playerUpgrades };
+            else
+                tryInOrder = new[] { oneWeaponUpgrades, allWeaponsUpgrades, playerUpgrades };
+
+            List<UpgradeData> from = null;
+            foreach (List<UpgradeData> list in tryInOrder)
+                if (list.Count > 0) { from = list; break; }
+            if (from == null) { cards[i].gameObject.SetActive(false); continue; }
+
+            cards[i].Setup(TakeRandom(from), this, "", delay, 1f);
+        }
+    }
+
+    // Removes a random upgrade from a list and returns it (so it can't come up twice)
+    static UpgradeData TakeRandom(List<UpgradeData> list)
+    {
+        int index = UnityEngine.Random.Range(0, list.Count);
+        UpgradeData upgrade = list[index];
+        list.RemoveAt(index);
+        return upgrade;
+    }
+
+    /// Closes the screen without giving an upgrade, and forgets any screens that
+    /// were waiting their turn. GameManager calls this when the Player dies and
+    /// whenever a world or the menu loads, so an upgrade screen can never be left
+    /// stuck on top of the game over screen or carried into a new run.
+    public void CloseWithoutPicking()
+    {
+        waiting.Clear();
+        onPicked = null;
+        if (!panel.activeSelf) return;
+
+        panel.SetActive(false);
+        Time.timeScale = 1f; // the screen froze the game: unfreeze it
     }
 
     static List<UpgradeData> Available(List<UpgradeData> all)
@@ -275,17 +431,17 @@ public class UpgradeScreen : MonoBehaviour
         subRect.sizeDelta = new Vector2(1200, 60);
         subRect.anchoredPosition = new Vector2(0, -205);
 
-        // Row that lines the cards up side by side
-        RectTransform row = NewRect("Cards", panelRect);
-        row.sizeDelta = new Vector2(1500, 540);
-        row.anchoredPosition = new Vector2(0, -60);
-        HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-        layout.childAlignment = TextAnchor.MiddleCenter;
-        layout.spacing = 70;
-        layout.childControlWidth = layout.childControlHeight = false;
-        layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+        // Grid that lines the cards up side by side (and in rows on the B/N test screens)
+        cardRow = NewRect("Cards", panelRect);
+        cardRow.anchoredPosition = new Vector2(0, -60);
+        cardGrid = cardRow.gameObject.AddComponent<GridLayoutGroup>();
+        cardGrid.cellSize = CardSize;
+        cardGrid.spacing = CardGap;
+        cardGrid.childAlignment = TextAnchor.MiddleCenter;
+        cardGrid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
 
-        for (int i = 0; i < CardCount; i++) cards[i] = BuildCard(row, i);
+        for (int i = 0; i < CardCount; i++) cards.Add(BuildCard(cardRow, i));
+        UseCardLayout(CardCount);
 
         // White flash over everything (large only)
         RectTransform flashRect = NewRect("Flash", panelRect);
@@ -308,6 +464,9 @@ public class UpgradeScreen : MonoBehaviour
 
         Button button = rect.gameObject.AddComponent<Button>();
         button.targetGraphic = background;
+
+        // Lets a locked card fade the whole card at once
+        CanvasGroup canvasGroup = rect.gameObject.AddComponent<CanvasGroup>();
 
         // Label at the top (NEW WEAPON / EVOLUTION), large only
         TMP_Text tag = NewText("Tag", rect, "", 26);
@@ -339,6 +498,7 @@ public class UpgradeScreen : MonoBehaviour
         card.titleText = title;
         card.descriptionText = description;
         card.button = button;
+        card.canvasGroup = canvasGroup;
         return card;
     }
 

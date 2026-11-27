@@ -6,10 +6,10 @@ Survive the swarm, beat the boss, or run for it. Then do it again, four more tim
 
 ## How it plays
 
-1. **Survive** for 5 minutes while enemies pour in. Kill them for **XP gems** (and the odd healing heart). Level up to pick upgrades.
+1. **Survive** for 5 minutes while enemies pour in. Kill them for **XP gems** and level up to pick upgrades. Every 5th level gives a **legendary upgrade**.
 2. When the timer runs out, **apocalypse** starts. The difficulty keeps climbing and a **boss** arrives. Kill it for a **legendary upgrade**: new weapons and evolutions.
 3. Press **Space** whenever you like to **escape to the next world**. Escaping gives no reward, so leaving before the boss is dead means missing its legendary upgrade.
-4. There are **5 worlds**, each harder than the last. Escape the fifth to win.
+4. There are **5 worlds**, each harder than the last: Brainrot World, Christmas World, then three more. Escape the fifth to win.
 
 ## Controls
 
@@ -26,7 +26,7 @@ Survive the swarm, beat the boss, or run for it. Then do it again, four more tim
 2. Clone the repo and open the project folder in Unity.
 3. Open `Assets/Scenes/Boot.unity` and press **Play**. Always start from **Boot**: it sets up the game.
 
-Testing shortcuts (Unity Editor only): **F1** skips to apocalypse; **U** / **Y** open a normal / legendary upgrade screen.
+Testing shortcuts (Unity Editor only): **F1** skips to apocalypse; **U** / **Y** open a normal / legendary upgrade screen; **B** / **N** show every available normal / legendary upgrade; **T** spawns one of each of the world's enemies in front of you.
 
 ## Project layout
 
@@ -37,17 +37,19 @@ Testing shortcuts (Unity Editor only): **F1** skips to apocalypse; **U** / **Y**
 | `Assets/Prefabs` | Player, enemies and bosses, pickups, attack effects |
 | `Assets/Resources` | Upgrade cards (`Upgrades/` for level-ups, `LargeUpgrades/` for legendaries) |
 | `Assets/Definitions/Attacks` | Weapon settings |
-| `Assets/Sprites` | Art |
+| `Assets/Sprites` | Art (`Worlds/` holds hand-drawn world maps) |
 
 Most tuning is done in the **Inspector**, with no code needed:
 - the timer, difficulty and world list are on the **GameManager** in Boot
 - each world's enemies and boss are on its **EnemySpawner**
+- a world with a hand-drawn map (BrainrotWorld) has a **WorldMap** object: the picture plus the outline of the walkable ground
 - each enemy's stats are on its prefab
 
 ## Status
 
 The full game loop is playable. Still to do:
-- real art for worlds 3–5 and their bosses (currently placeholders)
+- hand-drawn maps for the other worlds (only BrainrotWorld has one)
+- unique enemies and bosses for worlds 3–5 (World 2, Christmas World, has its own Elf and Reindeer but still uses the Big Tung boss)
 - real sounds and music (sound effects are generated placeholders)
 - a balance pass
 - a Windows build
