@@ -245,16 +245,34 @@ public class UpgradeScreen : MonoBehaviour
         cardRow.localScale = Vector3.one * scale;
     }
 
-    // Large screens: 3 random legendary upgrades, no repeats
+    // Large screens: 3 random legendary upgrades, no repeats.
+    // At least one of them is always a NEW WEAPON, as long as there's a weapon
+    // you don't own yet. It goes in a random slot so it isn't always on the left.
     void SetUpLargeCards(List<UpgradeData> pool)
     {
+        UpgradeData[] picks = new UpgradeData[CardCount];
+
+        // First, the guaranteed new weapon
+        List<UpgradeData> newWeapons = pool.FindAll(u => u.type == UpgradeType.UnlockAttack);
+        if (newWeapons.Count > 0)
+        {
+            UpgradeData weapon = TakeRandom(newWeapons);
+            pool.Remove(weapon);
+            picks[UnityEngine.Random.Range(0, CardCount)] = weapon;
+        }
+
+        // Then fill the other slots with anything (which could be more new weapons)
         for (int i = 0; i < CardCount; i++)
         {
-            if (pool.Count == 0) { cards[i].gameObject.SetActive(false); continue; }
+            if (picks[i] == null && pool.Count > 0) picks[i] = TakeRandom(pool);
+        }
 
-            UpgradeData upgrade = TakeRandom(pool);
+        for (int i = 0; i < CardCount; i++)
+        {
+            if (picks[i] == null) { cards[i].gameObject.SetActive(false); continue; }
+
             cards[i].gameObject.SetActive(true);
-            cards[i].Setup(upgrade, this, TagFor(upgrade), 0.35f + i * 0.18f, 1.08f);
+            cards[i].Setup(picks[i], this, TagFor(picks[i]), 0.35f + i * 0.18f, 1.08f);
         }
     }
 
