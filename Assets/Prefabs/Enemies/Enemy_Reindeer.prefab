@@ -248,6 +248,6 @@ MonoBehaviour:
   bulletsPerShot: 2
   spreadAngle: 60
   spiralTurn: 12
-  fireInterval: 2.5
+  fireInterval: 3.6
   range: 10
   firstShotDelay: 1

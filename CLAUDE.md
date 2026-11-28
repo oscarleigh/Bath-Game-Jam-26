@@ -20,15 +20,17 @@ Controls: WASD move, IJKL attack, Space escape, Esc/P pause. Editor-only test ke
 - **Unity 6000.6.10f1**, URP 2D, new Input System, TextMeshPro, C#.
 - Always play from `Assets/Scenes/Boot.unity`. It holds `GameManager` + `PlayerStats` (`DontDestroyOnLoad`), which load `MainMenu` and the worlds in `Assets/Scenes/Worlds/`. `SampleScene` is an old test scene, not part of the game.
 - A world scene only needs: Main Camera (orthographic size 8.5), `PlayerSpawnPoint`, `EnemySpawner`, and optionally a floor. Camera follow and a default endless floor are added at runtime.
-- **Floors:** either `InfiniteBackground` (endless tiled floor) or `WorldMap` (one hand-drawn map with walls). Only BrainrotWorld has a `WorldMap` so far.
-- **`WorldMap`** (`Assets/Scripts/WorldMap.cs`): a map sprite plus a `Walkable Outline` (points in the map's local space). At runtime it builds an `EdgeCollider2D` loop so nothing walks into the lava. `WorldMap.Current` is used by `CameraFollow` (stops at the map edge), `EnemySpawner` (only spawns on the ground) and `GameManager` (no endless floor). Resize a map with the object's Scale, not the sprite's Pixels Per Unit. The BrainrotWorld outline was traced from the image's green and purple pixels.
+- **Floors:** either `InfiniteBackground` (endless tiled floor) or `WorldMap` (one hand-drawn map with walls). BrainrotWorld and ChristmasWorld have a `WorldMap`; Worlds 3–5 still use the endless floor.
+- **Scenery (trees, candy canes):** a `PropScatter` object (BrainrotWorld → `Trees` with `Prefabs/Props/Tree_67`, ChristmasWorld → `CandyCanes` with `Prefabs/Props/CandyCane`) places 30 copies of a prefab at random walkable spots on the `WorldMap` every time the world loads (count, spacing, gap from the spawn point and from the lava are Inspector values). Each prop has a small `CapsuleCollider2D` at its base and no Rigidbody2D (static scenery), with **Exclude Layers = Enemies**: it blocks the Player, but enemies and bosses walk straight through it, so the Player can't cheese them by hiding behind it (bullets pass through too). `WalkBehind` draws the prop over the Player (and fades it to 45%) when they're behind it. Give any new prop the same setup.
+- **Draw order:** the 2D Renderer (`Assets/Settings/Renderer2D`) sorts by height (Transparency Sort Mode = Custom Axis 0,1,0), so sprites on the same Order in Layer draw higher-up ones behind lower ones. Orders: map -1000, XP gems -5, enemies and trees 0, bosses 1, Player 5, trees covering the Player 6, bullets 10. Tall props need their sprite pivot at the base and Sprite Sort Point = Pivot.
+- **`WorldMap`** (`Assets/Scripts/WorldMap.cs`): a map sprite plus a `Walkable Outline` (points in the map's local space). At runtime it builds an `EdgeCollider2D` loop so nothing walks into the lava. `WorldMap.Current` is used by `CameraFollow` (stops at the map edge), `EnemySpawner` (only spawns on the ground) and `GameManager` (no endless floor). Resize a map with the object's Scale, not the sprite's Pixels Per Unit. The BrainrotWorld outline was traced from the image's green and purple pixels; the ChristmasWorld one (`christmas_map.png`, 15 pixels per unit) from the light-blue snow (blue ≥ 180), so the grey cliff shadow and the night sky are outside it.
 - Scripts in `Assets/Scripts/`:
   - root: GameManager, player, camera, screens
   - `Enemies/`: chase, shooter, bullet, charge (dash attack), spawner, boss
   - `Xp/`: pickups and drops
   - `Feedback/`: effects, sounds, pooling
   - `Upgrades/`: upgrade data and screen
-- Prefabs live in `Assets/Prefabs/` (`Enemies/`, `Pickups/`, `Player.prefab`). Upgrade assets live in `Assets/Resources/Upgrades` and `Assets/Resources/LargeUpgrades`. Weapons live in `Assets/Definitions/Attacks`.
+- Prefabs live in `Assets/Prefabs/` (`Enemies/`, `Pickups/`, `Props/`, `Player.prefab`). Upgrade assets live in `Assets/Resources/Upgrades` and `Assets/Resources/LargeUpgrades`. Weapons live in `Assets/Definitions/Attacks`.
 - **Screens create themselves** in code, so nothing needs adding to scenes: `UpgradeScreen`, `GameOverScreen` (also victory), `ApocalypseHud`, `GameHud`, `PauseMenu`, `SoundManager`.
 - **Events connect things:**
   - `Health.Died` / `Health.Damaged`: drops, effects, boss reward
@@ -41,15 +43,28 @@ Controls: WASD move, IJKL attack, Space escape, Esc/P pause. Editor-only test ke
   - Each upgrade asset has a `UpgradeType` (enum in `UpgradeData.cs`; add new types at the END only). Small cards sort themselves by type: `IsPlayerUpgrade` (left card), `IsAllWeaponsUpgrade` (20% of middle/right), everything else is single-weapon.
   - Per-weapon multipliers (damage, range, size, cooldown) live in `RunStats` and are read live; `PlayerAttack.FinalDamage` / `FinalCooldown` combine everything.
   - Per-weapon cooldown upgrades get weaker each pick (`RunStats.CooldownFalloff`, 0.6).
+  - Any repeatable "x" multiplier upgrade can do the same with its own **Repeat Falloff** (Inspector, default 1 = no falloff; `RunStats.TimesTaken` counts picks). Berserk uses Amount 1.4 + falloff 0.6: ×1.4, ×1.74, ×1.99, ×2.16, ×2.27 total after 1–5 picks (it was ×1.5 per pick, ×7.6 after 5).
   - Evolutions are `onlyOnce` legendaries that need their weapon. `requiresUpgrade` can chain one upgrade after another, but none use it right now (any order is allowed).
   - Orbiting Blades check for hits every frame in `OrbitBlades` (with a per-enemy cooldown); checking once per cooldown let fast blades skip past enemies.
   - Aura Fields are made by `AuraFieldSpawner` on the Player; its tuning constants are at the top of that file.
 - **Enemies:** touch damage is per enemy (`EnemyChase.contactDamage`); `PlayerHealth.contactDamage` is only the fallback. Knockback goes through `EnemyChase.Knockback`.
+- **Bosses** use a **Dynamic** Rigidbody2D (mass 20) with **Exclude Layers = Enemies**: they walk straight through the horde but stop at `WorldMap` walls. Don't make a boss Kinematic (it would ignore walls and walk into the lava). Copy these settings to any new boss. `EnemyCharge` ends a dash early when it hits static scenery (a `WorldMap` wall: anything without a Rigidbody2D that it collides with).
 - **Tuning is Inspector values:**
   - Boot → GameManager / Player Stats
   - each world → EnemySpawner (and WorldMap, if it has one). Spawn gaps are 2.15s at the start of survival, 0.72s at the end, never under 0.07s, all ÷ difficulty (cut to ~70% of the original rate after playtesting). World 1 (BrainrotWorld) is gentler: 3s → 1s, never under 0.1s, and its Shooter Fire Rate is 0.5 (Tungs fire half as often)
   - legendary-every-N-levels → Boot → Player Stats → Legendary Every Levels; small-card rules are constants at the top of `UpgradeScreen`
   - enemy prefabs → Health, EnemyChase (speed and touch damage), EnemyShooter, EnemyDrops, EnemyFeedback, BossController
+
+## Recipes
+**Give a world a hand-drawn map** (how BrainrotWorld and ChristmasWorld were done):
+1. Save the art as PNG in `Assets/Sprites/Worlds/` (Unity can't import .webp; `sips -s format png in.webp --out out.png` converts on macOS). Import as a Sprite, pivot Center, Pixels Per Unit 12–15 so the walkable area is about 70 units across.
+2. Trace the walkable edge: load the PNG in a script eval, mark "ground" pixels by colour, march rays outward from the ground's centre (every 0.5°) to the last ground pixel, simplify (Douglas-Peucker, ~2 px) to 60–100 points, and convert to local units: `(px - width/2) / ppu`, `(py - height/2) / ppu` (y up). Draw the outline onto a copy of the image and look at it before using it.
+3. In the world scene: delete the `Background` (`InfiniteBackground`) object, add a `WorldMap` GameObject at (0,0) with a SpriteRenderer (the sprite, Order in Layer -1000) and `WorldMap`, and set its `walkableOutline` through a `SerializedObject`. Make sure the `PlayerSpawnPoint` is inside the outline.
+
+**Add a scenery prop** (how Tree_67 and CandyCane were done):
+1. Crop the art to its content and import it as a Sprite with a **custom pivot where it touches the ground**. Pixels Per Unit so it's 1.5–2× the Player's height (Player is ~3.5 units tall).
+2. Make a prefab in `Assets/Prefabs/Props/`: SpriteRenderer (Order in Layer 0, Sprite Sort Point = Pivot), a small horizontal `CapsuleCollider2D` around the base with Exclude Layers = Enemies, and `WalkBehind`.
+3. Add an empty GameObject with `PropScatter` to the world scene and set its Prefab.
 
 ## Code rules
 - **Domain Reload is off.** Every `static` field must be reset in a `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]` method, and static event subscriptions must be removed before being re-added. Existing scripts show the pattern.
@@ -83,21 +98,27 @@ The project includes the **Unity Pipeline** package (`com.unity.pipeline`), so t
 6. **Simulated key presses** (`InputSystem.QueueStateEvent`) don't reach the game while the Editor is unfocused, so call the code path directly instead.
 7. Check `unity command console get -- --level error`, and take screenshots with `unity command capture game_view -- --source screen --output-path <file>`.
 8. When done, stop Play mode and turn `set_run_in_background` and `set_auto_tick` back off.
+9. Gotchas:
+   - Jump to another world with `GameManager.Instance.EscapeWorld()`, then wait for `CurrentWorldIndex` and `Phase == Survival`.
+   - After a game over, restart with `GameOverScreen.Instance.Restart()` (it unfreezes time). Calling `StartGame()` directly leaves `Time.timeScale` at 0.
+   - A Player standing still with no attacks dies to the normal spawns in ~15s: make them tanky in the same eval that starts the test.
+   - With `PlayerMovementScript` disabled, enemies can shove the Player around. Set the Player's Rigidbody2D to Kinematic to pin them for a test.
+   - Put longer C# for `script eval` in a file and pass `"$(cat file.cs)"`; quotes and `;` inside a single-quoted shell string break it.
+   - Right after stopping Play mode the Editor reloads and briefly can't be reached: run `unity status --until-ready` before the next command.
 
 ## Git
 - Commit messages look like `feat: short summary`, with a body listing the changes.
 - Don't commit or push unless asked, and work on the branch the team asks for.
 
-## Open work (as of the first full-loop PR)
+## Open work (as of the Christmas World map PR)
 - **Placeholders:**
-  - World 2 is ChristmasWorld (was MovieWorld): Elf and Reindeer (shoots 2 bullets 30° either side of the Player) enemies, and the Boss Reindeer (`Boss_Reindeer`: no shooting, charges with `EnemyCharge`: walk, wind up, dash, rest). Still the endless floor.
-  - Worlds 3–5 are copies of BrainrotWorld with only a different floor colour.
+  - World 2 is ChristmasWorld (was MovieWorld): Elf and Reindeer (shoots 2 bullets 30° either side of the Player every 3.6s; was 2.5s, cut ~30% after playtesting) enemies, and the Boss Reindeer (`Boss_Reindeer`: no shooting, charges with `EnemyCharge`: walk, wind up, dash, rest). Its map is a snow platform floating in space.
+  - Worlds 3–5 are copies of BrainrotWorld with only a different floor colour: no map, no props, and the same Skibidi / Tung / Big Tung.
   - `Boss_BigTung` is a purple-tinted Tung. After playtesting it only has the ring attack: 8 bullets in all directions every 19s (about 0.4 bullets a second; enraged every ~13s).
   - Sounds are generated beeps: add real clips via a `SoundManager` in Boot.
   - There's no music.
 - **Open design questions:** the escape speedrun (surviving 60s per world and escaping); escaping World 5 as the win condition; the floating player health text duplicating the HUD.
-- **Still to do:** a balance pass from real playtests, a Windows build, and a manual check of the F1 key.
+- **Still to do:** maps, props, enemies and bosses for Worlds 3–5 (see Recipes); a balance pass from real playtests (Berserk and Reindeer were the latest tweaks); a Windows build; a manual check of the F1 key.
 - **Known issues:**
-  - `Boss_BigTung` has a Kinematic Rigidbody2D, so it ignores the `WorldMap` lava wall and can wander into the lava.
-  - Only BrainrotWorld has a hand-drawn map; the other worlds still use the endless floor.
+  - Worlds 3–5 have no hand-drawn map yet; they still use the endless floor.
   - Enemy damage, bullet speed and XP don't scale with difficulty; only health, walk speed (capped at 2x, which outruns the base Player) and Tung fire rate do.
