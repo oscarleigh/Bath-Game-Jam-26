@@ -10,6 +10,7 @@ Survive the swarm, beat the boss, or run for it. Then do it again, four more tim
 2. A **boss** arrives partway through (the HUD counts down to it; 3:30 in every world), and when the timer runs out, **apocalypse** starts and the difficulty keeps climbing. Kill the boss for a **legendary upgrade**: new weapons and evolutions. Every legendary screen offers at least one new weapon until you have them all, and picking a legendary upgrade **fully heals** you.
 3. Press **Space** whenever you like to **escape to the next world**. Escaping gives no reward, so leaving before the boss is dead means missing its legendary upgrade.
 4. There are **5 worlds**, each harder than the last: Brainrot World, Christmas World, then three more. Escape the fifth to win.
+5. Brainrot World and Christmas World are hand-drawn maps with a deadly edge (lava, or the drop off the snow platform) and scenery scattered around (67 trees, candy canes). Scenery blocks **you**, but enemies walk straight through it, so you can't hide behind it.
 
 ## Controls
 
@@ -49,13 +50,14 @@ Most tuning is done in the **Inspector**, with no code needed:
 ## Status
 
 The full game loop is playable. Still to do:
-- hand-drawn maps for worlds 3–5 (Brainrot and Christmas World have theirs)
+- hand-drawn maps and scenery for worlds 3–5 (Brainrot and Christmas World have theirs; [`CLAUDE.md`](CLAUDE.md) has step-by-step recipes)
 - unique enemies and bosses for worlds 3–5 (World 2, Christmas World, has its own Elf, Reindeer and Boss Reindeer)
 - real sounds and music (sound effects are generated placeholders)
-- a balance pass
+- a balance pass from playtests (the latest tweaks: Berserk now gets weaker with each pick, and Reindeer shoot ~30% less)
 - a Windows build
 
 ## Contributing
 
 - Work on a branch and open a pull request into `main`.
+- Most changes (enemy stats, upgrade numbers, how many props) are Inspector values, listed under *Project layout* above.
 - AI coding agents: read [`CLAUDE.md`](CLAUDE.md) first. It covers the agreed design, how the code fits together, and how to work in the Editor safely.
