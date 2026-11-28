@@ -191,7 +191,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyChase
   moveSpeed: 1.4
-  stopDistance: 3.5
+  stopDistance: 0
   artFacesRight: 0
 --- !u!114 &7128378658181593340
 MonoBehaviour:
@@ -207,7 +207,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyShooter
   bulletPrefab: {fileID: 554304955703724191, guid: e02100198378a47af8a9ffe99492e4e0, type: 3}
   damage: 10
-  bulletSpeed: 4
+  bulletSpeed: 2.8
   bulletLifetime: 6
   pattern: 1
   bulletsPerShot: 8

@@ -242,7 +242,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawner
   enemies:
   - prefab: {fileID: 4763528197379799468, guid: 5347d0707561470a8e7927e4c47a9671, type: 3}
-    weight: 3
+    weight: 5
     appearsAfter: 0
   - prefab: {fileID: 4763528197379799468, guid: 1a57917e18d54cd497a4e07731a0f44c, type: 3}
     weight: 1

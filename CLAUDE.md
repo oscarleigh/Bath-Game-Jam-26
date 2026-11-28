@@ -8,6 +8,7 @@ A 2D top-down bullet-hell roguelite made in Unity by a student team. Read this b
 - **Levelling up** opens the small upgrade picker: left card = a Player upgrade (Tough Skin, Quick Feet, Second Wind), middle and right = weapon upgrades (20% chance each of an all-weapons one, Rage or Fast Hands). The right card is locked until level 5.
 - **Every 5th level (5, 10, 15...) gives a legendary upgrade** instead, with a heading saying why and when the next one is.
 - **Every legendary screen offers at least one NEW WEAPON** (in a random slot) until you own every weapon.
+- **Picking any legendary upgrade also fully heals the Player** (shown in green under the cards; `UpgradeScreen.FullHeal`).
 - **Space escapes to the next world** at any time (60s cooldown) and gives **no reward**. The cost of leaving early is missing that world's legendary upgrade.
 - 5 worlds, each ×1.4 harder. **Escaping World 5 wins.** Dying shows game over.
 

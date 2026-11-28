@@ -206,13 +206,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyShooter
   bulletPrefab: {fileID: 554304955703724191, guid: e02100198378a47af8a9ffe99492e4e0, type: 3}
   damage: 10
-  bulletSpeed: 5
+  bulletSpeed: 3.5
   bulletLifetime: 4
   pattern: 0
   bulletsPerShot: 1
   spreadAngle: 110
   spiralTurn: 12
-  fireInterval: 2.5
+  fireInterval: 3.5
   range: 10
   firstShotDelay: 1
 --- !u!114 &580256737565819828
