@@ -42,14 +42,14 @@ Testing shortcuts (Unity Editor only): **F1** skips to apocalypse; **U** / **Y**
 Most tuning is done in the **Inspector**, with no code needed:
 - the timer, difficulty and world list are on the **GameManager** in Boot
 - each world's enemies and boss are on its **EnemySpawner**
-- a world with a hand-drawn map (BrainrotWorld) has a **WorldMap** object: the picture plus the outline of the walkable ground
-- its **Trees** object scatters trees randomly over the map each time you enter the world (how many and how far apart is set on it)
+- a world with a hand-drawn map (Brainrot World, Christmas World) has a **WorldMap** object: the picture plus the outline of the walkable ground
+- Brainrot World's **Trees** and Christmas World's **CandyCanes** objects scatter scenery randomly over the map each time you enter the world (how many and how far apart is set on them). The player bumps into it; enemies walk straight through
 - each enemy's stats are on its prefab
 
 ## Status
 
 The full game loop is playable. Still to do:
-- hand-drawn maps for the other worlds (only BrainrotWorld has one)
+- hand-drawn maps for worlds 3–5 (Brainrot and Christmas World have theirs)
 - unique enemies and bosses for worlds 3–5 (World 2, Christmas World, has its own Elf, Reindeer and Boss Reindeer)
 - real sounds and music (sound effects are generated placeholders)
 - a balance pass
