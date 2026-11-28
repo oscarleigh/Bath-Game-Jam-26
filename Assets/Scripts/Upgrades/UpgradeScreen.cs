@@ -39,6 +39,7 @@ public class UpgradeScreen : MonoBehaviour
     Image panelImage;
     TMP_Text heading;
     TMP_Text subheading;
+    TMP_Text healNote;   // "+ FULL HEAL" line on legendary screens
     RectTransform rays;
     Image flash;
     List<UpgradeCard> cards = new List<UpgradeCard>(); // 3 normally; the B/N test screens add more
@@ -175,6 +176,9 @@ public class UpgradeScreen : MonoBehaviour
     {
         upgrade.Apply();
         upgrade.ApplyToLivePlayer();
+
+        // Every legendary upgrade also heals the Player to full, for free
+        if (showingLarge) FullHeal();
         panel.SetActive(false);
         Time.timeScale = 1f;
         onPicked?.Invoke();
@@ -335,6 +339,15 @@ public class UpgradeScreen : MonoBehaviour
         return upgrade;
     }
 
+    // Heals the Player back to max health (the free bonus on every legendary screen)
+    static void FullHeal()
+    {
+        PlayerHealth player = FindAnyObjectByType<PlayerHealth>();
+        if (player == null || player.IsDead) return;
+        player.Heal(player.maxHealth);
+        SoundManager.Play(Sound.HealthPickup);
+    }
+
     /// Closes the screen without giving an upgrade, and forgets any screens that
     /// were waiting their turn. GameManager calls this when the Player dies and
     /// whenever a world or the menu loads, so an upgrade screen can never be left
@@ -377,6 +390,7 @@ public class UpgradeScreen : MonoBehaviour
         heading.rectTransform.localScale = Vector3.one;
 
         subheading.gameObject.SetActive(large);
+        healNote.gameObject.SetActive(large);
         rays.gameObject.SetActive(large);
         flash.gameObject.SetActive(large);
 
@@ -448,6 +462,15 @@ public class UpgradeScreen : MonoBehaviour
         subRect.anchorMin = subRect.anchorMax = new Vector2(0.5f, 1f);
         subRect.sizeDelta = new Vector2(1200, 60);
         subRect.anchoredPosition = new Vector2(0, -205);
+
+        // Under the cards on legendary screens: tells the Player about the free full heal
+        healNote = NewText("HealNote", panelRect, "+ FULL HEAL: every legendary upgrade restores all your HP!", 42);
+        healNote.color = new Color(0.45f, 1f, 0.5f);   // healing green
+        healNote.fontStyle = FontStyles.Bold;
+        RectTransform healRect = healNote.rectTransform;
+        healRect.anchorMin = healRect.anchorMax = new Vector2(0.5f, 0f);   // bottom middle of the screen
+        healRect.sizeDelta = new Vector2(1500, 60);
+        healRect.anchoredPosition = new Vector2(0, 90);
 
         // Grid that lines the cards up side by side (and in rows on the B/N test screens)
         cardRow = NewRect("Cards", panelRect);

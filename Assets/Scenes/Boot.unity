@@ -173,7 +173,7 @@ MonoBehaviour:
   - World5
   playerPrefab: {fileID: 515243685672179124, guid: c7bf26b353105cb43b775bb5466768d5, type: 3}
   survivalDuration: 300
-  difficultyGrowth: 2
+  difficultyGrowth: 5
   difficultyPeriod: 60
   worldDifficultyGrowth: 1.4
   escapeKey: 1

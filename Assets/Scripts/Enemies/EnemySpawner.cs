@@ -45,8 +45,11 @@ public class EnemySpawner : MonoBehaviour
     public int maxAlive = 200;
 
     [Header("Boss")]
-    [Tooltip("Appears once, the moment apocalypse mode starts. Leave empty for no boss.")]
+    [Tooltip("Appears once. Leave empty for no boss.")]
     public GameObject bossPrefab;
+    [Tooltip("Seconds into the world before the boss appears. 0 = the moment apocalypse starts. " +
+             "It always appears by apocalypse at the latest. The HUD counts down to it.")]
+    [Min(0f)] public float bossAppearsAfter = 0f;
 
     [Header("Where")]
     [Tooltip("How far beyond the edge of the screen enemies appear.")]
@@ -62,7 +65,35 @@ public class EnemySpawner : MonoBehaviour
     [Tooltip("How much faster shooters fire per extra point of difficulty.")]
     public float fireRateScaling = 0.5f;
 
+    [Header("This world only")]
+    [Tooltip("Shooting enemies in this world fire this many times as often, before difficulty. 0.5 = half as often. " +
+             "Lets one world have gentler (or nastier) shooters without changing the enemy prefab.")]
+    public float shooterFireRate = 1f;
+
     float timeInWorld;  // seconds since this world started (only counts while playing)
+
+    // The spawner in the world that's loaded right now (the HUD reads the boss countdown from it)
+    public static EnemySpawner Current { get; private set; }
+
+    // Domain Reload is off, so statics must be reset by hand (see CLAUDE.md)
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() => Current = null;
+
+    void Awake() { Current = this; }
+    void OnDestroy() { if (Current == this) Current = null; }
+
+    /// Seconds until the boss appears, or -1 if it already has (or this world has no boss).
+    public float BossSecondsLeft
+    {
+        get
+        {
+            if (bossSpawned || bossPrefab == null) return -1f;
+            GameManager gm = GameManager.Instance;
+            float untilApocalypse = gm != null ? gm.SurvivalTimeRemaining : 0f;
+            if (bossAppearsAfter <= 0f) return untilApocalypse;
+            return Mathf.Min(untilApocalypse, Mathf.Max(0f, bossAppearsAfter - timeInWorld));
+        }
+    }
     float spawnTimer;   // counts down to the next spawn
     bool bossSpawned;
     readonly List<Health> alive = new List<Health>();
@@ -82,8 +113,10 @@ public class EnemySpawner : MonoBehaviour
         timeInWorld += Time.deltaTime;
         spawnTimer -= Time.deltaTime;
 
-        // The first frame of apocalypse: bring in the boss (only once per world)
-        if (!bossSpawned && gm.Phase == WorldPhase.Apocalypse)
+        // Bring in the boss (only once per world): at its time, or when apocalypse
+        // starts, whichever comes first
+        bool bossTime = bossAppearsAfter > 0f && timeInWorld >= bossAppearsAfter;
+        if (!bossSpawned && (bossTime || gm.Phase == WorldPhase.Apocalypse))
         {
             bossSpawned = true;
             if (bossPrefab != null)
@@ -149,7 +182,7 @@ public class EnemySpawner : MonoBehaviour
 
         EnemyShooter shooter = enemy.GetComponent<EnemyShooter>();
         if (shooter != null)
-            shooter.FireRateMultiplier = 1f + extra * fireRateScaling;
+            shooter.FireRateMultiplier = shooterFireRate * (1f + extra * fireRateScaling);
     }
 
     // Testing only: press T in the Unity Editor to spawn one of every enemy in this

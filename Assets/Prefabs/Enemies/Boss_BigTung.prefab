@@ -14,9 +14,7 @@ GameObject:
   - component: {fileID: 3631599071706384750}
   - component: {fileID: 7938742035902734847}
   - component: {fileID: 528442523079894993}
-  - component: {fileID: 5106887966486786289}
   - component: {fileID: 7128378658181593340}
-  - component: {fileID: 1007735886266721733}
   - component: {fileID: 181502700918947658}
   - component: {fileID: 4796315267687109515}
   - component: {fileID: 1890046104869603573}
@@ -193,31 +191,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyChase
   moveSpeed: 1.4
-  stopDistance: 3.5
+  stopDistance: 0
   artFacesRight: 0
---- !u!114 &5106887966486786289
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6924902604913789441}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 930bba1194b294b828f41146d3c3b148, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyShooter
-  bulletPrefab: {fileID: 554304955703724191, guid: e02100198378a47af8a9ffe99492e4e0, type: 3}
-  damage: 10
-  bulletSpeed: 4.5
-  bulletLifetime: 6
-  pattern: 2
-  bulletsPerShot: 2
-  spreadAngle: 15
-  spiralTurn: 13
-  fireInterval: 0.75
-  range: 16
-  firstShotDelay: 0.5
 --- !u!114 &7128378658181593340
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -232,36 +207,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyShooter
   bulletPrefab: {fileID: 554304955703724191, guid: e02100198378a47af8a9ffe99492e4e0, type: 3}
   damage: 10
-  bulletSpeed: 4
+  bulletSpeed: 2.8
   bulletLifetime: 6
   pattern: 1
   bulletsPerShot: 8
   spreadAngle: 15
   spiralTurn: 12
-  fireInterval: 4.8
-  range: 16
-  firstShotDelay: 0.5
---- !u!114 &1007735886266721733
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6924902604913789441}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 930bba1194b294b828f41146d3c3b148, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyShooter
-  bulletPrefab: {fileID: 554304955703724191, guid: e02100198378a47af8a9ffe99492e4e0, type: 3}
-  damage: 10
-  bulletSpeed: 6.5
-  bulletLifetime: 6
-  pattern: 0
-  bulletsPerShot: 3
-  spreadAngle: 12
-  spiralTurn: 12
-  fireInterval: 4.8
+  fireInterval: 19
   range: 16
   firstShotDelay: 0.5
 --- !u!114 &181502700918947658

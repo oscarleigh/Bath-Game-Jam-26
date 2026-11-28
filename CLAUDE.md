@@ -3,11 +3,12 @@
 A 2D top-down bullet-hell roguelite made in Unity by a student team. Read this before changing anything.
 
 ## The game
-- Spawn in a world and **survive 5 minutes** while enemies swarm. Then **apocalypse**: difficulty grows exponentially and a **boss** appears.
+- Spawn in a world and **survive 5 minutes** while enemies swarm. Then **apocalypse**: difficulty grows exponentially. The **boss** appears at the spawner's Boss Appears After time (every world: 3:30), or at apocalypse at the latest. The HUD counts down to it.
 - **Killing the boss gives a legendary upgrade.** Kills drop **XP gems**; enemies no longer drop hearts (healing is the **Second Wind** upgrade, which heals 75% of max HP).
 - **Levelling up** opens the small upgrade picker: left card = a Player upgrade (Tough Skin, Quick Feet, Second Wind), middle and right = weapon upgrades (20% chance each of an all-weapons one, Rage or Fast Hands). The right card is locked until level 5.
 - **Every 5th level (5, 10, 15...) gives a legendary upgrade** instead, with a heading saying why and when the next one is.
 - **Every legendary screen offers at least one NEW WEAPON** (in a random slot) until you own every weapon.
+- **Picking any legendary upgrade also fully heals the Player** (shown in green under the cards; `UpgradeScreen.FullHeal`).
 - **Space escapes to the next world** at any time (60s cooldown) and gives **no reward**. The cost of leaving early is missing that world's legendary upgrade.
 - 5 worlds, each ×1.4 harder. **Escaping World 5 wins.** Dying shows game over.
 
@@ -23,7 +24,7 @@ Controls: WASD move, IJKL attack, Space escape, Esc/P pause. Editor-only test ke
 - **`WorldMap`** (`Assets/Scripts/WorldMap.cs`): a map sprite plus a `Walkable Outline` (points in the map's local space). At runtime it builds an `EdgeCollider2D` loop so nothing walks into the lava. `WorldMap.Current` is used by `CameraFollow` (stops at the map edge), `EnemySpawner` (only spawns on the ground) and `GameManager` (no endless floor). Resize a map with the object's Scale, not the sprite's Pixels Per Unit. The BrainrotWorld outline was traced from the image's green and purple pixels.
 - Scripts in `Assets/Scripts/`:
   - root: GameManager, player, camera, screens
-  - `Enemies/`: chase, shooter, bullet, spawner, boss
+  - `Enemies/`: chase, shooter, bullet, charge (dash attack), spawner, boss
   - `Xp/`: pickups and drops
   - `Feedback/`: effects, sounds, pooling
   - `Upgrades/`: upgrade data and screen
@@ -35,7 +36,7 @@ Controls: WASD move, IJKL attack, Space escape, Esc/P pause. Editor-only test ke
 - **Shared state:**
   - Upgrades persist through the static `RunStats`; health, XP and level through `PlayerStats`.
   - Use `GameManager.IsGameplayActive` for "actually playing": not loading, paused, choosing an upgrade or dead.
-  - `GameManager.TotalDifficulty` is world × apocalypse difficulty.
+  - `GameManager.TotalDifficulty` is world × apocalypse difficulty. Apocalypse difficulty is ×5 every 60s (Boot → GameManager → Difficulty Growth), so 1 minute in = 5×, 2 minutes = 25×.
 - **Weapons and upgrades:**
   - Each upgrade asset has a `UpgradeType` (enum in `UpgradeData.cs`; add new types at the END only). Small cards sort themselves by type: `IsPlayerUpgrade` (left card), `IsAllWeaponsUpgrade` (20% of middle/right), everything else is single-weapon.
   - Per-weapon multipliers (damage, range, size, cooldown) live in `RunStats` and are read live; `PlayerAttack.FinalDamage` / `FinalCooldown` combine everything.
@@ -46,7 +47,7 @@ Controls: WASD move, IJKL attack, Space escape, Esc/P pause. Editor-only test ke
 - **Enemies:** touch damage is per enemy (`EnemyChase.contactDamage`); `PlayerHealth.contactDamage` is only the fallback. Knockback goes through `EnemyChase.Knockback`.
 - **Tuning is Inspector values:**
   - Boot → GameManager / Player Stats
-  - each world → EnemySpawner (and WorldMap, if it has one). Spawn gaps are 2.15s at the start of survival, 0.72s at the end, never under 0.07s, all ÷ difficulty (cut to ~70% of the original rate after playtesting)
+  - each world → EnemySpawner (and WorldMap, if it has one). Spawn gaps are 2.15s at the start of survival, 0.72s at the end, never under 0.07s, all ÷ difficulty (cut to ~70% of the original rate after playtesting). World 1 (BrainrotWorld) is gentler: 3s → 1s, never under 0.1s, and its Shooter Fire Rate is 0.5 (Tungs fire half as often)
   - legendary-every-N-levels → Boot → Player Stats → Legendary Every Levels; small-card rules are constants at the top of `UpgradeScreen`
   - enemy prefabs → Health, EnemyChase (speed and touch damage), EnemyShooter, EnemyDrops, EnemyFeedback, BossController
 
@@ -89,9 +90,9 @@ The project includes the **Unity Pipeline** package (`com.unity.pipeline`), so t
 
 ## Open work (as of the first full-loop PR)
 - **Placeholders:**
-  - World 2 is ChristmasWorld (was MovieWorld): Elf and Reindeer enemies, still the endless floor and the Big Tung boss.
+  - World 2 is ChristmasWorld (was MovieWorld): Elf and Reindeer (shoots 2 bullets 30° either side of the Player) enemies, and the Boss Reindeer (`Boss_Reindeer`: no shooting, charges with `EnemyCharge`: walk, wind up, dash, rest). Still the endless floor.
   - Worlds 3–5 are copies of BrainrotWorld with only a different floor colour.
-  - `Boss_BigTung` is a purple-tinted Tung. Its bullet output was cut to about 10% (playtest: far too hard); it fires roughly 1–3 bullets a second instead of 7–27.
+  - `Boss_BigTung` is a purple-tinted Tung. After playtesting it only has the ring attack: 8 bullets in all directions every 19s (about 0.4 bullets a second; enraged every ~13s).
   - Sounds are generated beeps: add real clips via a `SoundManager` in Boot.
   - There's no music.
 - **Open design questions:** the escape speedrun (surviving 60s per world and escaping); escaping World 5 as the win condition; the floating player health text duplicating the HUD.

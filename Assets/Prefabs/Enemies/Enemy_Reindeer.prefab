@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 1497485723695926473}
   - component: {fileID: 8582856032763054742}
   - component: {fileID: 3824895665862057656}
+  - component: {fileID: 5122334455667788990}
   m_Layer: 3
   m_Name: Enemy_Reindeer
   m_TagString: Untagged
@@ -227,3 +228,26 @@ MonoBehaviour:
   burstPieces: 8
   burstSize: 1
   deathShake: 0
+--- !u!114 &5122334455667788990
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4763528197379799468}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 930bba1194b294b828f41146d3c3b148, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyShooter
+  bulletPrefab: {fileID: 554304955703724191, guid: e02100198378a47af8a9ffe99492e4e0, type: 3}
+  damage: 10
+  bulletSpeed: 5
+  bulletLifetime: 4
+  pattern: 0
+  bulletsPerShot: 2
+  spreadAngle: 60
+  spiralTurn: 12
+  fireInterval: 2.5
+  range: 10
+  firstShotDelay: 1

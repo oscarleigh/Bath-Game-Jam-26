@@ -242,7 +242,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawner
   enemies:
   - prefab: {fileID: 4763528197379799468, guid: 5347d0707561470a8e7927e4c47a9671, type: 3}
-    weight: 3
+    weight: 5
     appearsAfter: 0
   - prefab: {fileID: 4763528197379799468, guid: 1a57917e18d54cd497a4e07731a0f44c, type: 3}
     weight: 1
@@ -251,7 +251,8 @@ MonoBehaviour:
   survivalEndInterval: 0.72
   minInterval: 0.07
   maxAlive: 200
-  bossPrefab: {fileID: 6924902604913789441, guid: 992f55e4e02f84e6ba2d1ecccf6e2ac4, type: 3}
+  bossPrefab: {fileID: 6924902604913789441, guid: 066e7853e7ae4e19be612d5796db41ec, type: 3}
+  bossAppearsAfter: 210
   spawnMargin: 2
   healthScaling: 1
   speedScaling: 0.15
