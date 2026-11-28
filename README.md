@@ -49,7 +49,7 @@ Most tuning is done in the **Inspector**, with no code needed:
 
 The full game loop is playable. Still to do:
 - hand-drawn maps for the other worlds (only BrainrotWorld has one)
-- unique enemies and bosses for worlds 3–5 (World 2, Christmas World, has its own Elf and Reindeer but still uses the Big Tung boss)
+- unique enemies and bosses for worlds 3–5 (World 2, Christmas World, has its own Elf, Reindeer and Boss Reindeer)
 - real sounds and music (sound effects are generated placeholders)
 - a balance pass
 - a Windows build

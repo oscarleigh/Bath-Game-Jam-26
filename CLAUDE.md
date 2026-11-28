@@ -23,7 +23,7 @@ Controls: WASD move, IJKL attack, Space escape, Esc/P pause. Editor-only test ke
 - **`WorldMap`** (`Assets/Scripts/WorldMap.cs`): a map sprite plus a `Walkable Outline` (points in the map's local space). At runtime it builds an `EdgeCollider2D` loop so nothing walks into the lava. `WorldMap.Current` is used by `CameraFollow` (stops at the map edge), `EnemySpawner` (only spawns on the ground) and `GameManager` (no endless floor). Resize a map with the object's Scale, not the sprite's Pixels Per Unit. The BrainrotWorld outline was traced from the image's green and purple pixels.
 - Scripts in `Assets/Scripts/`:
   - root: GameManager, player, camera, screens
-  - `Enemies/`: chase, shooter, bullet, spawner, boss
+  - `Enemies/`: chase, shooter, bullet, charge (dash attack), spawner, boss
   - `Xp/`: pickups and drops
   - `Feedback/`: effects, sounds, pooling
   - `Upgrades/`: upgrade data and screen
@@ -89,7 +89,7 @@ The project includes the **Unity Pipeline** package (`com.unity.pipeline`), so t
 
 ## Open work (as of the first full-loop PR)
 - **Placeholders:**
-  - World 2 is ChristmasWorld (was MovieWorld): Elf and Reindeer enemies, still the endless floor and the Big Tung boss.
+  - World 2 is ChristmasWorld (was MovieWorld): Elf and Reindeer (shoots 2 bullets 30° either side of the Player) enemies, and the Boss Reindeer (`Boss_Reindeer`: no shooting, charges with `EnemyCharge`: walk, wind up, dash, rest). Still the endless floor.
   - Worlds 3–5 are copies of BrainrotWorld with only a different floor colour.
   - `Boss_BigTung` is a purple-tinted Tung. Its bullet output was cut to about 10% (playtest: far too hard); it fires roughly 1–3 bullets a second instead of 7–27.
   - Sounds are generated beeps: add real clips via a `SoundManager` in Boot.
