@@ -45,6 +45,7 @@ Controls: WASD move, IJKL attack, Space escape, Esc/P pause. Editor-only test ke
   - Orbiting Blades check for hits every frame in `OrbitBlades` (with a per-enemy cooldown); checking once per cooldown let fast blades skip past enemies.
   - Aura Fields are made by `AuraFieldSpawner` on the Player; its tuning constants are at the top of that file.
 - **Enemies:** touch damage is per enemy (`EnemyChase.contactDamage`); `PlayerHealth.contactDamage` is only the fallback. Knockback goes through `EnemyChase.Knockback`.
+- **Bosses** use a **Dynamic** Rigidbody2D (mass 20) with **Exclude Layers = Enemies**: they walk straight through the horde but stop at `WorldMap` walls. Don't make a boss Kinematic (it would ignore walls and walk into the lava). Copy these settings to any new boss. `EnemyCharge` ends a dash early when it hits a `WorldMap` wall.
 - **Tuning is Inspector values:**
   - Boot → GameManager / Player Stats
   - each world → EnemySpawner (and WorldMap, if it has one). Spawn gaps are 2.15s at the start of survival, 0.72s at the end, never under 0.07s, all ÷ difficulty (cut to ~70% of the original rate after playtesting). World 1 (BrainrotWorld) is gentler: 3s → 1s, never under 0.1s, and its Shooter Fire Rate is 0.5 (Tungs fire half as often)
@@ -98,6 +99,5 @@ The project includes the **Unity Pipeline** package (`com.unity.pipeline`), so t
 - **Open design questions:** the escape speedrun (surviving 60s per world and escaping); escaping World 5 as the win condition; the floating player health text duplicating the HUD.
 - **Still to do:** a balance pass from real playtests, a Windows build, and a manual check of the F1 key.
 - **Known issues:**
-  - `Boss_BigTung` has a Kinematic Rigidbody2D, so it ignores the `WorldMap` lava wall and can wander into the lava.
   - Only BrainrotWorld has a hand-drawn map; the other worlds still use the endless floor.
   - Enemy damage, bullet speed and XP don't scale with difficulty; only health, walk speed (capped at 2x, which outruns the base Player) and Tung fire rate do.

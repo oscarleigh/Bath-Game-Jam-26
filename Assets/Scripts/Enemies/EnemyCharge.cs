@@ -11,6 +11,8 @@ using UnityEngine;
 // switches EnemyChase off and moves the enemy itself. Touching the Player
 // still does EnemyChase's Contact Damage. Below half health (if it has a
 // BossController and is enraged) it rests for less time.
+// If it dashes into a wall (like a WorldMap's lava edge), the dash ends early
+// and it rests straight away, as if it crashed.
 [RequireComponent(typeof(Rigidbody2D))]
 public class EnemyCharge : MonoBehaviour
 {
@@ -79,7 +81,7 @@ public class EnemyCharge : MonoBehaviour
 
             case Step.Dash:
                 body.linearVelocity = dashDirection * dashSpeed;
-                if (Time.time >= stepEndsAt) StartStep(Step.Rest, IsEnraged() ? restTime * enragedRestMultiplier : restTime);
+                if (Time.time >= stepEndsAt) StartRest();
                 break;
 
             case Step.Rest:
@@ -97,6 +99,22 @@ public class EnemyCharge : MonoBehaviour
             float wobble = Mathf.Sin(Time.time * 40f) * 0.04f;
             transform.localScale = new Vector3(normalScale.x * (1.12f + wobble), normalScale.y * 0.88f, normalScale.z);
         }
+    }
+
+    // Unity calls this when our collider bumps into a solid one. Hitting a
+    // WorldMap wall mid-dash ends the dash, instead of grinding along the wall.
+    void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (step == Step.Dash && collision.collider.GetComponent<WorldMap>() != null)
+        {
+            body.linearVelocity = Vector2.zero;
+            StartRest();
+        }
+    }
+
+    void StartRest()
+    {
+        StartStep(Step.Rest, IsEnraged() ? restTime * enragedRestMultiplier : restTime);
     }
 
     void StartStep(Step next, float seconds)
