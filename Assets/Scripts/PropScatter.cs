@@ -13,7 +13,9 @@ using UnityEngine;
 //   - away from the PlayerSpawnPoint, so the Player never starts inside one
 //
 // Anything with a collider on the prefab (like the tree trunk) blocks the
-// Player, enemies and bosses, because they all use 2D physics.
+// Player, because they use 2D physics. Enemies and bosses walk straight
+// through it: the tree's collider has Exclude Layers = Enemies, so hiding
+// behind a tree doesn't get them stuck.
 public class PropScatter : MonoBehaviour
 {
     [Tooltip("What to scatter, e.g. the Tree_67 prefab.")]
