@@ -11,8 +11,8 @@ using UnityEngine;
 // switches EnemyChase off and moves the enemy itself. Touching the Player
 // still does EnemyChase's Contact Damage. Below half health (if it has a
 // BossController and is enraged) it rests for less time.
-// If it dashes into a wall (like a WorldMap's lava edge), the dash ends early
-// and it rests straight away, as if it crashed.
+// If it dashes into a wall or a tree (anything solid that doesn't move), the
+// dash ends early and it rests straight away, as if it crashed.
 [RequireComponent(typeof(Rigidbody2D))]
 public class EnemyCharge : MonoBehaviour
 {
@@ -101,11 +101,13 @@ public class EnemyCharge : MonoBehaviour
         }
     }
 
-    // Unity calls this when our collider bumps into a solid one. Hitting a
-    // WorldMap wall mid-dash ends the dash, instead of grinding along the wall.
+    // Unity calls this when our collider bumps into a solid one. Hitting
+    // scenery mid-dash ends the dash, instead of grinding along it.
+    // Scenery (the WorldMap wall, trees) has no Rigidbody2D, which is how we
+    // tell it apart from the Player.
     void OnCollisionEnter2D(Collision2D collision)
     {
-        if (step == Step.Dash && collision.collider.GetComponent<WorldMap>() != null)
+        if (step == Step.Dash && collision.rigidbody == null)
         {
             body.linearVelocity = Vector2.zero;
             StartRest();

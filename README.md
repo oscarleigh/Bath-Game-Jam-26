@@ -34,7 +34,7 @@ Testing shortcuts (Unity Editor only): **F1** skips to apocalypse; **U** / **Y**
 |---|---|
 | `Assets/Scenes` | `Boot` (start here), `MainMenu`, and the five worlds in `Worlds/` |
 | `Assets/Scripts` | Game code: `Enemies/`, `Xp/` (pickups), `Feedback/` (effects, sound), `Upgrades/` |
-| `Assets/Prefabs` | Player, enemies and bosses, pickups, attack effects |
+| `Assets/Prefabs` | Player, enemies and bosses, pickups, attack effects, scenery (`Props/`) |
 | `Assets/Resources` | Upgrade cards (`Upgrades/` for level-ups, `LargeUpgrades/` for legendaries) |
 | `Assets/Definitions/Attacks` | Weapon settings |
 | `Assets/Sprites` | Art (`Worlds/` holds hand-drawn world maps) |
@@ -43,6 +43,7 @@ Most tuning is done in the **Inspector**, with no code needed:
 - the timer, difficulty and world list are on the **GameManager** in Boot
 - each world's enemies and boss are on its **EnemySpawner**
 - a world with a hand-drawn map (BrainrotWorld) has a **WorldMap** object: the picture plus the outline of the walkable ground
+- its **Trees** object scatters trees randomly over the map each time you enter the world (how many and how far apart is set on it)
 - each enemy's stats are on its prefab
 
 ## Status

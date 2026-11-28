@@ -21,6 +21,8 @@ Controls: WASD move, IJKL attack, Space escape, Esc/P pause. Editor-only test ke
 - Always play from `Assets/Scenes/Boot.unity`. It holds `GameManager` + `PlayerStats` (`DontDestroyOnLoad`), which load `MainMenu` and the worlds in `Assets/Scenes/Worlds/`. `SampleScene` is an old test scene, not part of the game.
 - A world scene only needs: Main Camera (orthographic size 8.5), `PlayerSpawnPoint`, `EnemySpawner`, and optionally a floor. Camera follow and a default endless floor are added at runtime.
 - **Floors:** either `InfiniteBackground` (endless tiled floor) or `WorldMap` (one hand-drawn map with walls). Only BrainrotWorld has a `WorldMap` so far.
+- **Scenery (trees):** a `PropScatter` object (BrainrotWorld → `Trees`) places a prefab at random walkable spots on the `WorldMap` every time the world loads (count, spacing, gap from the spawn point and the lava are Inspector values). `Prefabs/Props/Tree_67` has a small `CapsuleCollider2D` at the trunk base (no Rigidbody2D, so it's static scenery that blocks the Player, enemies and bosses; bullets pass through) and `WalkBehind`, which draws the tree over the Player (and fades it) when they're behind it.
+- **Draw order:** the 2D Renderer (`Assets/Settings/Renderer2D`) sorts by height (Transparency Sort Mode = Custom Axis 0,1,0), so sprites on the same Order in Layer draw higher-up ones behind lower ones. Orders: map -1000, XP gems -5, enemies and trees 0, bosses 1, Player 5, trees covering the Player 6, bullets 10. Tall props need their sprite pivot at the base and Sprite Sort Point = Pivot.
 - **`WorldMap`** (`Assets/Scripts/WorldMap.cs`): a map sprite plus a `Walkable Outline` (points in the map's local space). At runtime it builds an `EdgeCollider2D` loop so nothing walks into the lava. `WorldMap.Current` is used by `CameraFollow` (stops at the map edge), `EnemySpawner` (only spawns on the ground) and `GameManager` (no endless floor). Resize a map with the object's Scale, not the sprite's Pixels Per Unit. The BrainrotWorld outline was traced from the image's green and purple pixels.
 - Scripts in `Assets/Scripts/`:
   - root: GameManager, player, camera, screens
@@ -28,7 +30,7 @@ Controls: WASD move, IJKL attack, Space escape, Esc/P pause. Editor-only test ke
   - `Xp/`: pickups and drops
   - `Feedback/`: effects, sounds, pooling
   - `Upgrades/`: upgrade data and screen
-- Prefabs live in `Assets/Prefabs/` (`Enemies/`, `Pickups/`, `Player.prefab`). Upgrade assets live in `Assets/Resources/Upgrades` and `Assets/Resources/LargeUpgrades`. Weapons live in `Assets/Definitions/Attacks`.
+- Prefabs live in `Assets/Prefabs/` (`Enemies/`, `Pickups/`, `Props/`, `Player.prefab`). Upgrade assets live in `Assets/Resources/Upgrades` and `Assets/Resources/LargeUpgrades`. Weapons live in `Assets/Definitions/Attacks`.
 - **Screens create themselves** in code, so nothing needs adding to scenes: `UpgradeScreen`, `GameOverScreen` (also victory), `ApocalypseHud`, `GameHud`, `PauseMenu`, `SoundManager`.
 - **Events connect things:**
   - `Health.Died` / `Health.Damaged`: drops, effects, boss reward
@@ -45,7 +47,7 @@ Controls: WASD move, IJKL attack, Space escape, Esc/P pause. Editor-only test ke
   - Orbiting Blades check for hits every frame in `OrbitBlades` (with a per-enemy cooldown); checking once per cooldown let fast blades skip past enemies.
   - Aura Fields are made by `AuraFieldSpawner` on the Player; its tuning constants are at the top of that file.
 - **Enemies:** touch damage is per enemy (`EnemyChase.contactDamage`); `PlayerHealth.contactDamage` is only the fallback. Knockback goes through `EnemyChase.Knockback`.
-- **Bosses** use a **Dynamic** Rigidbody2D (mass 20) with **Exclude Layers = Enemies**: they walk straight through the horde but stop at `WorldMap` walls. Don't make a boss Kinematic (it would ignore walls and walk into the lava). Copy these settings to any new boss. `EnemyCharge` ends a dash early when it hits a `WorldMap` wall.
+- **Bosses** use a **Dynamic** Rigidbody2D (mass 20) with **Exclude Layers = Enemies**: they walk straight through the horde but stop at `WorldMap` walls. Don't make a boss Kinematic (it would ignore walls and walk into the lava). Copy these settings to any new boss. `EnemyCharge` ends a dash early when it hits static scenery (a `WorldMap` wall or a tree: anything without a Rigidbody2D).
 - **Tuning is Inspector values:**
   - Boot → GameManager / Player Stats
   - each world → EnemySpawner (and WorldMap, if it has one). Spawn gaps are 2.15s at the start of survival, 0.72s at the end, never under 0.07s, all ÷ difficulty (cut to ~70% of the original rate after playtesting). World 1 (BrainrotWorld) is gentler: 3s → 1s, never under 0.1s, and its Shooter Fire Rate is 0.5 (Tungs fire half as often)
