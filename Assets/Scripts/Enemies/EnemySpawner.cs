@@ -62,6 +62,11 @@ public class EnemySpawner : MonoBehaviour
     [Tooltip("How much faster shooters fire per extra point of difficulty.")]
     public float fireRateScaling = 0.5f;
 
+    [Header("This world only")]
+    [Tooltip("Shooting enemies in this world fire this many times as often, before difficulty. 0.5 = half as often. " +
+             "Lets one world have gentler (or nastier) shooters without changing the enemy prefab.")]
+    public float shooterFireRate = 1f;
+
     float timeInWorld;  // seconds since this world started (only counts while playing)
     float spawnTimer;   // counts down to the next spawn
     bool bossSpawned;
@@ -149,7 +154,7 @@ public class EnemySpawner : MonoBehaviour
 
         EnemyShooter shooter = enemy.GetComponent<EnemyShooter>();
         if (shooter != null)
-            shooter.FireRateMultiplier = 1f + extra * fireRateScaling;
+            shooter.FireRateMultiplier = shooterFireRate * (1f + extra * fireRateScaling);
     }
 
     // Testing only: press T in the Unity Editor to spawn one of every enemy in this
