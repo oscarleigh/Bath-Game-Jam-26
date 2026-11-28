@@ -43,8 +43,9 @@ public static class RunStats
     // gives 15%, 9%, 5.4%, 3.2%... so you can never get to a zero cooldown.
     public const float CooldownFalloff = 0.6f;
 
-    // Upgrades already picked (so "only once" upgrades don't show again)
-    static HashSet<UpgradeData> takenUpgrades = new HashSet<UpgradeData>();
+    // Upgrades already picked, and how many times each (so "only once" upgrades
+    // don't show again, and repeat picks can get weaker: UpgradeData.repeatFalloff)
+    static Dictionary<UpgradeData, int> takenUpgrades = new Dictionary<UpgradeData, int>();
 
     public static float GetAttackDamageMultiplier(AttackData attack)
     {
@@ -93,8 +94,9 @@ public static class RunStats
         if (attack != null && !ownedAttacks.Contains(attack)) ownedAttacks.Add(attack);
     }
 
-    public static bool HasTaken(UpgradeData upgrade) { return takenUpgrades.Contains(upgrade); }
-    public static void MarkTaken(UpgradeData upgrade) { takenUpgrades.Add(upgrade); }
+    public static bool HasTaken(UpgradeData upgrade) { return takenUpgrades.ContainsKey(upgrade); }
+    public static int TimesTaken(UpgradeData upgrade) { return takenUpgrades.TryGetValue(upgrade, out int times) ? times : 0; }
+    public static void MarkTaken(UpgradeData upgrade) { takenUpgrades[upgrade] = TimesTaken(upgrade) + 1; }
 
     // Runs every time you press Play, so upgrades never carry over between test runs
     // (needed because this project has Domain Reload turned off)

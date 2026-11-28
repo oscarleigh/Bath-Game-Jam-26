@@ -52,6 +52,10 @@ public class UpgradeData : ScriptableObject
     [Tooltip("Tick for upgrades that can only be picked once per run (evolutions).")]
     public bool onlyOnce = false;
 
+    [Tooltip("For 'x' multiplier upgrades you can take more than once: each extra pick is this fraction as strong " +
+             "as the one before. 1 = every pick the same. 0.6 with Amount 1.4 gives +40%, then +24%, +14%, +9%...")]
+    [Range(0f, 1f)] public float repeatFalloff = 1f;
+
     [Tooltip("Optional. If filled in, this text is shown on the card instead of the automatic one.")]
     [TextArea] public string customDescription = "";
 
@@ -87,6 +91,12 @@ public class UpgradeData : ScriptableObject
         return true;
     }
 
+    // The multiplier the NEXT pick of this upgrade gives: Amount the first time,
+    // then weaker each time you take it again if Repeat Falloff is below 1.
+    // e.g. Amount 1.4, falloff 0.6: x1.4, then x1.24, then x1.144...
+    // (Works for cooldowns too: Amount 0.8 = 20% faster, then 12%, then 7.2%...)
+    float NextMultiplier => 1f + (amount - 1f) * Mathf.Pow(repeatFalloff, RunStats.TimesTaken(this));
+
     // Text shown on the card, e.g. "Damage 1.0x -> 1.2x"
     public string GetDescription()
     {
@@ -96,23 +106,23 @@ public class UpgradeData : ScriptableObject
         {
             case UpgradeType.AttackDamage:
                 float now = RunStats.GetAttackDamageMultiplier(targetAttack);
-                return "Damage " + X(now) + " -> " + X(now * amount);
+                return "Damage " + X(now) + " -> " + X(now * NextMultiplier);
             case UpgradeType.AllDamage:
-                return "All damage " + X(RunStats.allDamageMultiplier) + " -> " + X(RunStats.allDamageMultiplier * amount);
+                return "All damage " + X(RunStats.allDamageMultiplier) + " -> " + X(RunStats.allDamageMultiplier * NextMultiplier);
             case UpgradeType.Range:
-                return "Range " + X(RunStats.rangeMultiplier) + " -> " + X(RunStats.rangeMultiplier * amount);
+                return "Range " + X(RunStats.rangeMultiplier) + " -> " + X(RunStats.rangeMultiplier * NextMultiplier);
             case UpgradeType.AttackSpeed:
-                return "Cooldown " + X(RunStats.cooldownMultiplier) + " -> " + X(RunStats.cooldownMultiplier * amount);
+                return "Cooldown " + X(RunStats.cooldownMultiplier) + " -> " + X(RunStats.cooldownMultiplier * NextMultiplier);
             case UpgradeType.MaxHealth:
                 return "+" + amount + " max HP";
             case UpgradeType.MoveSpeed:
-                return "Speed " + X(RunStats.moveSpeedMultiplier) + " -> " + X(RunStats.moveSpeedMultiplier * amount);
+                return "Speed " + X(RunStats.moveSpeedMultiplier) + " -> " + X(RunStats.moveSpeedMultiplier * NextMultiplier);
             case UpgradeType.ProjectileRange:
-                return "Range " + X(RunStats.projectileRangeMultiplier) + " -> " + X(RunStats.projectileRangeMultiplier * amount);
+                return "Range " + X(RunStats.projectileRangeMultiplier) + " -> " + X(RunStats.projectileRangeMultiplier * NextMultiplier);
             case UpgradeType.SlashRange:
-                return "Range " + X(RunStats.meleeRangeMultiplier) + " -> " + X(RunStats.meleeRangeMultiplier * amount);
+                return "Range " + X(RunStats.meleeRangeMultiplier) + " -> " + X(RunStats.meleeRangeMultiplier * NextMultiplier);
             case UpgradeType.ProjectileSize:
-                return "Size " + X(RunStats.projectileSizeMultiplier) + " -> " + X(RunStats.projectileSizeMultiplier * amount);
+                return "Size " + X(RunStats.projectileSizeMultiplier) + " -> " + X(RunStats.projectileSizeMultiplier * NextMultiplier);
             case UpgradeType.UnlockAttack:
                 return "New weapon!";
             case UpgradeType.ExtraProjectiles:
@@ -134,10 +144,10 @@ public class UpgradeData : ScriptableObject
                 return "Heal " + Mathf.RoundToInt(amount * 100f) + "% of your max HP";
             case UpgradeType.WeaponRange:
                 float range = RunStats.GetAttackRangeMultiplier(targetAttack);
-                return "Range " + X(range) + " -> " + X(range * amount);
+                return "Range " + X(range) + " -> " + X(range * NextMultiplier);
             case UpgradeType.WeaponSize:
                 float size = RunStats.GetAttackSizeMultiplier(targetAttack);
-                return "Size " + X(size) + " -> " + X(size * amount);
+                return "Size " + X(size) + " -> " + X(size * NextMultiplier);
             case UpgradeType.WeaponCooldown:
                 float cooldown = RunStats.GetAttackCooldownMultiplier(targetAttack);
                 return "Cooldown " + X(cooldown) + " -> " + X(cooldown * RunStats.NextCooldownStep(targetAttack, amount));
@@ -148,27 +158,28 @@ public class UpgradeData : ScriptableObject
     // Called when the player clicks this card
     public void Apply()
     {
+        float step = NextMultiplier; // worked out before this pick is counted
         RunStats.MarkTaken(this);
 
         switch (type)
         {
-            case UpgradeType.AttackDamage:     RunStats.MultiplyAttackDamage(targetAttack, amount); break;
-            case UpgradeType.AllDamage:        RunStats.allDamageMultiplier *= amount; break;
-            case UpgradeType.Range:            RunStats.rangeMultiplier *= amount; break;
-            case UpgradeType.AttackSpeed:      RunStats.cooldownMultiplier *= amount; break;
+            case UpgradeType.AttackDamage:     RunStats.MultiplyAttackDamage(targetAttack, step); break;
+            case UpgradeType.AllDamage:        RunStats.allDamageMultiplier *= step; break;
+            case UpgradeType.Range:            RunStats.rangeMultiplier *= step; break;
+            case UpgradeType.AttackSpeed:      RunStats.cooldownMultiplier *= step; break;
             case UpgradeType.MaxHealth:        RunStats.bonusMaxHealth += Mathf.RoundToInt(amount); break;
-            case UpgradeType.MoveSpeed:        RunStats.moveSpeedMultiplier *= amount; break;
-            case UpgradeType.ProjectileRange:  RunStats.projectileRangeMultiplier *= amount; break;
-            case UpgradeType.SlashRange:       RunStats.meleeRangeMultiplier *= amount; break;
-            case UpgradeType.ProjectileSize:   RunStats.projectileSizeMultiplier *= amount; break;
+            case UpgradeType.MoveSpeed:        RunStats.moveSpeedMultiplier *= step; break;
+            case UpgradeType.ProjectileRange:  RunStats.projectileRangeMultiplier *= step; break;
+            case UpgradeType.SlashRange:       RunStats.meleeRangeMultiplier *= step; break;
+            case UpgradeType.ProjectileSize:   RunStats.projectileSizeMultiplier *= step; break;
             case UpgradeType.UnlockAttack:     RunStats.AddOwnedAttack(targetAttack); break;
             case UpgradeType.ExtraProjectiles: RunStats.extraProjectiles += Mathf.RoundToInt(amount); break;
             case UpgradeType.PiercingShots:    RunStats.piercingProjectiles = true; break;
             case UpgradeType.TwinSlash:        RunStats.twinSlash = true; break;
             case UpgradeType.ExtraBlades:      RunStats.extraBlades += Mathf.RoundToInt(amount); break;
             case UpgradeType.ExtraChains:      RunStats.extraChains += Mathf.RoundToInt(amount); break;
-            case UpgradeType.WeaponRange:      RunStats.MultiplyAttackRange(targetAttack, amount); break;
-            case UpgradeType.WeaponSize:       RunStats.MultiplyAttackSize(targetAttack, amount); break;
+            case UpgradeType.WeaponRange:      RunStats.MultiplyAttackRange(targetAttack, step); break;
+            case UpgradeType.WeaponSize:       RunStats.MultiplyAttackSize(targetAttack, step); break;
             case UpgradeType.WeaponCooldown:   RunStats.TakeCooldownUpgrade(targetAttack, amount); break;
             case UpgradeType.PunchKnockback:   RunStats.punchKnockback += amount; break;
             case UpgradeType.AuraFields:       RunStats.auraFields = true; break;

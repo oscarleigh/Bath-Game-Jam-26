@@ -43,6 +43,7 @@ Controls: WASD move, IJKL attack, Space escape, Esc/P pause. Editor-only test ke
   - Each upgrade asset has a `UpgradeType` (enum in `UpgradeData.cs`; add new types at the END only). Small cards sort themselves by type: `IsPlayerUpgrade` (left card), `IsAllWeaponsUpgrade` (20% of middle/right), everything else is single-weapon.
   - Per-weapon multipliers (damage, range, size, cooldown) live in `RunStats` and are read live; `PlayerAttack.FinalDamage` / `FinalCooldown` combine everything.
   - Per-weapon cooldown upgrades get weaker each pick (`RunStats.CooldownFalloff`, 0.6).
+  - Any repeatable "x" multiplier upgrade can do the same with its own **Repeat Falloff** (Inspector, default 1 = no falloff; `RunStats.TimesTaken` counts picks). Berserk uses Amount 1.4 + falloff 0.6: ×1.4, ×1.74, ×1.99, ×2.16, ×2.27 total after 1–5 picks (it was ×1.5 per pick, ×7.6 after 5).
   - Evolutions are `onlyOnce` legendaries that need their weapon. `requiresUpgrade` can chain one upgrade after another, but none use it right now (any order is allowed).
   - Orbiting Blades check for hits every frame in `OrbitBlades` (with a per-enemy cooldown); checking once per cooldown let fast blades skip past enemies.
   - Aura Fields are made by `AuraFieldSpawner` on the Player; its tuning constants are at the top of that file.
@@ -93,7 +94,7 @@ The project includes the **Unity Pipeline** package (`com.unity.pipeline`), so t
 
 ## Open work (as of the first full-loop PR)
 - **Placeholders:**
-  - World 2 is ChristmasWorld (was MovieWorld): Elf and Reindeer (shoots 2 bullets 30° either side of the Player) enemies, and the Boss Reindeer (`Boss_Reindeer`: no shooting, charges with `EnemyCharge`: walk, wind up, dash, rest). Its map is a snow platform floating in space.
+  - World 2 is ChristmasWorld (was MovieWorld): Elf and Reindeer (shoots 2 bullets 30° either side of the Player every 3.6s; was 2.5s, cut ~30% after playtesting) enemies, and the Boss Reindeer (`Boss_Reindeer`: no shooting, charges with `EnemyCharge`: walk, wind up, dash, rest). Its map is a snow platform floating in space.
   - Worlds 3–5 are copies of BrainrotWorld with only a different floor colour.
   - `Boss_BigTung` is a purple-tinted Tung. After playtesting it only has the ring attack: 8 bullets in all directions every 19s (about 0.4 bullets a second; enraged every ~13s).
   - Sounds are generated beeps: add real clips via a `SoundManager` in Boot.
