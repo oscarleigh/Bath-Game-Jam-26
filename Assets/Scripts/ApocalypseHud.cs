@@ -161,7 +161,7 @@ public class ApocalypseHud : MonoBehaviour
         bannerTitle.rectTransform.sizeDelta = new Vector2(1600, 180);
         bannerTitle.rectTransform.anchoredPosition = new Vector2(0, 40);
 
-        TMP_Text sub = NewText("Subtitle", bannerRect, "A boss has appeared. Kill it for a LEGENDARY upgrade!", 40);
+        TMP_Text sub = NewText("Subtitle", bannerRect, "Enemies grow stronger every minute. Kill the boss for a LEGENDARY upgrade!", 40);
         sub.rectTransform.sizeDelta = new Vector2(1600, 60);
         sub.rectTransform.anchoredPosition = new Vector2(0, -80);
 

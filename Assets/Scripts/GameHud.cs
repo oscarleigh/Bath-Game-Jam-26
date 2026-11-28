@@ -96,6 +96,13 @@ public class GameHud : MonoBehaviour
             timerText.color = Color.white;
         }
         if (gm.WorldCleared) timerText.text += "\n<size=70%>BOSS DEFEATED</size>";
+        else
+        {
+            // Boss countdown (red), until the boss appears
+            EnemySpawner spawner = EnemySpawner.Current;
+            float bossIn = spawner != null ? spawner.BossSecondsLeft : -1f;
+            if (bossIn > 0f) timerText.text += $"\n<size=70%><color=#FF6666>BOSS IN {Clock(bossIn)}</color></size>";
+        }
 
         // Escape: ready (green) or counting down
         if (gm.EscapeCooldownRemaining > 0f)

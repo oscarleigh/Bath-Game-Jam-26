@@ -7,7 +7,7 @@ Survive the swarm, beat the boss, or run for it. Then do it again, four more tim
 ## How it plays
 
 1. **Survive** for 5 minutes while enemies pour in. Kill them for **XP gems** and level up to pick upgrades. Every 5th level gives a **legendary upgrade**.
-2. When the timer runs out, **apocalypse** starts. The difficulty keeps climbing and a **boss** arrives. Kill it for a **legendary upgrade**: new weapons and evolutions. Every legendary screen offers at least one new weapon until you have them all.
+2. A **boss** arrives partway through (the HUD counts down to it; 4 minutes in most worlds), and when the timer runs out, **apocalypse** starts and the difficulty keeps climbing. Kill the boss for a **legendary upgrade**: new weapons and evolutions. Every legendary screen offers at least one new weapon until you have them all.
 3. Press **Space** whenever you like to **escape to the next world**. Escaping gives no reward, so leaving before the boss is dead means missing its legendary upgrade.
 4. There are **5 worlds**, each harder than the last: Brainrot World, Christmas World, then three more. Escape the fifth to win.
 
