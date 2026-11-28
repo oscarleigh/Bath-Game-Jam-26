@@ -35,7 +35,7 @@ Controls: WASD move, IJKL attack, Space escape, Esc/P pause. Editor-only test ke
 - **Shared state:**
   - Upgrades persist through the static `RunStats`; health, XP and level through `PlayerStats`.
   - Use `GameManager.IsGameplayActive` for "actually playing": not loading, paused, choosing an upgrade or dead.
-  - `GameManager.TotalDifficulty` is world × apocalypse difficulty.
+  - `GameManager.TotalDifficulty` is world × apocalypse difficulty. Apocalypse difficulty is ×5 every 60s (Boot → GameManager → Difficulty Growth), so 1 minute in = 5×, 2 minutes = 25×.
 - **Weapons and upgrades:**
   - Each upgrade asset has a `UpgradeType` (enum in `UpgradeData.cs`; add new types at the END only). Small cards sort themselves by type: `IsPlayerUpgrade` (left card), `IsAllWeaponsUpgrade` (20% of middle/right), everything else is single-weapon.
   - Per-weapon multipliers (damage, range, size, cooldown) live in `RunStats` and are read live; `PlayerAttack.FinalDamage` / `FinalCooldown` combine everything.
@@ -91,7 +91,7 @@ The project includes the **Unity Pipeline** package (`com.unity.pipeline`), so t
 - **Placeholders:**
   - World 2 is ChristmasWorld (was MovieWorld): Elf and Reindeer (shoots 2 bullets 30° either side of the Player) enemies, and the Boss Reindeer (`Boss_Reindeer`: no shooting, charges with `EnemyCharge`: walk, wind up, dash, rest). Still the endless floor.
   - Worlds 3–5 are copies of BrainrotWorld with only a different floor colour.
-  - `Boss_BigTung` is a purple-tinted Tung. Its bullet output was cut to about 10% (playtest: far too hard); it fires roughly 1–3 bullets a second instead of 7–27.
+  - `Boss_BigTung` is a purple-tinted Tung. After playtesting it only has the ring attack: 8 bullets in all directions every 19s (about 0.4 bullets a second; enraged every ~13s).
   - Sounds are generated beeps: add real clips via a `SoundManager` in Boot.
   - There's no music.
 - **Open design questions:** the escape speedrun (surviving 60s per world and escaping); escaping World 5 as the win condition; the floating player health text duplicating the HUD.
