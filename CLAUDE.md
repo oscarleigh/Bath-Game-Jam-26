@@ -3,7 +3,7 @@
 A 2D top-down bullet-hell roguelite made in Unity by a student team. Read this before changing anything.
 
 ## The game
-- Spawn in a world and **survive 5 minutes** while enemies swarm. Then **apocalypse**: difficulty grows exponentially. The **boss** appears at the spawner's Boss Appears After time (Big Tung worlds: 4 minutes), or at apocalypse at the latest. The HUD counts down to it.
+- Spawn in a world and **survive 5 minutes** while enemies swarm. Then **apocalypse**: difficulty grows exponentially. The **boss** appears at the spawner's Boss Appears After time (every world: 3:30), or at apocalypse at the latest. The HUD counts down to it.
 - **Killing the boss gives a legendary upgrade.** Kills drop **XP gems**; enemies no longer drop hearts (healing is the **Second Wind** upgrade, which heals 75% of max HP).
 - **Levelling up** opens the small upgrade picker: left card = a Player upgrade (Tough Skin, Quick Feet, Second Wind), middle and right = weapon upgrades (20% chance each of an all-weapons one, Rage or Fast Hands). The right card is locked until level 5.
 - **Every 5th level (5, 10, 15...) gives a legendary upgrade** instead, with a heading saying why and when the next one is.

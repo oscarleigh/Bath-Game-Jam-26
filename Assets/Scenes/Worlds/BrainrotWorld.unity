@@ -296,7 +296,7 @@ MonoBehaviour:
   minInterval: 0.1
   maxAlive: 200
   bossPrefab: {fileID: 6924902604913789441, guid: 992f55e4e02f84e6ba2d1ecccf6e2ac4, type: 3}
-  bossAppearsAfter: 240
+  bossAppearsAfter: 210
   spawnMargin: 2
   healthScaling: 1
   speedScaling: 0.15
