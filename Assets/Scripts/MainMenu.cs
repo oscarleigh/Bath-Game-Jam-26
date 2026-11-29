@@ -1,6 +1,188 @@
 using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.InputSystem;
+using TMPro;
 
+// The main menu: Play, How to Play, About and Quit.
+//
+// The buttons and the How to Play / About pages are built in code when the menu
+// opens (like the pause menu), so the MainMenu scene only needs this script on
+// a GameObject. The old Start button in the scene is hidden.
+//
+// To change the wording of How to Play or About, edit the text boxes on this
+// component in the MainMenu scene (Inspector), or the defaults below.
 public class MainMenu : MonoBehaviour
 {
+    [TextArea(8, 30)]
+    public string howToPlayText =
+        "<b>GOAL</b>\n" +
+        "Survive each world, beat its boss, and escape through all 5 worlds to win.\n\n" +
+        "<b>CONTROLS</b>\n" +
+        "<b>WASD</b>  move\n" +
+        "<b>IJKL</b>  attack in that direction\n" +
+        "<b>SPACE</b>  escape to the next world (60 second cooldown)\n" +
+        "<b>ESC</b> / <b>P</b>  pause\n\n" +
+        "<b>HOW A WORLD WORKS</b>\n" +
+        "- Kill enemies for XP gems. Level up to pick an upgrade.\n" +
+        "- Every 5th level and every boss give a LEGENDARY upgrade, plus a full heal.\n" +
+        "- The boss arrives at 3:30. At 5:00 the APOCALYPSE starts and enemies get much stronger every minute.\n" +
+        "- Escaping gives no reward, so try to beat the boss first!";
+
+    [TextArea(5, 20)]
+    public string aboutText =
+        "Made in Unity for <b>Bath Game Jam 2026</b> by a team of students.\n\n" +
+        "Thanks for playing!";
+
+    // ---- Colours (same style as the pause menu) ----
+    static readonly Color Background = new Color(0.02f, 0.03f, 0.08f, 0.94f);
+    static readonly Color Accent = new Color(0.55f, 0.75f, 1f);
+    static readonly Color ButtonNormal = new Color(0.14f, 0.16f, 0.26f);
+    static readonly Color ButtonHover = new Color(0.25f, 0.32f, 0.55f);
+
+    GameObject howToPlayPage, aboutPage;
+
+    // The Play button calls this (the old scene button did too)
     public void OnStartButtonPressed() => GameManager.Instance.StartGame();
+
+    void Start()
+    {
+        // Hide the old Start button in this scene: the new buttons below replace it.
+        // (Only this scene's buttons: the pause and game over menus have buttons too.)
+        foreach (Button old in FindObjectsByType<Button>(FindObjectsSortMode.None))
+            if (old.gameObject.scene == gameObject.scene) old.gameObject.SetActive(false);
+
+        BuildMenu();
+    }
+
+    void Update()
+    {
+        // Esc closes an open page
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) ClosePages();
+    }
+
+    void ShowPage(GameObject page)
+    {
+        ClosePages();
+        page.SetActive(true);
+    }
+
+    void ClosePages()
+    {
+        if (howToPlayPage != null) howToPlayPage.SetActive(false);
+        if (aboutPage != null) aboutPage.SetActive(false);
+    }
+
+    void Quit()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;   // in the Editor, stop Play mode instead
+#else
+        Application.Quit();
+#endif
+    }
+
+    // ---------- Builds the menu. Change sizes and positions here. ----------
+
+    void BuildMenu()
+    {
+        GameObject canvasObject = new GameObject("MainMenuCanvas");
+        Canvas canvas = canvasObject.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 10;
+        CanvasScaler scaler = canvasObject.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920, 1080);
+        scaler.matchWidthOrHeight = 0.5f;
+        canvasObject.AddComponent<GraphicRaycaster>();
+        RectTransform root = (RectTransform)canvasObject.transform;
+
+        NewButton("Play", root, "Play", 210).onClick.AddListener(OnStartButtonPressed);
+        NewButton("How to Play", root, "How to Play", 70).onClick.AddListener(() => ShowPage(howToPlayPage));
+        NewButton("About", root, "About", -70).onClick.AddListener(() => ShowPage(aboutPage));
+        NewButton("Quit", root, "Quit", -210).onClick.AddListener(Quit);
+
+        howToPlayPage = NewPage("HowToPlayPage", root, "HOW TO PLAY", howToPlayText);
+        aboutPage = NewPage("AboutPage", root, "ABOUT", aboutText);
+    }
+
+    // A full-screen page with a title, some text and a Back button. Starts hidden.
+    GameObject NewPage(string name, RectTransform parent, string title, string body)
+    {
+        RectTransform page = NewRect(name, parent);
+        page.anchorMin = Vector2.zero;
+        page.anchorMax = Vector2.one;
+        page.offsetMin = page.offsetMax = Vector2.zero;
+        page.gameObject.AddComponent<Image>().color = Background;   // also blocks clicks on the menu behind
+
+        TMP_Text heading = NewText("Title", page, title, 80);
+        heading.fontStyle = FontStyles.Bold;
+        heading.color = Accent;
+        Place(heading.rectTransform, new Vector2(1400, 110), 400);
+
+        TMP_Text text = NewText("Body", page, body, 36);
+        text.alignment = TextAlignmentOptions.TopLeft;
+        Place(text.rectTransform, new Vector2(1400, 600), 10);
+
+        NewButton("Back", page, "Back", -400).onClick.AddListener(ClosePages);
+
+        page.gameObject.SetActive(false);
+        return page.gameObject;
+    }
+
+    Button NewButton(string name, RectTransform parent, string label, float y)
+    {
+        RectTransform rect = NewRect(name, parent);
+        Place(rect, new Vector2(460, 105), y);
+
+        Image background = rect.gameObject.AddComponent<Image>();
+        background.color = Color.white;   // the button colours tint this
+
+        Outline outline = rect.gameObject.AddComponent<Outline>();
+        outline.effectColor = Accent;
+        outline.effectDistance = new Vector2(3, -3);
+
+        Button button = rect.gameObject.AddComponent<Button>();
+        button.targetGraphic = background;
+        ColorBlock colors = button.colors;
+        colors.normalColor = ButtonNormal;
+        colors.highlightedColor = ButtonHover;
+        colors.selectedColor = ButtonNormal;
+        colors.pressedColor = Accent;
+        button.colors = colors;
+
+        TMP_Text text = NewText("Label", rect, label, 48);
+        text.fontStyle = FontStyles.Bold;
+        RectTransform textRect = text.rectTransform;
+        textRect.anchorMin = Vector2.zero;
+        textRect.anchorMax = Vector2.one;
+        textRect.offsetMin = textRect.offsetMax = Vector2.zero;
+        return button;
+    }
+
+    static RectTransform NewRect(string name, Transform parent)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform));
+        go.transform.SetParent(parent, false);
+        return (RectTransform)go.transform;
+    }
+
+    // Centres a rect horizontally, y pixels above (or below) the middle of the screen
+    static void Place(RectTransform rect, Vector2 size, float y)
+    {
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.sizeDelta = size;
+        rect.anchoredPosition = new Vector2(0f, y);
+    }
+
+    static TMP_Text NewText(string name, Transform parent, string text, float size)
+    {
+        TextMeshProUGUI t = NewRect(name, parent).gameObject.AddComponent<TextMeshProUGUI>();
+        t.text = text;
+        t.fontSize = size;
+        t.alignment = TextAlignmentOptions.Center;
+        t.color = Color.white;
+        t.raycastTarget = false;
+        return t;
+    }
 }

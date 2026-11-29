@@ -31,7 +31,8 @@ Controls: WASD move, IJKL attack, Space escape, Esc/P pause. Editor-only test ke
   - `Feedback/`: effects, sounds, pooling
   - `Upgrades/`: upgrade data and screen
 - Prefabs live in `Assets/Prefabs/` (`Enemies/`, `Pickups/`, `Props/`, `Player.prefab`). Upgrade assets live in `Assets/Resources/Upgrades` and `Assets/Resources/LargeUpgrades`. Weapons live in `Assets/Definitions/Attacks`.
-- **Screens create themselves** in code, so nothing needs adding to scenes: `UpgradeScreen`, `GameOverScreen` (also victory), `ApocalypseHud`, `GameHud`, `PauseMenu`, `SoundManager`.
+- **Screens create themselves** in code, so nothing needs adding to scenes: `UpgradeScreen`, `GameOverScreen` (also victory), `ApocalypseHud`, `GameHud`, `PauseMenu`, `SoundManager`. The main menu (`MainMenu.cs` in the MainMenu scene) also builds its Play / How to Play / About / Quit buttons and pages in code; the How to Play and About text are Inspector fields on it.
+- **All text has a black outline** from the font's material (`LiberationSans SDF` in `Assets/TextMesh Pro/Resources/Fonts & Materials`: Outline on, width 0.25, face dilate 0.1). Change it there, not per text.
 - **Events connect things:**
   - `Health.Died` / `Health.Damaged`: drops, effects, boss reward
   - `GameManager`: `WorldEntered`, `PlayerSpawned`, `ApocalypseStarted`, `BossKilled`, `WorldEscaped`, `PlayerDied`, `RunWon`
