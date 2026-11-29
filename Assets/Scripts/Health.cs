@@ -37,6 +37,15 @@ public class Health : MonoBehaviour
         currentHealth = maxHealth;
     }
 
+    /// Multiplies both max and current health (Freaky Taxi's aura: 1.5 going in,
+    /// 1 / 1.5 coming out), so an enemy keeps the same fraction of its health.
+    public void ScaleHealth(float factor)
+    {
+        if (dead) return;
+        maxHealth = Mathf.Max(1, Mathf.RoundToInt(maxHealth * factor));
+        currentHealth = Mathf.Clamp(Mathf.RoundToInt(currentHealth * factor), 1, maxHealth);
+    }
+
     public void TakeDamage(int amount)
     {
         if (dead) return; // already dying: don't die twice
