@@ -21,8 +21,8 @@ public class PauseMenu : MonoBehaviour
     static readonly Color ButtonHover = new Color(0.25f, 0.32f, 0.55f);
 
     GameObject panel;
-    TMP_Text musicButtonText;   // "Music: On" / "Music: Off"
-    TMP_Text soundButtonText;   // "Sound: On" / "Sound: Off"
+    TMP_Text musicButtonText;   // "Music: 3/5" / "Music: Off"
+    TMP_Text soundButtonText;   // "Sound: 3/5" / "Sound: Off"
     public bool IsPaused => panel != null && panel.activeSelf;
 
     // Clears the old one from the last play session (Domain Reload is off in this project)
@@ -64,30 +64,30 @@ public class PauseMenu : MonoBehaviour
         panel.SetActive(true);
     }
 
-    public void ToggleMusic()
+    // The - and + volume buttons. louder = true for +, false for -.
+    public void ChangeMusic(bool louder)
     {
         if (MusicManager.Instance == null) return;
-        MusicManager.Instance.IsMuted = !MusicManager.Instance.IsMuted;
+        if (louder) MusicManager.Instance.Louder(); else MusicManager.Instance.Quieter();
         UpdateMusicLabel();
     }
 
-    public void ToggleSound()
+    public void ChangeSound(bool louder)
     {
         if (SoundManager.Instance == null) return;
-        SoundManager.Instance.IsMuted = !SoundManager.Instance.IsMuted;
+        if (louder) SoundManager.Instance.Louder(); else SoundManager.Instance.Quieter();
         UpdateSoundLabel();
+        SoundManager.Play(Sound.XpPickup);   // a quick blip so you can hear the new level
     }
 
     void UpdateSoundLabel()
     {
-        bool muted = SoundManager.Instance != null && SoundManager.Instance.IsMuted;
-        soundButtonText.text = muted ? "Sound: Off" : "Sound: On";
+        if (SoundManager.Instance != null) soundButtonText.text = SoundManager.Instance.ButtonLabel;
     }
 
     void UpdateMusicLabel()
     {
-        bool muted = MusicManager.Instance != null && MusicManager.Instance.IsMuted;
-        musicButtonText.text = muted ? "Music: Off" : "Music: On";
+        if (MusicManager.Instance != null) musicButtonText.text = MusicManager.Instance.ButtonLabel;
     }
 
     public void Resume()
@@ -145,20 +145,35 @@ public class PauseMenu : MonoBehaviour
         NewButton("Restart", panelRect, "Restart Run", 0).onClick.AddListener(Restart);
         NewButton("Main Menu", panelRect, "Main Menu", -120).onClick.AddListener(GoToMainMenu);
         // Music and Sound side by side
-        Button musicButton = NewButton("Music", panelRect, "Music: On", -240);
-        musicButton.onClick.AddListener(ToggleMusic);
-        musicButtonText = musicButton.GetComponentInChildren<TMP_Text>();
-        ((RectTransform)musicButton.transform).anchoredPosition = new Vector2(-245, -240);
-
-        Button soundButton = NewButton("Sound", panelRect, "Sound: On", -240);
-        soundButton.onClick.AddListener(ToggleSound);
-        soundButtonText = soundButton.GetComponentInChildren<TMP_Text>();
-        ((RectTransform)soundButton.transform).anchoredPosition = new Vector2(245, -240);
+        musicButtonText = VolumeControl("Music", panelRect, -245, -240, ChangeMusic);
+        soundButtonText = VolumeControl("Sound", panelRect, 245, -240, ChangeSound);
 
         TMP_Text controls = NewText("Controls", panelRect,
             "<b>WASD</b> move     <b>IJKL</b> attack     <b>SPACE</b> escape to the next world     <b>ESC</b> resume", 32);
         controls.color = new Color(1f, 1f, 1f, 0.75f);
         Place(controls.rectTransform, new Vector2(1700, 60), -360);
+    }
+
+    // A volume control: [-]  Music: 3/5  [+], centred at (x, y). Returns the middle text.
+    TMP_Text VolumeControl(string name, Transform parent, float x, float y, System.Action<bool> change)
+    {
+        Button quieter = NewButton(name + " Quieter", parent, "-", y);
+        RectTransform q = (RectTransform)quieter.transform;
+        q.sizeDelta = new Vector2(95, 95);
+        q.anchoredPosition = new Vector2(x - 182, y);
+        quieter.onClick.AddListener(() => change(false));
+
+        Button louder = NewButton(name + " Louder", parent, "+", y);
+        RectTransform l = (RectTransform)louder.transform;
+        l.sizeDelta = new Vector2(95, 95);
+        l.anchoredPosition = new Vector2(x + 182, y);
+        louder.onClick.AddListener(() => change(true));
+
+        TMP_Text label = NewText(name + " Level", parent, name, 40);
+        label.fontStyle = FontStyles.Bold;
+        Place(label.rectTransform, new Vector2(260, 95), y);
+        label.rectTransform.anchoredPosition = new Vector2(x, y);
+        return label;
     }
 
     Button NewButton(string name, Transform parent, string label, float y)

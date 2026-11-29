@@ -44,6 +44,46 @@ public class MusicManager : MonoBehaviour
 
     const string MutedSaveKey = "MusicMuted";   // remembered between play sessions
 
+    // ---- Volume level 1-5, from the Music - / + buttons in the pause and main menus ----
+    // 3 = normal (the Volume above), 1 = a third as loud, 5 = 5/3 as loud.
+    // The - and + buttons go Off, 1, 2, 3, 4, 5. Remembered next time the game starts.
+    public const int MaxLevel = 5;
+    const int NormalLevel = 3;
+    const string LevelSaveKey = "MusicLevel";
+    int level = NormalLevel;
+
+    public int Level
+    {
+        get => level;
+        set
+        {
+            level = Mathf.Clamp(value, 1, MaxLevel);
+            PlayerPrefs.SetInt(LevelSaveKey, level);
+            PlayerPrefs.Save();
+        }
+    }
+
+    // How loud the current level is compared to normal
+    float LevelScale => (float)level / NormalLevel;
+
+    /// The + button: one level louder (Off -> 1 -> 2 ... -> 5).
+    public void Louder()
+    {
+        if (IsMuted) { IsMuted = false; Level = 1; }
+        else Level = level + 1;   // Level stops at 5
+    }
+
+    /// The - button: one level quieter (5 -> ... -> 1 -> Off).
+    public void Quieter()
+    {
+        if (IsMuted) return;
+        if (level <= 1) IsMuted = true;
+        else Level = level - 1;
+    }
+
+    /// The text between the - and + buttons, e.g. "Music: 3/5" or "Music: Off"
+    public string ButtonLabel => IsMuted ? "Music: Off" : "Music: " + level + "/" + MaxLevel;
+
     /// Mutes or unmutes the music. Songs keep playing silently, so unmuting
     /// carries on where the song has got to. Remembered next time the game starts.
     public bool IsMuted
@@ -84,6 +124,7 @@ public class MusicManager : MonoBehaviour
             players[i].volume = 0f;
         }
 
+        level = Mathf.Clamp(PlayerPrefs.GetInt(LevelSaveKey, NormalLevel), 1, MaxLevel);
         IsMuted = PlayerPrefs.GetInt(MutedSaveKey, 0) == 1;
 
         SceneManager.sceneLoaded += OnSceneLoaded;
@@ -116,13 +157,13 @@ public class MusicManager : MonoBehaviour
             fadeProgress = Mathf.Min(1f, fadeProgress + Time.unscaledDeltaTime / Mathf.Max(0.01f, fadeSeconds));
             AudioSource incoming = players[current];
             AudioSource outgoing = players[1 - current];
-            incoming.volume = volume * fadeProgress;
-            outgoing.volume = volume * (1f - fadeProgress);
+            incoming.volume = volume * LevelScale * fadeProgress;
+            outgoing.volume = volume * LevelScale * (1f - fadeProgress);
             if (fadeProgress >= 1f) outgoing.Stop();
         }
         else
         {
-            players[current].volume = volume;   // so changing Volume in the Inspector works straight away
+            players[current].volume = volume * LevelScale;   // so changing Volume or the level works straight away
         }
     }
 

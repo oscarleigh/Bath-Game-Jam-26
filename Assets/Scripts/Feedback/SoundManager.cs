@@ -85,11 +85,52 @@ public class SoundManager : MonoBehaviour
         generated = new AudioClip[count];
         BuildPlaceholders();
 
+        level = Mathf.Clamp(PlayerPrefs.GetInt(LevelSaveKey, NormalLevel), 1, MaxLevel);
         IsMuted = PlayerPrefs.GetInt(MutedSaveKey, 0) == 1;
     }
 
     bool muted;
     const string MutedSaveKey = "SfxMuted";   // remembered between play sessions
+
+    // ---- Volume level 1-5, from the Sound - / + buttons in the pause and main menus ----
+    // 3 = normal (the Volume above), 1 = a third as loud, 5 = 5/3 as loud.
+    // The - and + buttons go Off, 1, 2, 3, 4, 5. Remembered next time the game starts.
+    public const int MaxLevel = 5;
+    const int NormalLevel = 3;
+    const string LevelSaveKey = "SfxLevel";
+    int level = NormalLevel;
+
+    public int Level
+    {
+        get => level;
+        set
+        {
+            level = Mathf.Clamp(value, 1, MaxLevel);
+            PlayerPrefs.SetInt(LevelSaveKey, level);
+            PlayerPrefs.Save();
+        }
+    }
+
+    // How loud the current level is compared to normal
+    float LevelScale => (float)level / NormalLevel;
+
+    /// The + button: one level louder (Off -> 1 -> 2 ... -> 5).
+    public void Louder()
+    {
+        if (IsMuted) { IsMuted = false; Level = 1; }
+        else Level = level + 1;   // Level stops at 5
+    }
+
+    /// The - button: one level quieter (5 -> ... -> 1 -> Off).
+    public void Quieter()
+    {
+        if (IsMuted) return;
+        if (level <= 1) IsMuted = true;
+        else Level = level - 1;
+    }
+
+    /// The text between the - and + buttons, e.g. "Sound: 3/5" or "Sound: Off"
+    public string ButtonLabel => IsMuted ? "Sound: Off" : "Sound: " + level + "/" + MaxLevel;
 
     /// Mutes or unmutes every sound effect (not the music). Remembered next time the game starts.
     public bool IsMuted
@@ -155,7 +196,7 @@ public class SoundManager : MonoBehaviour
         AudioSource voice = voices[nextVoice];
         nextVoice = (nextVoice + 1) % Voices;
         voice.pitch = pitch;
-        voice.PlayOneShot(clip, volume * masterVolume);
+        voice.PlayOneShot(clip, volume * masterVolume * LevelScale);
     }
 
     // ---------- Placeholder sounds, built from simple waves ----------

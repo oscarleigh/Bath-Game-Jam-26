@@ -102,6 +102,12 @@ public class MainMenu : MonoBehaviour
         NewButton("About", root, "About", -70).onClick.AddListener(() => ShowPage(aboutPage));
         NewButton("Quit", root, "Quit", -210).onClick.AddListener(Quit);
 
+        // Music and Sound volume, side by side under Quit (the same controls as the pause menu)
+        TMP_Text musicText = VolumeControl("Music", root, -245, -350);
+        musicText.text = MusicManager.Instance != null ? MusicManager.Instance.ButtonLabel : "Music";
+        TMP_Text soundText = VolumeControl("Sound", root, 245, -350);
+        soundText.text = SoundManager.Instance != null ? SoundManager.Instance.ButtonLabel : "Sound";
+
         howToPlayPage = NewPage("HowToPlayPage", root, "HOW TO PLAY", howToPlayText);
         aboutPage = NewPage("AboutPage", root, "ABOUT", aboutText);
     }
@@ -128,6 +134,41 @@ public class MainMenu : MonoBehaviour
 
         page.gameObject.SetActive(false);
         return page.gameObject;
+    }
+
+    // A volume control: [-]  Music: 3/5  [+], centred at (x, y). name is "Music" or "Sound".
+    TMP_Text VolumeControl(string name, RectTransform parent, float x, float y)
+    {
+        TMP_Text label = NewText(name + " Level", parent, name, 40);
+        label.fontStyle = FontStyles.Bold;
+        Place(label.rectTransform, new Vector2(260, 105), y);
+        label.rectTransform.anchoredPosition = new Vector2(x, y);
+
+        Button quieter = NewButton(name + " Quieter", parent, "-", y);
+        quieter.GetComponent<RectTransform>().sizeDelta = new Vector2(100, 100);
+        quieter.GetComponent<RectTransform>().anchoredPosition = new Vector2(x - 182, y);
+        quieter.onClick.AddListener(() => ChangeVolume(name, false, label));
+
+        Button louder = NewButton(name + " Louder", parent, "+", y);
+        louder.GetComponent<RectTransform>().sizeDelta = new Vector2(100, 100);
+        louder.GetComponent<RectTransform>().anchoredPosition = new Vector2(x + 182, y);
+        louder.onClick.AddListener(() => ChangeVolume(name, true, label));
+        return label;
+    }
+
+    void ChangeVolume(string name, bool louder, TMP_Text label)
+    {
+        if (name == "Music" && MusicManager.Instance != null)
+        {
+            if (louder) MusicManager.Instance.Louder(); else MusicManager.Instance.Quieter();
+            label.text = MusicManager.Instance.ButtonLabel;
+        }
+        else if (name == "Sound" && SoundManager.Instance != null)
+        {
+            if (louder) SoundManager.Instance.Louder(); else SoundManager.Instance.Quieter();
+            label.text = SoundManager.Instance.ButtonLabel;
+            SoundManager.Play(Sound.XpPickup);   // a quick blip so you can hear the new level
+        }
     }
 
     Button NewButton(string name, RectTransform parent, string label, float y)
