@@ -44,7 +44,7 @@ public class MusicManager : MonoBehaviour
     [Tooltip("Seconds to fade from one song into the next.")]
     public float fadeSeconds = 1.5f;
     [Tooltip("When a run starts, the first world's song fades in this slowly (seconds). The menu song still fades out at the normal speed.")]
-    public float runStartFadeSeconds = 10f;
+    public float runStartFadeSeconds = 30f;
 
     // Two players so one song can fade out while the next fades in
     AudioSource[] players = new AudioSource[2];
