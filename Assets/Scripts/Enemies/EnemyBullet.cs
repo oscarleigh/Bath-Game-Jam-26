@@ -17,6 +17,35 @@ public class EnemyBullet : MonoBehaviour
     float timeLeft;
     Rigidbody2D body;
 
+    [Tooltip("Thickness of the black outline around the bullet, in world units. 0 = no outline.")]
+    public float outlineWidth = 0.04f;
+
+    // A black outline so bullets stand out on busy floors. Made in code from the
+    // bullet's own picture: 8 black copies behind it, each nudged a little in a
+    // different direction, so only a thin black rim shows around the edge.
+    void Awake()
+    {
+        SpriteRenderer main = GetComponent<SpriteRenderer>();
+        if (main == null || main.sprite == null || outlineWidth <= 0f) return;
+
+        for (int i = 0; i < 8; i++)
+        {
+            float angle = i * 45f * Mathf.Deg2Rad;
+            GameObject copy = new GameObject("Outline");
+            copy.transform.SetParent(transform, false);
+            // Divide by scale so the outline is the same thickness whatever size the bullet is
+            float scale = Mathf.Max(0.0001f, transform.lossyScale.x);
+            copy.transform.localPosition = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * (outlineWidth / scale);
+
+            SpriteRenderer sr = copy.AddComponent<SpriteRenderer>();
+            sr.sprite = main.sprite;
+            sr.sharedMaterial = main.sharedMaterial;
+            sr.color = Color.black;
+            sr.sortingLayerID = main.sortingLayerID;
+            sr.sortingOrder = main.sortingOrder - 1;   // behind the bullet
+        }
+    }
+
     // EnemyShooter calls this straight after taking the bullet from the pool
     public void Launch(Vector2 velocity, int damageAmount, float lifetime)
     {
