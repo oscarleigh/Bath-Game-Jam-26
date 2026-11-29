@@ -8,7 +8,8 @@ public enum WorldPhase
 {
     None,       // in the menu or loading
     Survival,   // the normal timed phase at the start of a world
-    Apocalypse  // after the timer runs out: gets harder the longer you stay
+    Apocalypse, // after the timer runs out: gets harder the longer you stay
+    FinalBoss   // the final arena: just you and Kevin. No timer, no apocalypse, no escape
 }
 
 public class GameManager : MonoBehaviour
@@ -17,8 +18,10 @@ public class GameManager : MonoBehaviour
 
     [Header("Scenes")]
     [SerializeField] private string menuScene = "MainMenu";
-    [Tooltip("The worlds in order. Escaping the LAST one wins the game.")]
+    [Tooltip("The worlds in order. Escaping the LAST one takes you to the final arena.")]
     [SerializeField] private string[] worldScenes;
+    [Tooltip("The final boss arena, after the last world. Killing its boss wins the run. Leave empty to win straight after the last world.")]
+    [SerializeField] private string finalArenaScene = "FinalArena";
 
     [Header("Player")]
     [Tooltip("The Player prefab to spawn in each world.")]
@@ -64,7 +67,11 @@ public class GameManager : MonoBehaviour
 
     /// Seconds of actual play this run (pauses while loading or picking upgrades).
     public float RunTime { get; private set; }
-    public string CurrentWorldName => worldScenes != null && worldScenes.Length > 0 ? worldScenes[CurrentWorldIndex] : "";
+    public string CurrentWorldName => InFinalArena ? finalArenaScene
+        : worldScenes != null && worldScenes.Length > 0 ? worldScenes[CurrentWorldIndex] : "";
+
+    /// True in the final boss arena (after the last world).
+    public bool InFinalArena { get; private set; }
 
     /// Seconds left before apocalypse starts (0 once it has started).
     public float SurvivalTimeRemaining => Phase == WorldPhase.Survival ? Mathf.Max(0f, survivalDuration - timeInWorld) : 0f;
@@ -105,7 +112,7 @@ public class GameManager : MonoBehaviour
 
     /// Seconds until the player can escape again (0 = ready now).
     public float EscapeCooldownRemaining => Mathf.Max(0f, nextEscapeTime - Time.time);
-    public bool CanEscape => IsGameplayActive && EscapeCooldownRemaining <= 0f;
+    public bool CanEscape => IsGameplayActive && !InFinalArena && EscapeCooldownRemaining <= 0f;   // no escaping Kevin
 
     /// True while the Player is actually playing: in a world, alive, not loading,
     /// not paused, and not choosing an upgrade. Things like escaping and level-up
@@ -113,7 +120,7 @@ public class GameManager : MonoBehaviour
     public bool IsGameplayActive =>
         !isLoading
         && !isEscaping
-        && (Phase == WorldPhase.Survival || Phase == WorldPhase.Apocalypse)
+        && (Phase == WorldPhase.Survival || Phase == WorldPhase.Apocalypse || Phase == WorldPhase.FinalBoss)
         && !(UpgradeScreen.Instance != null && UpgradeScreen.Instance.IsShowing)
         && !(PauseMenu.Instance != null && PauseMenu.Instance.IsPaused);
 
@@ -234,6 +241,13 @@ public class GameManager : MonoBehaviour
 
         // No reward if the Player died at the same moment
         if (Phase == WorldPhase.None) return;
+
+        // Killing Kevin in the final arena wins the run (after a moment, so you see him go)
+        if (InFinalArena)
+        {
+            StartCoroutine(WinAfter(1.5f));
+            return;
+        }
         if (UpgradeScreen.Instance != null) UpgradeScreen.Instance.Show(null, true);
     }
 
@@ -328,12 +342,34 @@ public class GameManager : MonoBehaviour
             }
         }
 
-        // Escaping the last world means you made it through them all: you win.
-        if (IsFinalWorld) { isEscaping = false; WinGame(); }
+        // Escaping the last world takes you to the final arena (or wins, if there isn't one)
+        if (IsFinalWorld)
+        {
+            if (string.IsNullOrEmpty(finalArenaScene)) { isEscaping = false; WinGame(); }
+            else LoadFinalArena();
+        }
         else LoadWorld(CurrentWorldIndex + 1);   // the new world spawns a fresh Player
     }
 
-    /// The Player escaped the final world. Stops everything and shows the victory screen.
+    // The final arena: no normal enemies, no timer, no apocalypse and no escape.
+    // The arena's EnemySpawner brings in Kevin; killing him wins (see OnBossKilled).
+    private void LoadFinalArena()
+    {
+        Phase = WorldPhase.None;
+        isEscaping = false;
+        CloseUpgradeScreens();
+        InFinalArena = true;
+        WorldCleared = false;
+        StartCoroutine(LoadSceneRoutine(finalArenaScene, true));
+    }
+
+    private IEnumerator WinAfter(float seconds)
+    {
+        yield return new WaitForSeconds(seconds);
+        if (Phase != WorldPhase.None) WinGame();   // (unless the Player died in the meantime)
+    }
+
+    /// The Player beat the final boss. Stops everything and shows the victory screen.
     private void WinGame()
     {
         Phase = WorldPhase.None;
@@ -346,6 +382,7 @@ public class GameManager : MonoBehaviour
     public void ReturnToMenu()
     {
         isEscaping = false;
+        InFinalArena = false;
         Phase = WorldPhase.None;
         CloseUpgradeScreens();
         StartCoroutine(LoadSceneRoutine(menuScene, false));
@@ -360,6 +397,7 @@ public class GameManager : MonoBehaviour
         }
         Phase = WorldPhase.None;
         isEscaping = false;
+        InFinalArena = false;
         CloseUpgradeScreens(); // never carry an open upgrade screen into a new world or run
         CurrentWorldIndex = worldIndex;
         WorldCleared = false;
@@ -385,7 +423,7 @@ public class GameManager : MonoBehaviour
         if (isWorld)
         {
             SpawnPlayer();
-            Phase = WorldPhase.Survival;
+            Phase = InFinalArena ? WorldPhase.FinalBoss : WorldPhase.Survival;
             Debug.Log($"Entered {sceneName}");
             WorldEntered?.Invoke(CurrentWorldIndex);
         }
@@ -456,7 +494,7 @@ public class GameManager : MonoBehaviour
         string text = Phase == WorldPhase.Survival
             ? $"{world}\nSurvival: {SurvivalTimeRemaining:F0}s until apocalypse"
             : $"{world}\nAPOCALYPSE: {ApocalypseTime:F0}s";
-        string escape = CanEscape ? (IsFinalWorld ? "[Space] escape and WIN" : "[Space] escape to next world")
+        string escape = CanEscape ? (IsFinalWorld ? "[Space] escape to the final boss" : "[Space] escape to next world")
             : EscapeCooldownRemaining > 0f ? $"Escape ready in {EscapeCooldownRemaining:F0}s"
             : ""; // e.g. while choosing an upgrade
         PlayerStats stats = PlayerStats.Instance;

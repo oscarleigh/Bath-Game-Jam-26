@@ -89,7 +89,8 @@ public class EnemySpawner : MonoBehaviour
         {
             if (bossSpawned || bossPrefab == null) return -1f;
             GameManager gm = GameManager.Instance;
-            float untilApocalypse = gm != null ? gm.SurvivalTimeRemaining : 0f;
+            // (the final arena has no apocalypse, so only the boss's own time counts there)
+            float untilApocalypse = gm != null && gm.InFinalArena ? float.MaxValue : gm != null ? gm.SurvivalTimeRemaining : 0f;
             if (bossAppearsAfter <= 0f) return untilApocalypse;
             return Mathf.Min(untilApocalypse, Mathf.Max(0f, bossAppearsAfter - timeInWorld));
         }
@@ -103,7 +104,7 @@ public class EnemySpawner : MonoBehaviour
     {
         GameManager gm = GameManager.Instance;
         if (gm == null) return;
-        if (gm.Phase != WorldPhase.Survival && gm.Phase != WorldPhase.Apocalypse) return;
+        if (gm.Phase != WorldPhase.Survival && gm.Phase != WorldPhase.Apocalypse && gm.Phase != WorldPhase.FinalBoss) return;
 
         Transform player = PlayerLocator.Find();
         if (player == null) return; // no Player (or they died): stop spawning

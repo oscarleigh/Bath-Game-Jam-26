@@ -29,5 +29,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Worlds/KevinWorld.unity
     guid: 705436cadc57f4ed5b381e51db7c430d
+  - enabled: 1
+    path: Assets/Scenes/Worlds/FinalArena.unity
+    guid: f2d4d12e28a8414e95964b565c4297b9
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
