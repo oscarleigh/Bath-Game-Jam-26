@@ -36,6 +36,12 @@ public class PoisonCloudAttackData : AttackData
     [Tooltip("Seconds that cloud stays where the enemy died.")]
     public float spreadDuration = 1.5f;
 
+    [Header("Venom (ultra)")]
+    [Tooltip("Seconds an enemy stays poisoned after leaving the gas.")]
+    public float venomDuration = 3f;
+    [Tooltip("Venom damage per tick, compared to the gas. 0.5 = half.")]
+    [Range(0f, 1f)] public float venomDamageFraction = 0.5f;
+
     [Header("Visuals")]
     [Tooltip("PLACEHOLDER: Assets/Sprites/AttackSprites/poison_cloud.png. Any size works, it's scaled to the gas.")]
     public Sprite cloudSprite;

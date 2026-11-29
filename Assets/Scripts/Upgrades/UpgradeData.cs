@@ -32,7 +32,16 @@ public enum UpgradeType
     WeaponDuration,   // one weapon's effects last longer (set Target Attack) amount 1.25 = x1.25 (Lingering Fumes)
     PoisonSpread,     // enemies killed by poison leave a cloud behind (Spreading Plague)
     IciclePierce,     // icicles go through enemies             (Glacial Lance)
-    IcicleFreeze      // icicle hits freeze enemies solid       (Deep Freeze; bosses are only slowed)
+    IcicleFreeze,     // icicle hits freeze enemies solid       (Deep Freeze; bosses are only slowed)
+
+    // ---- Ultras: one per weapon, need that weapon's legendaries first ----
+    PunchTornado,     // punches sometimes launch a tornado     (Tornado)
+    MeteorStrike,     // a meteor lands on the Player every 15-30 s (Meteor Strike)
+    SoulSiphon,       // enemies killed by the aura heal you    (Soul Siphon)
+    LightningOvercharge, // lightning hits sometimes do triple damage (Overcharge)
+    GiantBlades,      // blades twice as big, orbiting further out (Giant Blades)
+    Venom,            // enemies stay poisoned after leaving the gas (Venom)
+    Hailstorm         // hail on screen every 15-30 s: slows + small damage (Hailstorm)
 }
 
 // One upgrade = one asset. Right-click in the Project window:
@@ -54,6 +63,9 @@ public class UpgradeData : ScriptableObject
 
     [Tooltip("Optional. This upgrade only shows up after you've taken ALL of these (e.g. an ultra needs both of its weapon's legendaries).")]
     public List<UpgradeData> requiresUpgrades = new List<UpgradeData>();
+
+    [Tooltip("Tick for ultra upgrades: shown with the ULTRA tag and their own card colour.")]
+    public bool isUltra = false;
 
     [Tooltip("Tick for upgrades that can only be picked once per run (evolutions).")]
     public bool onlyOnce = false;
@@ -171,6 +183,20 @@ public class UpgradeData : ScriptableObject
                 return "Icicles go through enemies";
             case UpgradeType.IcicleFreeze:
                 return "Icicle hits freeze enemies solid (bosses are only slowed)";
+            case UpgradeType.PunchTornado:
+                return "Punches have a 20% chance to launch a tornado that blows enemies back";
+            case UpgradeType.MeteorStrike:
+                return "Every 15-30 seconds a meteor crashes down on you, blasting enemies around you";
+            case UpgradeType.SoulSiphon:
+                return "Every enemy killed by your aura heals you";
+            case UpgradeType.LightningOvercharge:
+                return "Lightning hits have a 25% chance to do triple damage";
+            case UpgradeType.GiantBlades:
+                return "Blades are twice as big";
+            case UpgradeType.Venom:
+                return "Enemies stay poisoned after leaving the gas, taking half damage";
+            case UpgradeType.Hailstorm:
+                return "Every 15-30 seconds hail hits every enemy on screen, slowing and hurting them";
         }
         return "";
     }
@@ -209,6 +235,13 @@ public class UpgradeData : ScriptableObject
             case UpgradeType.PoisonSpread:     RunStats.poisonSpread = true; break;
             case UpgradeType.IciclePierce:     RunStats.iciclePierce = true; break;
             case UpgradeType.IcicleFreeze:     RunStats.icicleFreeze = true; break;
+            case UpgradeType.PunchTornado:     RunStats.punchTornado = true; break;
+            case UpgradeType.MeteorStrike:     RunStats.meteorStrike = true; break;
+            case UpgradeType.SoulSiphon:       RunStats.soulSiphon = true; break;
+            case UpgradeType.LightningOvercharge: RunStats.lightningOvercharge = true; break;
+            case UpgradeType.GiantBlades:      RunStats.giantBlades = true; break;
+            case UpgradeType.Venom:            RunStats.venom = true; break;
+            case UpgradeType.Hailstorm:        RunStats.hailstorm = true; break;
         }
     }
 

@@ -33,6 +33,12 @@ public class UpgradeScreen : MonoBehaviour
     static readonly Color SmallBackground = new Color(0f, 0f, 0f, 0.8f);
     static readonly Color LargeBackground = new Color(0.1f, 0.02f, 0.18f, 0.92f);
 
+    // Ultra cards: deep crimson with a hot red-orange outline and tag
+    static readonly Color UltraAccent = new Color(1f, 0.35f, 0.2f);
+    static readonly Color UltraCard = new Color(0.4f, 0.04f, 0.06f);
+    static readonly Color UltraCardHover = new Color(0.62f, 0.1f, 0.1f);
+    static readonly Color UltraCardPressed = new Color(0.8f, 0.4f, 0.15f);
+
     List<UpgradeData> smallUpgrades;
     List<UpgradeData> largeUpgrades;
 
@@ -286,6 +292,7 @@ public class UpgradeScreen : MonoBehaviour
             bool used = i < pool.Count;
             cards[i].gameObject.SetActive(used);
             if (used) cards[i].Setup(pool[i], this, large ? TagFor(pool[i]) : "", i * 0.02f, 1f);
+            if (used && pool[i].isUltra) StyleAsUltra(cards[i]);
         }
         LabelHotkeys();
         skipButton.interactable = false;
@@ -343,6 +350,7 @@ public class UpgradeScreen : MonoBehaviour
 
             cards[i].gameObject.SetActive(true);
             cards[i].Setup(picks[i], this, TagFor(picks[i]), 0.35f + i * 0.18f, 1.08f);
+            if (picks[i].isUltra) StyleAsUltra(cards[i]);
         }
     }
 
@@ -441,6 +449,7 @@ public class UpgradeScreen : MonoBehaviour
     // The little label at the top of a large card
     static string TagFor(UpgradeData upgrade)
     {
+        if (upgrade.isUltra) return "ULTRA";
         if (upgrade.type == UpgradeType.UnlockAttack) return "NEW WEAPON";
         if (upgrade.onlyOnce) return "EVOLUTION";
         return "POWER";
@@ -463,6 +472,8 @@ public class UpgradeScreen : MonoBehaviour
         foreach (UpgradeCard card in cards)
         {
             card.outline.enabled = large;
+            card.outline.effectColor = Gold;   // undo any ultra styling from last time
+            card.tagText.color = Gold;
             ColorBlock colors = card.button.colors;
             colors.normalColor = large ? new Color(0.25f, 0.1f, 0.35f) : new Color(0.18f, 0.18f, 0.24f);
             colors.highlightedColor = large ? new Color(0.45f, 0.25f, 0.55f) : new Color(0.32f, 0.32f, 0.45f);
@@ -471,6 +482,22 @@ public class UpgradeScreen : MonoBehaviour
             colors.disabledColor = colors.normalColor;   // no grey flash while popping in
             card.button.colors = colors;
         }
+    }
+
+    // Gives one card the ultra look (after ApplyStyle has set the normal colours)
+    static void StyleAsUltra(UpgradeCard card)
+    {
+        card.outline.enabled = true;
+        card.outline.effectColor = UltraAccent;
+        card.tagText.color = UltraAccent;
+
+        ColorBlock colors = card.button.colors;
+        colors.normalColor = UltraCard;
+        colors.highlightedColor = UltraCardHover;
+        colors.pressedColor = UltraCardPressed;
+        colors.selectedColor = UltraCard;
+        colors.disabledColor = UltraCard;
+        card.button.colors = colors;
     }
 
     // Buttons need an EventSystem to be clickable. Not every scene has one.

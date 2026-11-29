@@ -19,16 +19,23 @@ public class OrbitAttackData : AttackData
     public float bladeSize = 1.2f;         // blade width in world units
     public float bladeSelfSpin = 600f;     // how fast each blade spins on itself
 
+    [Header("Giant Blades (ultra)")]
+    public float giantSizeMultiplier = 2f;     // blades (and their hitbox) this many times bigger
+    public float giantOrbitMultiplier = 1.35f; // orbit this much further out so the bigger blades still fit
+
     // Always on, so it doesn't need IJKL
     public override bool RequiresDirection { get { return false; } }
 
     public int TotalBlades { get { return bladeCount + RunStats.extraBlades; } }
 
     // Size upgrades (Bigger Blades) make the blades bigger AND orbit further from the Player
+    // Giant Blades ultra makes them bigger again, and pushes the orbit out to make room
     public float SizeMultiplier { get { return RunStats.GetAttackSizeMultiplier(this); } }
-    public float FinalRadius(PlayerAttack player) { return orbitRadius * player.rangeMultiplier * SizeMultiplier; }
-    public float FinalBladeSize { get { return bladeSize * SizeMultiplier; } }
-    public float FinalHitRadius { get { return bladeHitRadius * SizeMultiplier; } }
+    float GiantSize { get { return RunStats.giantBlades ? giantSizeMultiplier : 1f; } }
+    float GiantOrbit { get { return RunStats.giantBlades ? giantOrbitMultiplier : 1f; } }
+    public float FinalRadius(PlayerAttack player) { return orbitRadius * player.rangeMultiplier * SizeMultiplier * GiantOrbit; }
+    public float FinalBladeSize { get { return bladeSize * SizeMultiplier * GiantSize; } }
+    public float FinalHitRadius { get { return bladeHitRadius * SizeMultiplier * GiantSize; } }
 
     // Outer Ring evolution: a second ring of blades this much further out, spinning the other way
     public const float OuterRingDistance = 1.7f;

@@ -29,6 +29,15 @@ public static class RunStats
     public static bool iciclePierce = false;            // Glacial Lance: icicles go through enemies
     public static bool icicleFreeze = false;            // Deep Freeze: icicle hits stop enemies dead (bosses are only slowed)
 
+    // ---- Ultras ----
+    public static bool punchTornado = false;            // Tornado
+    public static bool meteorStrike = false;            // Meteor Strike
+    public static bool soulSiphon = false;              // Soul Siphon
+    public static bool lightningOvercharge = false;     // Overcharge
+    public static bool giantBlades = false;             // Giant Blades
+    public static bool venom = false;                   // Venom
+    public static bool hailstorm = false;               // Hailstorm
+
     // ---- Weapons the player owns this run ----
     // Filled from the Player's Attacks list the first time a Player spawns,
     // then new weapons from large upgrades get added here.
@@ -138,6 +147,13 @@ public static class RunStats
         poisonSpread = false;
         iciclePierce = false;
         icicleFreeze = false;
+        punchTornado = false;
+        meteorStrike = false;
+        soulSiphon = false;
+        lightningOvercharge = false;
+        giantBlades = false;
+        venom = false;
+        hailstorm = false;
         ownedAttacks.Clear();
         attacksInitialized = false;
         attackDamageMultipliers.Clear();

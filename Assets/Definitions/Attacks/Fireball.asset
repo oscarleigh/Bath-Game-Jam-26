@@ -21,4 +21,6 @@ MonoBehaviour:
   spawnOffset: 2
   explosionRadius: 2
   explosionDamageFraction: 0.6
+  meteorSprite: {fileID: 21300000, guid: 682d9d6fc68c4d73bbf35612aaff04b9, type: 3}
+  meteorShadowSprite: {fileID: 21300000, guid: e14d154a74164182a92d6d2b72b46e06, type: 3}
   rotationOffset: 0

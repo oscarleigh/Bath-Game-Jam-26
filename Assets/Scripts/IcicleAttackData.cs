@@ -30,6 +30,19 @@ public class IcicleAttackData : AttackData
     [Tooltip("Colour a chilled enemy is tinted. Nearer white = subtler.")]
     public Color chillTint = new Color(0.6f, 0.8f, 1f, 1f);
 
+    [Header("Hailstorm (ultra)")]
+    public float hailMinInterval = 15f;       // seconds between storms: a random time between these two
+    public float hailMaxInterval = 30f;
+    [Range(0f, 1f)] public float hailDamageFraction = 0.25f;   // of the icicle's damage
+    public float hailSlowDuration = 2f;       // seconds each enemy is chilled (uses Slow Multiplier above)
+    public float hailSpread = 1.5f;           // the hail falls over this many seconds
+    public float hailFallTime = 0.35f;        // seconds each hailstone takes to fall
+    public int hailExtraStones = 80;          // extra hail just for show
+    public int hailShatterPieces = 8;         // ice bits each hailstone breaks into when it lands
+    public float hailSize = 0.35f;            // world units
+    [Tooltip("PLACEHOLDER: Assets/Sprites/AttackSprites/hailstone.png")]
+    public Sprite hailSprite;
+
     [Header("Visuals")]
     [Tooltip("PLACEHOLDER: Assets/Sprites/AttackSprites/icicle.png. Draw it pointing RIGHT.")]
     public Sprite icicleSprite;

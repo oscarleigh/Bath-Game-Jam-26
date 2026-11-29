@@ -25,6 +25,9 @@ MonoBehaviour:
   slowMultiplier: 0.5
   slowDuration: 1
   chillTint: {r: 0.6, g: 0.8, b: 1, a: 1}
+  hailExtraStones: 80
+  hailShatterPieces: 8
+  hailSprite: {fileID: 21300000, guid: 2048f63a000040d481ab6b1c05b9eb1f, type: 3}
   icicleSprite: {fileID: 21300000, guid: 99dfa32ea9f346b7b0abcbd488fa1732, type: 3}
   icicleLength: 0.7
   sortingOrder: 5

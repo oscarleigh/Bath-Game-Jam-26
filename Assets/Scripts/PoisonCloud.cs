@@ -93,6 +93,10 @@ public class PoisonCloud : MonoBehaviour
             Vector2 where = health.transform.position;
             health.TakeDamage(damage);
 
+            // Venom ultra: it stays poisoned for a while after leaving the gas
+            if (!health.IsDead && RunStats.venom)
+                Poisoned.Apply(health, Mathf.RoundToInt(damage * data.venomDamageFraction), data.tickInterval, data.venomDuration);
+
             // Spreading Plague: the poison bursts out of the enemy it killed
             if (health.IsDead && canSpread && RunStats.poisonSpread)
                 Place(data, where, radius * data.spreadSizeFraction, damage, data.spreadDuration);
