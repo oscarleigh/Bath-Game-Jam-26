@@ -34,7 +34,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.4, y: 1.4, z: 1.4}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -192,7 +192,7 @@ MonoBehaviour:
   moveSpeed: 2
   stopDistance: 6
   artFacesRight: 0
-  contactDamage: 0
+  contactDamage: 10
   keepAwayDistance: 4
   farSpeedMultiplier: 1
   farDistance: 12
@@ -249,8 +249,8 @@ MonoBehaviour:
   hitRadius: 0.6
   throwRange: 10
   throwDistance: 8
-  outTime: 0.7
-  returnSpeed: 12
+  outTime: 1.5
+  returnSpeed: 6
   spinSpeed: 900
-  cooldown: 1.5
+  cooldown: 5
   firstThrowDelay: 1.5
