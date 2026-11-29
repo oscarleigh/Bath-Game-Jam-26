@@ -17,7 +17,7 @@ public static class RunStats
 
     // ---- Large upgrades (evolutions) ----
     public static int extraProjectiles = 0;             // Triple Shot = +2
-    public static bool piercingProjectiles = false;     // go through enemies
+    public static bool explodingProjectiles = false;    // Exploding Fireballs: blow up on impact
     public static bool twinSlash = false;               // also slash behind you
     public static int extraBlades = 0;                  // Blade Storm
     public static int extraChains = 0;                  // Thunderstorm
@@ -127,7 +127,7 @@ public static class RunStats
         meleeRangeMultiplier = 1f;
         projectileSizeMultiplier = 1f;
         extraProjectiles = 0;
-        piercingProjectiles = false;
+        explodingProjectiles = false;
         twinSlash = false;
         extraBlades = 0;
         extraChains = 0;

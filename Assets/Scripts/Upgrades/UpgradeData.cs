@@ -15,7 +15,7 @@ public enum UpgradeType
     ProjectileSize,   // bigger projectiles + hitbox          amount 1.2 = x1.2
     UnlockAttack,     // gives the player Target Attack as a new weapon
     ExtraProjectiles, // more projectiles per shot            amount 2   = 1 -> 3 (Triple Shot)
-    PiercingShots,    // projectiles go through enemies
+    ExplodingShots,   // projectiles explode on impact, hurting enemies nearby (Exploding Fireballs)
     TwinSlash,        // slash in front AND behind
     ExtraBlades,      // more Orbiting Blades                amount 3 = +3 blades (Blade Storm)
     ExtraChains,      // more Chain Lightning jumps          amount 4 = +4 jumps (Thunderstorm)
@@ -133,8 +133,8 @@ public class UpgradeData : ScriptableObject
             case UpgradeType.ExtraProjectiles:
                 int shots = 1 + RunStats.extraProjectiles;
                 return "Projectiles per shot " + shots + " -> " + (shots + Mathf.RoundToInt(amount));
-            case UpgradeType.PiercingShots:
-                return "Projectiles go through enemies";
+            case UpgradeType.ExplodingShots:
+                return "Fireballs explode on impact, hurting enemies nearby";
             case UpgradeType.TwinSlash:
                 return "Also slash behind you";
             case UpgradeType.ExtraBlades:
@@ -192,7 +192,7 @@ public class UpgradeData : ScriptableObject
             case UpgradeType.ProjectileSize:   RunStats.projectileSizeMultiplier *= step; break;
             case UpgradeType.UnlockAttack:     RunStats.AddOwnedAttack(targetAttack); break;
             case UpgradeType.ExtraProjectiles: RunStats.extraProjectiles += Mathf.RoundToInt(amount); break;
-            case UpgradeType.PiercingShots:    RunStats.piercingProjectiles = true; break;
+            case UpgradeType.ExplodingShots:   RunStats.explodingProjectiles = true; break;
             case UpgradeType.TwinSlash:        RunStats.twinSlash = true; break;
             case UpgradeType.ExtraBlades:      RunStats.extraBlades += Mathf.RoundToInt(amount); break;
             case UpgradeType.ExtraChains:      RunStats.extraChains += Mathf.RoundToInt(amount); break;

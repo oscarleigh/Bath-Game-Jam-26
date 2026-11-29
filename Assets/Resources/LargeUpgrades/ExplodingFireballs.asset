@@ -10,11 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f04f85e02eee41c2b4066ffc86c29e29, type: 3}
-  m_Name: PiercingShots
+  m_Name: ExplodingFireballs
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
-  upgradeName: Piercing Fireballs
+  upgradeName: Exploding Fireballs
   icon: {fileID: 21300000, guid: bd3bc216e7a094357ac4fe1af8620c6c, type: 3}
-  iconColor: {r: 1, g: 0.35, b: 0.3, a: 1}
+  iconColor: {r: 1, g: 0.6, b: 0.2, a: 1}
   type: 11
   amount: 1
   targetAttack: {fileID: 11400000, guid: 05266b5ae1fdb40f59b403d8f55e6689, type: 2}

@@ -19,4 +19,6 @@ MonoBehaviour:
   projectileSpeed: 8
   range: 10
   spawnOffset: 2
+  explosionRadius: 2
+  explosionDamageFraction: 0.6
   rotationOffset: 0
