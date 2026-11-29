@@ -24,6 +24,9 @@ public class EnemyBullet : MonoBehaviour
         damage = damageAmount;
         timeLeft = lifetime;
         body.linearVelocity = velocity;
+
+        // Point the picture the way it's flying (bullet art is drawn facing right)
+        if (velocity.sqrMagnitude > 0.0001f) transform.right = velocity;
     }
 
     void Update()

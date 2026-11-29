@@ -204,7 +204,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 930bba1194b294b828f41146d3c3b148, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyShooter
-  bulletPrefab: {fileID: 554304955703724191, guid: e02100198378a47af8a9ffe99492e4e0, type: 3}
+  bulletPrefab: {fileID: 554304955703724191, guid: fa3920c5c5284d5d9f032e040005876f, type: 3}
   damage: 10
   bulletSpeed: 3.5
   bulletLifetime: 4

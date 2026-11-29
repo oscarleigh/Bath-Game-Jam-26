@@ -48,7 +48,11 @@ Controls: WASD move, IJKL attack, Space escape, Esc/P pause. Editor-only test ke
   - Evolutions are `onlyOnce` legendaries that need their weapon. `requiresUpgrade` can chain one upgrade after another, but none use it right now (any order is allowed).
   - Orbiting Blades check for hits every frame in `OrbitBlades` (with a per-enemy cooldown); checking once per cooldown let fast blades skip past enemies.
   - Aura Fields are made by `AuraFieldSpawner` on the Player; its tuning constants are at the top of that file.
-- **Enemies:** touch damage is per enemy (`EnemyChase.contactDamage`); `PlayerHealth.contactDamage` is only the fallback. Knockback goes through `EnemyChase.Knockback`.
+- **Enemies:** touch damage is per enemy (`EnemyChase.contactDamage`, 0 = harmless to touch); `PlayerHealth.contactDamage` is only the fallback. Knockback goes through `EnemyChase.Knockback`.
+  - `EnemyChase` extras: `keepAwayDistance` (backs away when closer, used by Darth Vader) and `farSpeedMultiplier` / `farDistance` (faster when far, easing to normal up close, used by Billy).
+  - Enemy bullets point the way they fly (`EnemyBullet.Launch`), so bullet art is drawn facing right. Tung and Big Tung shoot `EnemyBullet_Branch`, the Reindeer `EnemyBullet_Carrot`; `EnemyBullet` (the pink orb) is unused for now.
+  - Darth Vader's boomerang lightsaber: `LightsaberThrower` (on the prefab, all tuning) and `ThrownLightsaber` (made in code, no prefab, not pooled: one per Vader, reused).
+- **Pickups art:** `Assets/Sprites/xp_gem.png` (purple gem, untinted; bigger gems are just bigger) and `health_pickup.png` (also the Second Wind card icon) were replaced in place, so every reference uses the new art.
 - **Bosses** use a **Dynamic** Rigidbody2D (mass 20) with **Exclude Layers = Enemies**: they walk straight through the horde but stop at `WorldMap` walls. Don't make a boss Kinematic (it would ignore walls and walk into the lava). Copy these settings to any new boss. `EnemyCharge` ends a dash early when it hits static scenery (a `WorldMap` wall: anything without a Rigidbody2D that it collides with).
 - **Tuning is Inspector values:**
   - Boot → GameManager / Player Stats
@@ -114,7 +118,8 @@ The project includes the **Unity Pipeline** package (`com.unity.pipeline`), so t
 ## Open work (as of the Christmas World map PR)
 - **Placeholders:**
   - World 2 is ChristmasWorld (was MovieWorld): Elf and Reindeer (shoots 2 bullets 30° either side of the Player every 3.6s; was 2.5s, cut ~30% after playtesting) enemies, and the Boss Reindeer (`Boss_Reindeer`: no shooting, charges with `EnemyCharge`: walk, wind up, dash, rest). Its map is a snow platform floating in space.
-  - Worlds 3–5 are copies of BrainrotWorld with only a different floor colour: no map, no props, and the same Skibidi / Tung / Big Tung.
+  - World 3 is MovieWorld (was World3): Billy (`Enemy_Billy`: chases, very fast from far away, slows near you) and Darth Vader (`Enemy_DarthVader`: keeps 4–6 units away, no touch damage, throws a boomerang lightsaber). Still the endless floor and the Big Tung boss.
+  - Worlds 4–5 are copies of BrainrotWorld with only a different floor colour: no map, no props, and the same Skibidi / Tung / Big Tung.
   - `Boss_BigTung` is a purple-tinted Tung. After playtesting it only has the ring attack: 8 bullets in all directions every 19s (about 0.4 bullets a second; enraged every ~13s).
   - Sounds are generated beeps: add real clips via a `SoundManager` in Boot.
   - There's no music.

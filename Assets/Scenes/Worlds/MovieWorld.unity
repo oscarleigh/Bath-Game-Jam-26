@@ -285,10 +285,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawner
   enemies:
-  - prefab: {fileID: 4763528197379799468, guid: e7ea5d614e6904beea1a949a3193eafd, type: 3}
+  - prefab: {fileID: 4763528197379799468, guid: 3b3169f211ad4fe9b50af312c83ff4bb, type: 3}
     weight: 3
     appearsAfter: 0
-  - prefab: {fileID: 4431524678739291605, guid: eb76f8bd4707a4abfb7c6faab0114027, type: 3}
+  - prefab: {fileID: 4763528197379799468, guid: a0e3def1808d4a9c87e97c4cf4e7c014, type: 3}
     weight: 1
     appearsAfter: 30
   startInterval: 2.15

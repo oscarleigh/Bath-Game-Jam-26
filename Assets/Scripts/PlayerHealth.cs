@@ -66,7 +66,7 @@ public class PlayerHealth : MonoBehaviour
             EnemyChase chase = enemy.GetComponent<EnemyChase>();
             damage = Mathf.Max(damage, chase != null ? chase.contactDamage : contactDamage);
         }
-        TakeDamage(damage);
+        if (damage > 0) TakeDamage(damage);   // some enemies (Darth Vader) don't hurt by touch
     }
 
     // Enemies touching you and enemy bullets both call this.
