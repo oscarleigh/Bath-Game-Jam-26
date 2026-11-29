@@ -17,6 +17,8 @@ public class ThrownLightsaber : MonoBehaviour
 
     public bool IsFlying { get; private set; }
 
+    const float OutlineWidth = 0.04f;   // same thickness as the enemy bullets' outline
+
     public static ThrownLightsaber Create(LightsaberThrower owner)
     {
         GameObject go = new GameObject("ThrownLightsaber");
@@ -31,6 +33,24 @@ public class ThrownLightsaber : MonoBehaviour
             float width = Mathf.Max(0.01f, owner.saberSprite.bounds.size.x);
             go.transform.localScale = Vector3.one * (owner.saberLength / width);
         }
+        // Black outline, like the enemy bullets: 8 black copies of the picture behind
+        // it, each nudged a little, so only a thin black rim shows
+        if (owner.saberSprite != null)
+        {
+            float scale = Mathf.Max(0.0001f, go.transform.localScale.x);
+            for (int i = 0; i < 8; i++)
+            {
+                float angle = i * 45f * Mathf.Deg2Rad;
+                GameObject copy = new GameObject("Outline");
+                copy.transform.SetParent(go.transform, false);
+                copy.transform.localPosition = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * (OutlineWidth / scale);
+                SpriteRenderer sr = copy.AddComponent<SpriteRenderer>();
+                sr.sprite = owner.saberSprite;
+                sr.color = Color.black;
+                sr.sortingOrder = saber.spriteRenderer.sortingOrder - 1;
+            }
+        }
+
         go.SetActive(false);
         return saber;
     }
