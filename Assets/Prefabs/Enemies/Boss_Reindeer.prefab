@@ -263,3 +263,8 @@ MonoBehaviour:
   restTime: 1.5
   enragedRestMultiplier: 0.5
   dashSpeed: 13
+  warningArrow: {fileID: 0}
+  warningColor: {r: 1, g: 0.15, b: 0.15, a: 0.4}
+  warningWidth: 2
+  warningArrowLength: 2
+  lockFraction: 0.35

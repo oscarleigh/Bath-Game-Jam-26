@@ -43,7 +43,7 @@ public class PoisonCloudAttackData : AttackData
     [Range(0f, 1f)] public float venomDamageFraction = 0.5f;
 
     [Header("Visuals")]
-    [Tooltip("PLACEHOLDER: Assets/Sprites/AttackSprites/poison_cloud.png. Any size works, it's scaled to the gas.")]
+    [Tooltip("Assets/Sprites/AttackSprites/poison_cloud.png. Any size works, it's scaled to the gas.")]
     public Sprite cloudSprite;
     [Tooltip("Tint for the sprite. Lower alpha = more see-through.")]
     public Color cloudColor = new Color(1f, 1f, 1f, 0.75f);

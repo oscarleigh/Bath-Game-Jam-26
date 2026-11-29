@@ -47,6 +47,8 @@ public class EnemyFeedback : MonoBehaviour
 
     // Other scripts that change the enemy's colour (like an enraged boss) call this,
     // so a hit flash doesn't change it back to the old colour
+    public Color BaseColor => baseColor;
+
     public void SetBaseColor(Color color)
     {
         baseColor = color;

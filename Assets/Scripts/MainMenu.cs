@@ -111,9 +111,57 @@ public class MainMenu : MonoBehaviour
 
         howToPlayPage = NewPage("HowToPlayPage", root, "HOW TO PLAY", howToPlayText, TextAlignmentOptions.TopLeft);
         aboutPage = NewPage("AboutPage", root, "ABOUT", aboutText, TextAlignmentOptions.Top);
+        AddTeamPhotos(aboutPage.transform);
     }
 
     // A full-screen page with a title, some text and a Back button. Starts hidden.
+    // The team photos in a row under the About text, left to right:
+    // Assets/Resources/AboutPhotos/team_photo_1 to team_photo_4.
+    // To change a photo, replace that file (keep the name). To add one, add team_photo_5 and so on.
+    void AddTeamPhotos(Transform page)
+    {
+        const float photoHeight = 300f;
+        const float gap = 40f;
+
+        // Load team_photo_1, 2, 3... until one is missing
+        var photos = new System.Collections.Generic.List<Sprite>();
+        for (int i = 1; ; i++)
+        {
+            Sprite photo = Resources.Load<Sprite>("AboutPhotos/team_photo_" + i);
+            if (photo == null) break;
+            photos.Add(photo);
+        }
+        if (photos.Count == 0) return;
+
+        // Each photo keeps its own shape (same height, width to match)
+        float[] widths = new float[photos.Count];
+        float totalWidth = gap * (photos.Count - 1);
+        for (int i = 0; i < photos.Count; i++)
+        {
+            widths[i] = photoHeight * photos[i].rect.width / photos[i].rect.height;
+            totalWidth += widths[i];
+        }
+
+        // Line them up, centred, in the empty space between the text and the Back button
+        float x = -totalWidth / 2f;
+        for (int i = 0; i < photos.Count; i++)
+        {
+            RectTransform rect = NewRect("TeamPhoto" + (i + 1), page);
+            Place(rect, new Vector2(widths[i], photoHeight), -160);
+            rect.anchoredPosition = new Vector2(x + widths[i] / 2f, -160);
+            x += widths[i] + gap;
+
+            Image image = rect.gameObject.AddComponent<Image>();
+            image.sprite = photos[i];
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+
+            Outline outline = rect.gameObject.AddComponent<Outline>();   // thin frame, like the buttons
+            outline.effectColor = Accent;
+            outline.effectDistance = new Vector2(3, -3);
+        }
+    }
+
     // align: how the body text lines up (TopLeft for How to Play, Top = centred for About)
     GameObject NewPage(string name, RectTransform parent, string title, string body, TextAlignmentOptions align)
     {
