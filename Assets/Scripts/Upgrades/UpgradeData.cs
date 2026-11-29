@@ -26,7 +26,10 @@ public enum UpgradeType
                       //   amount 0.15 = first pick 15% faster (see RunStats.CooldownFalloff)
     PunchKnockback,   // punches push enemies away              amount 14 = push speed (Knockout Punch)
     AuraFields,       // small auras appear around the level    (Aura Fields; sizes are in AuraFieldSpawner)
-    OuterBladeRing    // a second, wider ring of blades         amount 2 = 2 blades (Outer Ring)
+    OuterBladeRing,   // a second, wider ring of blades         amount 2 = 2 blades (Outer Ring)
+    ExtraClouds,      // more poison puffs per shot, fanned out amount 2 = +2 puffs (Toxic Storm)
+    WeaponDuration,   // one weapon's effects last longer (set Target Attack) amount 1.25 = x1.25 (Lingering Fumes)
+    PoisonSpread      // enemies killed by poison leave a cloud behind (Spreading Plague)
 }
 
 // One upgrade = one asset. Right-click in the Project window:
@@ -151,6 +154,15 @@ public class UpgradeData : ScriptableObject
             case UpgradeType.WeaponCooldown:
                 float cooldown = RunStats.GetAttackCooldownMultiplier(targetAttack);
                 return "Cooldown " + X(cooldown) + " -> " + X(cooldown * RunStats.NextCooldownStep(targetAttack, amount));
+            case UpgradeType.ExtraClouds:
+                PoisonCloudAttackData poison = targetAttack as PoisonCloudAttackData;
+                int clouds = (poison != null ? poison.cloudsPerCast : 1) + RunStats.extraClouds;
+                return "Puffs per shot " + clouds + " -> " + (clouds + Mathf.RoundToInt(amount));
+            case UpgradeType.WeaponDuration:
+                float duration = RunStats.GetAttackDurationMultiplier(targetAttack);
+                return "Duration " + X(duration) + " -> " + X(duration * NextMultiplier);
+            case UpgradeType.PoisonSpread:
+                return "Enemies killed by poison leave a cloud behind";
         }
         return "";
     }
@@ -184,6 +196,9 @@ public class UpgradeData : ScriptableObject
             case UpgradeType.PunchKnockback:   RunStats.punchKnockback += amount; break;
             case UpgradeType.AuraFields:       RunStats.auraFields = true; break;
             case UpgradeType.OuterBladeRing:   RunStats.outerRingBlades += Mathf.RoundToInt(amount); break;
+            case UpgradeType.ExtraClouds:      RunStats.extraClouds += Mathf.RoundToInt(amount); break;
+            case UpgradeType.WeaponDuration:   RunStats.MultiplyAttackDuration(targetAttack, step); break;
+            case UpgradeType.PoisonSpread:     RunStats.poisonSpread = true; break;
         }
     }
 

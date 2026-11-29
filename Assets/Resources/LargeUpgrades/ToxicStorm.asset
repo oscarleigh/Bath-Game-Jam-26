@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f04f85e02eee41c2b4066ffc86c29e29, type: 3}
+  m_Name: ToxicStorm
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeData
+  upgradeName: Toxic Storm
+  icon: {fileID: 21300000, guid: 1230751d161e42aea4cb4fa4f2ae49f5, type: 3}
+  iconColor: {r: 1, g: 1, b: 1, a: 1}
+  type: 22
+  amount: 2
+  targetAttack: {fileID: 11400000, guid: 37e8c637c3134386a0ac9fcce521ac4c, type: 2}
+  requiresUpgrade: {fileID: 0}
+  onlyOnce: 1
+  repeatFalloff: 1
+  customDescription: 

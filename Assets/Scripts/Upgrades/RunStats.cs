@@ -24,6 +24,8 @@ public static class RunStats
     public static float punchKnockback = 0f;            // Knockout Punch: how hard punches push (0 = no knockback)
     public static bool auraFields = false;              // Aura Fields: small auras appear around you
     public static int outerRingBlades = 0;              // Outer Ring: blades in a second, wider ring
+    public static int extraClouds = 0;                  // Toxic Storm: more poison clouds per cast
+    public static bool poisonSpread = false;            // Spreading Plague: enemies killed by poison burst into a new cloud
 
     // ---- Weapons the player owns this run ----
     // Filled from the Player's Attacks list the first time a Player spawns,
@@ -35,6 +37,7 @@ public static class RunStats
     static Dictionary<AttackData, float> attackDamageMultipliers = new Dictionary<AttackData, float>();
     static Dictionary<AttackData, float> attackRangeMultipliers = new Dictionary<AttackData, float>();
     static Dictionary<AttackData, float> attackSizeMultipliers = new Dictionary<AttackData, float>();
+    static Dictionary<AttackData, float> attackDurationMultipliers = new Dictionary<AttackData, float>();
     static Dictionary<AttackData, float> attackCooldownMultipliers = new Dictionary<AttackData, float>();
     static Dictionary<AttackData, int> attackCooldownPicks = new Dictionary<AttackData, int>(); // how many cooldown upgrades each weapon has had
 
@@ -64,6 +67,9 @@ public static class RunStats
 
     public static float GetAttackSizeMultiplier(AttackData attack) { return Get(attackSizeMultipliers, attack); }
     public static void MultiplyAttackSize(AttackData attack, float amount) { attackSizeMultipliers[attack] = GetAttackSizeMultiplier(attack) * amount; }
+
+    public static float GetAttackDurationMultiplier(AttackData attack) { return Get(attackDurationMultipliers, attack); }
+    public static void MultiplyAttackDuration(AttackData attack, float amount) { attackDurationMultipliers[attack] = GetAttackDurationMultiplier(attack) * amount; }
 
     public static float GetAttackCooldownMultiplier(AttackData attack) { return Get(attackCooldownMultipliers, attack); }
 
@@ -126,11 +132,14 @@ public static class RunStats
         punchKnockback = 0f;
         auraFields = false;
         outerRingBlades = 0;
+        extraClouds = 0;
+        poisonSpread = false;
         ownedAttacks.Clear();
         attacksInitialized = false;
         attackDamageMultipliers.Clear();
         attackRangeMultipliers.Clear();
         attackSizeMultipliers.Clear();
+        attackDurationMultipliers.Clear();
         attackCooldownMultipliers.Clear();
         attackCooldownPicks.Clear();
         takenUpgrades.Clear();
