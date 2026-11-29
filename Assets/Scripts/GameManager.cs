@@ -47,6 +47,16 @@ public class GameManager : MonoBehaviour
     [Tooltip("Shows world, phase, timer and difficulty in the top-left corner during play.")]
     [SerializeField] private bool showDebugOverlay = true;
 
+    [Header("Escape portal animation")]
+    [Tooltip("The portal pictures, smallest to biggest. It opens through them in this order and closes in reverse.")]
+    [SerializeField] private Sprite[] portalFrames = new Sprite[0];
+    [Tooltip("Seconds each portal picture shows while opening or closing.")]
+    [SerializeField] private float portalFrameSeconds = 0.08f;
+    [Tooltip("Seconds the Player takes to shrink and fade into the portal.")]
+    [SerializeField] private float playerVanishSeconds = 0.45f;
+    [Tooltip("Seconds the open portal stays after the Player has gone, before closing.")]
+    [SerializeField] private float portalHoldSeconds = 0.2f;
+
     // ---- Things other scripts can read ----
     public WorldPhase Phase { get; private set; } = WorldPhase.None;
     public int CurrentWorldIndex { get; private set; }
@@ -102,6 +112,7 @@ public class GameManager : MonoBehaviour
     /// screens wait for this.
     public bool IsGameplayActive =>
         !isLoading
+        && !isEscaping
         && (Phase == WorldPhase.Survival || Phase == WorldPhase.Apocalypse)
         && !(UpgradeScreen.Instance != null && UpgradeScreen.Instance.IsShowing)
         && !(PauseMenu.Instance != null && PauseMenu.Instance.IsPaused);
@@ -122,6 +133,7 @@ public class GameManager : MonoBehaviour
     public bool WorldCleared { get; private set; }
 
     private bool isLoading;
+    private bool isEscaping;   // the portal animation is playing: nothing else happens until the next world loads
     private float timeInWorld;
     private float nextEscapeTime;
 
@@ -243,9 +255,82 @@ public class GameManager : MonoBehaviour
 
         // Escaping gives no reward: upgrades come from levelling up, and the
         // legendary upgrade only from killing a world's boss.
+        // Play the portal animation first, then move on.
+        StartCoroutine(EscapeThroughPortal());
+    }
+
+    // The escape animation: a portal opens on the Player, the Player shrinks and
+    // fades into it, the portal closes, then the next world loads (or, from the
+    // last world, the run is won). The Player can't be hurt, move or attack
+    // while it plays, and nothing else (pausing, level-ups, escaping) can start.
+    private IEnumerator EscapeThroughPortal()
+    {
+        isEscaping = true;
+        GameObject player = CurrentPlayer;
+        SpriteRenderer portal = null;
+
+        if (player != null)
+        {
+            // Freeze the Player and make them safe
+            var movement = player.GetComponent<PlayerMovementScript>();
+            if (movement != null) movement.enabled = false;
+            var attack = player.GetComponent<PlayerAttack>();
+            if (attack != null) attack.enabled = false;
+            var health = player.GetComponent<PlayerHealth>();
+            if (health != null) health.Untouchable = true;
+
+            // Open the portal on the Player (drawn just behind them)
+            if (portalFrames != null && portalFrames.Length > 0)
+            {
+                portal = new GameObject("EscapePortal").AddComponent<SpriteRenderer>();
+                portal.transform.position = player.transform.position;
+                portal.sortingOrder = 4;   // the Player is 5, so they stand in front of it
+                foreach (Sprite frame in portalFrames)
+                {
+                    portal.sprite = frame;
+                    yield return new WaitForSeconds(portalFrameSeconds);
+                }
+            }
+
+            // Shrink and fade the Player into the portal
+            Vector3 startScale = player.transform.localScale;
+            SpriteRenderer[] sprites = player.GetComponentsInChildren<SpriteRenderer>();
+            float t = 0f;
+            while (t < 1f && player != null)
+            {
+                t += Time.deltaTime / Mathf.Max(0.01f, playerVanishSeconds);
+                float k = 1f - Mathf.Clamp01(t);
+                player.transform.localScale = startScale * k;
+                foreach (SpriteRenderer sr in sprites)
+                {
+                    if (sr == null) continue;
+                    Color c = sr.color;
+                    c.a = k;
+                    sr.color = c;
+                }
+                // Spin the portal a little while it swallows the Player
+                if (portal != null) portal.transform.Rotate(0f, 0f, -120f * Time.deltaTime);
+                yield return null;
+            }
+            if (player != null) player.SetActive(false);
+
+            yield return new WaitForSeconds(portalHoldSeconds);
+
+            // Close the portal: the same pictures in reverse
+            if (portal != null)
+            {
+                for (int i = portalFrames.Length - 1; i >= 0; i--)
+                {
+                    portal.sprite = portalFrames[i];
+                    yield return new WaitForSeconds(portalFrameSeconds);
+                }
+                Destroy(portal.gameObject);
+            }
+        }
+
         // Escaping the last world means you made it through them all: you win.
-        if (IsFinalWorld) WinGame();
-        else LoadWorld(CurrentWorldIndex + 1);
+        if (IsFinalWorld) { isEscaping = false; WinGame(); }
+        else LoadWorld(CurrentWorldIndex + 1);   // the new world spawns a fresh Player
     }
 
     /// The Player escaped the final world. Stops everything and shows the victory screen.
@@ -260,6 +345,7 @@ public class GameManager : MonoBehaviour
 
     public void ReturnToMenu()
     {
+        isEscaping = false;
         Phase = WorldPhase.None;
         CloseUpgradeScreens();
         StartCoroutine(LoadSceneRoutine(menuScene, false));
@@ -273,6 +359,7 @@ public class GameManager : MonoBehaviour
             return;
         }
         Phase = WorldPhase.None;
+        isEscaping = false;
         CloseUpgradeScreens(); // never carry an open upgrade screen into a new world or run
         CurrentWorldIndex = worldIndex;
         WorldCleared = false;
