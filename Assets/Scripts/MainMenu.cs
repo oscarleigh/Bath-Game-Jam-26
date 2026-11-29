@@ -108,20 +108,20 @@ public class MainMenu : MonoBehaviour
 
         menuRoot = root;
 
-        // The logo fills the whole screen behind everything (Assets/Resources/Menu/logo).
-        // It has the game's name on it, so the buttons sit underneath it.
+        // The logo is the background (Assets/Resources/Menu/logo). It's shown big and
+        // moved up, so its "portal panic" name panel sits at the top of the screen
+        // and the buttons stack underneath it.
         AddLogoBackground(root);
 
-        // Play, How to Play, About and Quit in a row under the logo
-        MenuButton("Play", root, -540).onClick.AddListener(PlayIntroComic);
-        MenuButton("How to Play", root, -180).onClick.AddListener(() => ShowPage(howToPlayPage));
-        MenuButton("About", root, 180).onClick.AddListener(() => ShowPage(aboutPage));
-        MenuButton("Quit", root, 540).onClick.AddListener(Quit);
+        NewButton("Play", root, "Play", 20).onClick.AddListener(PlayIntroComic);
+        NewButton("How to Play", root, "How to Play", -100).onClick.AddListener(() => ShowPage(howToPlayPage));
+        NewButton("About", root, "About", -220).onClick.AddListener(() => ShowPage(aboutPage));
+        NewButton("Quit", root, "Quit", -340).onClick.AddListener(Quit);
 
-        // Music and Sound volume, side by side under the buttons (the same controls as the pause menu)
-        TMP_Text musicText = VolumeControl("Music", root, -245, -430);
+        // Music and Sound volume, side by side under Quit (the same controls as the pause menu)
+        TMP_Text musicText = VolumeControl("Music", root, -245, -455);
         musicText.text = MusicManager.Instance != null ? MusicManager.Instance.ButtonLabel : "Music";
-        TMP_Text soundText = VolumeControl("Sound", root, 245, -430);
+        TMP_Text soundText = VolumeControl("Sound", root, 245, -455);
         soundText.text = SoundManager.Instance != null ? SoundManager.Instance.ButtonLabel : "Sound";
 
         howToPlayPage = NewPage("HowToPlayPage", root, "HOW TO PLAY", howToPlayText, TextAlignmentOptions.TopLeft);
@@ -177,21 +177,12 @@ public class MainMenu : MonoBehaviour
         }
     }
 
-    const float MenuRowY = -300f;   // height of the row of menu buttons (0 = middle of the screen)
+    // The logo as the background. It's drawn 3.3x its picture size (so it still
+    // covers the whole screen after being moved up) and moved up so the name panel
+    // is at the top. To move the name, change LogoRaise; to resize it, LogoScale.
+    const float LogoScale = 3.3f;
+    const float LogoRaise = 250f;
 
-    // One of the four main buttons in the row under the logo, x across from the middle
-    Button MenuButton(string label, RectTransform parent, float x)
-    {
-        Button button = NewButton(label, parent, label, MenuRowY);
-        RectTransform rect = (RectTransform)button.transform;
-        rect.sizeDelta = new Vector2(330f, 100f);
-        rect.anchoredPosition = new Vector2(x, MenuRowY);
-        return button;
-    }
-
-    // The logo as a full-screen background. It's scaled to cover the whole
-    // screen (cropping the edges if the screen's shape is different), so there
-    // are never black bars.
     void AddLogoBackground(RectTransform parent)
     {
         Sprite logo = Resources.Load<Sprite>("Menu/logo");
@@ -199,13 +190,11 @@ public class MainMenu : MonoBehaviour
 
         RectTransform rect = NewRect("Logo", parent);
         rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.sizeDelta = new Vector2(1920f, 1080f);
+        rect.sizeDelta = new Vector2(logo.rect.width, logo.rect.height) * LogoScale;
+        rect.anchoredPosition = new Vector2(0f, LogoRaise);
         Image image = rect.gameObject.AddComponent<Image>();
         image.sprite = logo;
         image.raycastTarget = false;
-        AspectRatioFitter fit = rect.gameObject.AddComponent<AspectRatioFitter>();
-        fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
-        fit.aspectRatio = logo.rect.width / logo.rect.height;
     }
 
     // ---------- Intro comic ----------
