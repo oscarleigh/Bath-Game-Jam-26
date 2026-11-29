@@ -30,8 +30,10 @@ public class MainMenu : MonoBehaviour
 
     [TextArea(5, 20)]
     public string aboutText =
-        "Made in Unity for <b>Bath Game Jam 2026</b> by a team of students.\n\n" +
-        "Thanks for playing!";
+        "<size=150%><b>[game name]</b></size>\n\n" +
+        "Made for the BCCS 2026 game jam\n\n" +
+        "with love from the kevins\n" +
+        "Oscar, Sam, Matt & Imogen";
 
     // ---- Colours (same style as the pause menu) ----
     static readonly Color Accent = new Color(0.55f, 0.75f, 1f);
@@ -107,12 +109,13 @@ public class MainMenu : MonoBehaviour
         TMP_Text soundText = VolumeControl("Sound", root, 245, -350);
         soundText.text = SoundManager.Instance != null ? SoundManager.Instance.ButtonLabel : "Sound";
 
-        howToPlayPage = NewPage("HowToPlayPage", root, "HOW TO PLAY", howToPlayText);
-        aboutPage = NewPage("AboutPage", root, "ABOUT", aboutText);
+        howToPlayPage = NewPage("HowToPlayPage", root, "HOW TO PLAY", howToPlayText, TextAlignmentOptions.TopLeft);
+        aboutPage = NewPage("AboutPage", root, "ABOUT", aboutText, TextAlignmentOptions.Top);
     }
 
     // A full-screen page with a title, some text and a Back button. Starts hidden.
-    GameObject NewPage(string name, RectTransform parent, string title, string body)
+    // align: how the body text lines up (TopLeft for How to Play, Top = centred for About)
+    GameObject NewPage(string name, RectTransform parent, string title, string body, TextAlignmentOptions align)
     {
         RectTransform page = NewRect(name, parent);
         page.anchorMin = Vector2.zero;
@@ -126,7 +129,7 @@ public class MainMenu : MonoBehaviour
         Place(heading.rectTransform, new Vector2(1400, 110), 400);
 
         TMP_Text text = NewText("Body", page, body, 36);
-        text.alignment = TextAlignmentOptions.TopLeft;
+        text.alignment = align;
         Place(text.rectTransform, new Vector2(1400, 600), 10);
 
         NewButton("Back", page, "Back", -400).onClick.AddListener(ClosePages);
