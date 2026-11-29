@@ -38,9 +38,13 @@ public class MainMenu : MonoBehaviour
         "Oscar, Sam, Matt & Imogen";
 
     // ---- Colours (same style as the pause menu) ----
-    static readonly Color Accent = new Color(0.55f, 0.75f, 1f);
-    static readonly Color ButtonNormal = new Color(0.14f, 0.16f, 0.26f);
-    static readonly Color ButtonHover = new Color(0.25f, 0.32f, 0.55f);
+    // Taken from the logo: its navy frame, cyan screen, white title text and red button
+    static readonly Color Accent = new Color(0.25f, 0.76f, 0.96f);        // cyan screen (outlines, page titles)
+    static readonly Color ButtonNormal = new Color(0.02f, 0.03f, 0.3f);   // navy frame
+    static readonly Color ButtonHover = new Color(0.08f, 0.2f, 0.55f);
+    static readonly Color ButtonText = new Color(0.98f, 1f, 1f);          // the title's white
+    static readonly Color PlayNormal = new Color(0.73f, 0.15f, 0.16f);    // the red button
+    static readonly Color PlayHover = new Color(0.9f, 0.3f, 0.3f);
 
     GameObject howToPlayPage, aboutPage;
 
@@ -113,7 +117,16 @@ public class MainMenu : MonoBehaviour
         // and the buttons stack underneath it.
         AddLogoBackground(root);
 
-        NewButton("Play", root, "Play", 20).onClick.AddListener(PlayIntroComic);
+        // Play is the logo's red button, so it stands out from the others
+        Button play = NewButton("Play", root, "Play", 20);
+        play.onClick.AddListener(PlayIntroComic);
+        ColorBlock playColors = play.colors;
+        playColors.normalColor = PlayNormal;
+        playColors.highlightedColor = PlayHover;
+        playColors.selectedColor = PlayNormal;
+        playColors.pressedColor = new Color(0.5f, 0.08f, 0.1f);
+        play.colors = playColors;
+        play.GetComponent<Outline>().effectColor = new Color(1f, 0.6f, 0.6f);
         NewButton("How to Play", root, "How to Play", -100).onClick.AddListener(() => ShowPage(howToPlayPage));
         NewButton("About", root, "About", -220).onClick.AddListener(() => ShowPage(aboutPage));
         NewButton("Quit", root, "Quit", -340).onClick.AddListener(Quit);
@@ -177,25 +190,38 @@ public class MainMenu : MonoBehaviour
         }
     }
 
-    // The logo as the background. It's drawn 3.3x its picture size (so it still
-    // covers the whole screen after being moved up) and moved up so the name panel
-    // is at the top. To move the name, change LogoRaise; to resize it, LogoScale.
-    const float LogoScale = 3.3f;
-    const float LogoRaise = 250f;
-    const float LogoShiftRight = 80f;   // the name panel is drawn a little left of the picture's middle
+    // The logo as the background, raised so its name panel sits at the top of the
+    // screen. It's drawn just tall enough to fill the screen (so it's stretched as
+    // little as possible and stays sharp). Raising it leaves a strip at the bottom,
+    // which is filled with a mirrored copy: the edges match exactly, and that part
+    // of the picture is only stars.
+    const float LogoRaise = 270f;       // how far up the name panel is moved
+    const float LogoShiftRight = 53f;   // the name panel is drawn a little left of the picture's middle
 
     void AddLogoBackground(RectTransform parent)
     {
         Sprite logo = Resources.Load<Sprite>("Menu/logo");
         if (logo == null) return;
 
-        RectTransform rect = NewRect("Logo", parent);
+        float scale = 1080f / logo.rect.height;   // exactly the screen's height
+        Vector2 size = new Vector2(logo.rect.width, logo.rect.height) * scale;
+
+        // The mirrored copy first, so it's behind the real one
+        Image below = NewLogoImage("LogoMirror", parent, logo, size, new Vector2(LogoShiftRight, LogoRaise - size.y));
+        below.rectTransform.localScale = new Vector3(1f, -1f, 1f);   // upside down
+        NewLogoImage("Logo", parent, logo, size, new Vector2(LogoShiftRight, LogoRaise));
+    }
+
+    Image NewLogoImage(string name, RectTransform parent, Sprite logo, Vector2 size, Vector2 position)
+    {
+        RectTransform rect = NewRect(name, parent);
         rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.sizeDelta = new Vector2(logo.rect.width, logo.rect.height) * LogoScale;
-        rect.anchoredPosition = new Vector2(LogoShiftRight, LogoRaise);
+        rect.sizeDelta = size;
+        rect.anchoredPosition = position;
         Image image = rect.gameObject.AddComponent<Image>();
         image.sprite = logo;
         image.raycastTarget = false;
+        return image;
     }
 
     // ---------- Intro comic ----------
@@ -383,6 +409,7 @@ public class MainMenu : MonoBehaviour
         button.colors = colors;
 
         TMP_Text text = NewText("Label", rect, label, 48);
+        text.color = ButtonText;
         text.fontStyle = FontStyles.Bold;
         RectTransform textRect = text.rectTransform;
         textRect.anchorMin = Vector2.zero;
