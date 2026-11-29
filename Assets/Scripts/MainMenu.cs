@@ -34,7 +34,6 @@ public class MainMenu : MonoBehaviour
         "Thanks for playing!";
 
     // ---- Colours (same style as the pause menu) ----
-    static readonly Color Background = new Color(0.02f, 0.03f, 0.08f, 0.94f);
     static readonly Color Accent = new Color(0.55f, 0.75f, 1f);
     static readonly Color ButtonNormal = new Color(0.14f, 0.16f, 0.26f);
     static readonly Color ButtonHover = new Color(0.25f, 0.32f, 0.55f);
@@ -119,7 +118,7 @@ public class MainMenu : MonoBehaviour
         page.anchorMin = Vector2.zero;
         page.anchorMax = Vector2.one;
         page.offsetMin = page.offsetMax = Vector2.zero;
-        page.gameObject.AddComponent<Image>().color = Background;   // also blocks clicks on the menu behind
+        page.gameObject.AddComponent<Image>().color = Color.black;   // solid black: hides the menu completely and blocks its clicks
 
         TMP_Text heading = NewText("Title", page, title, 80);
         heading.fontStyle = FontStyles.Bold;
