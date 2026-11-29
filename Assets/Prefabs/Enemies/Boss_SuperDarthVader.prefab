@@ -220,7 +220,7 @@ MonoBehaviour:
   bulletsPerShot: 3
   spreadAngle: 25
   spiralTurn: 12
-  fireInterval: 2
+  fireInterval: 3
   range: 16
   firstShotDelay: 0.5
 --- !u!114 &8455667788990011223
@@ -243,7 +243,7 @@ MonoBehaviour:
   bulletsPerShot: 8
   spreadAngle: 15
   spiralTurn: 12
-  fireInterval: 3.5
+  fireInterval: 5.25
   range: 16
   firstShotDelay: 0.5
 --- !u!114 &8455667788990011224
@@ -266,7 +266,7 @@ MonoBehaviour:
   bulletsPerShot: 2
   spreadAngle: 15
   spiralTurn: 22
-  fireInterval: 0.6
+  fireInterval: 0.9
   range: 16
   firstShotDelay: 0.5
 --- !u!114 &181502700918947658
@@ -345,5 +345,5 @@ MonoBehaviour:
   lockFraction: 0.35
   aimColor: {r: 1, g: 0.15, b: 0.15, a: 0.45}
   aimWidth: 0.45
-  cooldown: 6
+  cooldown: 11
   firstThrowDelay: 3
