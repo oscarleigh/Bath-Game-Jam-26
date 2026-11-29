@@ -32,7 +32,7 @@ public class MainMenu : MonoBehaviour
 
     [TextArea(5, 20)]
     public string aboutText =
-        "<size=150%><b>[game name]</b></size>\n\n" +
+        "<size=150%><b>Portal Panic</b></size>\n\n" +
         "Made for the BCCS 2026 game jam\n\n" +
         "with love from the kevins\n" +
         "Oscar, Sam, Matt & Imogen";
@@ -107,6 +107,12 @@ public class MainMenu : MonoBehaviour
         RectTransform root = (RectTransform)canvasObject.transform;
 
         menuRoot = root;
+
+        // The game's name, big and above the buttons
+        TMP_Text title = NewText("Title", root, "PORTAL PANIC", 140);
+        title.fontStyle = FontStyles.Bold;
+        title.color = Accent;
+        Place(title.rectTransform, new Vector2(1600, 180), 390);
         NewButton("Play", root, "Play", 210).onClick.AddListener(PlayIntroComic);
         NewButton("How to Play", root, "How to Play", 70).onClick.AddListener(() => ShowPage(howToPlayPage));
         NewButton("About", root, "About", -70).onClick.AddListener(() => ShowPage(aboutPage));
