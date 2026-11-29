@@ -9,7 +9,7 @@ Survive the swarm, beat the boss, or run for it. Then do it again, four more tim
 1. **Survive** for 5 minutes while enemies pour in. Kill them for **XP gems** and level up to pick upgrades. Every 5th level gives a **legendary upgrade**.
 2. A **boss** arrives partway through (the HUD counts down to it; 3:30 in every world), and when the timer runs out, **apocalypse** starts and the difficulty keeps climbing. Kill the boss for a **legendary upgrade**: new weapons and evolutions. Every legendary screen offers at least one new weapon until you have them all, and picking a legendary upgrade **fully heals** you.
 3. Press **Space** whenever you like to **escape to the next world**. Escaping gives no reward, so leaving before the boss is dead means missing its legendary upgrade.
-4. There are **5 worlds**, each harder than the last: Brainrot World, Christmas World, then three more. Escape the fifth to win.
+4. There are **5 worlds**, each harder than the last: Brainrot World, Christmas World, Movie World, then two more. Escape the fifth to win.
 5. Brainrot World and Christmas World are hand-drawn maps with a deadly edge (lava, or the drop off the snow platform) and scenery scattered around (67 trees, candy canes). Scenery blocks **you**, but enemies walk straight through it, so you can't hide behind it.
 
 ## Controls
@@ -27,7 +27,7 @@ Survive the swarm, beat the boss, or run for it. Then do it again, four more tim
 2. Clone the repo and open the project folder in Unity.
 3. Open `Assets/Scenes/Boot.unity` and press **Play**. Always start from **Boot**: it sets up the game.
 
-Testing shortcuts (Unity Editor only): **F1** skips to apocalypse; **U** / **Y** open a normal / legendary upgrade screen; **B** / **N** show every available normal / legendary upgrade; **T** spawns one of each of the world's enemies in front of you.
+Testing shortcuts (Unity Editor only): **F1** skips to apocalypse; **Z** jumps to the next world (no cooldown); **U** / **Y** open a normal / legendary upgrade screen; **B** / **N** show every available normal / legendary upgrade; **T** spawns one of each of the world's enemies in front of you.
 
 ## Project layout
 
@@ -51,7 +51,7 @@ Most tuning is done in the **Inspector**, with no code needed:
 
 The full game loop is playable. Still to do:
 - hand-drawn maps and scenery for worlds 3–5 (Brainrot and Christmas World have theirs; [`CLAUDE.md`](CLAUDE.md) has step-by-step recipes)
-- unique enemies and bosses for worlds 3–5 (World 2, Christmas World, has its own Elf, Reindeer and Boss Reindeer)
+- unique enemies and bosses for worlds 4–5, (Christmas World has its Elf, Reindeer and Boss Reindeer; Movie World has Billy, Darth Vader and Super Darth Vader)
 - real sounds and music (sound effects are generated placeholders)
 - a balance pass from playtests (the latest tweaks: Berserk now gets weaker with each pick, and Reindeer shoot ~30% less)
 - a Windows build

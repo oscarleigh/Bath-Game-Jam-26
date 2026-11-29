@@ -168,7 +168,7 @@ MonoBehaviour:
   worldScenes:
   - BrainrotWorld
   - ChristmasWorld
-  - World3
+  - MovieWorld
   - World4
   - World5
   playerPrefab: {fileID: 515243685672179124, guid: c7bf26b353105cb43b775bb5466768d5, type: 3}

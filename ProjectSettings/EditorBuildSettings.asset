@@ -21,7 +21,7 @@ EditorBuildSettings:
     path: Assets/Scenes/Worlds/ChristmasWorld.unity
     guid: 6b2b1f1cf64ae03459799992aaebf88b
   - enabled: 1
-    path: Assets/Scenes/Worlds/World3.unity
+    path: Assets/Scenes/Worlds/MovieWorld.unity
     guid: 560f2154666354d39bb53ab4c80d0218
   - enabled: 1
     path: Assets/Scenes/Worlds/World4.unity

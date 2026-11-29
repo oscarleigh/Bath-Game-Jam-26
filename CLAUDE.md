@@ -14,7 +14,7 @@ A 2D top-down bullet-hell roguelite made in Unity by a student team. Read this b
 
 These design rules were agreed with the team. Don't change them without asking.
 
-Controls: WASD move, IJKL attack, Space escape, Esc/P pause. Editor-only test keys: F1 skips to apocalypse, U/Y open a small/legendary upgrade screen, B/N show every available small/legendary upgrade, T spawns one of each of the world's enemies in front of the Player.
+Controls: WASD move, IJKL attack, Space escape, Esc/P pause. Editor-only test keys: F1 skips to apocalypse, Z escapes to the next world with no cooldown, U/Y open a small/legendary upgrade screen, B/N show every available small/legendary upgrade, T spawns one of each of the world's enemies in front of the Player.
 
 ## Stack and layout
 - **Unity 6000.6.10f1**, URP 2D, new Input System, TextMeshPro, C#.
@@ -31,7 +31,8 @@ Controls: WASD move, IJKL attack, Space escape, Esc/P pause. Editor-only test ke
   - `Feedback/`: effects, sounds, pooling
   - `Upgrades/`: upgrade data and screen
 - Prefabs live in `Assets/Prefabs/` (`Enemies/`, `Pickups/`, `Props/`, `Player.prefab`). Upgrade assets live in `Assets/Resources/Upgrades` and `Assets/Resources/LargeUpgrades`. Weapons live in `Assets/Definitions/Attacks`.
-- **Screens create themselves** in code, so nothing needs adding to scenes: `UpgradeScreen`, `GameOverScreen` (also victory), `ApocalypseHud`, `GameHud`, `PauseMenu`, `SoundManager`.
+- **Screens create themselves** in code, so nothing needs adding to scenes: `UpgradeScreen`, `GameOverScreen` (also victory), `ApocalypseHud`, `GameHud`, `PauseMenu`, `SoundManager`. The main menu (`MainMenu.cs` in the MainMenu scene) also builds its Play / How to Play / About / Quit buttons and pages in code; the How to Play and About text are Inspector fields on it.
+- **All text has a black outline** from the font's material (`LiberationSans SDF` in `Assets/TextMesh Pro/Resources/Fonts & Materials`: Outline on, width 0.25, face dilate 0.1). Change it there, not per text.
 - **Events connect things:**
   - `Health.Died` / `Health.Damaged`: drops, effects, boss reward
   - `GameManager`: `WorldEntered`, `PlayerSpawned`, `ApocalypseStarted`, `BossKilled`, `WorldEscaped`, `PlayerDied`, `RunWon`
@@ -47,7 +48,11 @@ Controls: WASD move, IJKL attack, Space escape, Esc/P pause. Editor-only test ke
   - Evolutions are `onlyOnce` legendaries that need their weapon. `requiresUpgrade` can chain one upgrade after another, but none use it right now (any order is allowed).
   - Orbiting Blades check for hits every frame in `OrbitBlades` (with a per-enemy cooldown); checking once per cooldown let fast blades skip past enemies.
   - Aura Fields are made by `AuraFieldSpawner` on the Player; its tuning constants are at the top of that file.
-- **Enemies:** touch damage is per enemy (`EnemyChase.contactDamage`); `PlayerHealth.contactDamage` is only the fallback. Knockback goes through `EnemyChase.Knockback`.
+- **Enemies:** touch damage is per enemy (`EnemyChase.contactDamage`, 0 = harmless to touch); `PlayerHealth.contactDamage` is only the fallback. Knockback goes through `EnemyChase.Knockback`.
+  - `EnemyChase` extras: `keepAwayDistance` (backs away when closer, used by Darth Vader) and `farSpeedMultiplier` / `farDistance` (faster when far, easing to normal up close, used by Billy).
+  - Enemy bullets point the way they fly (`EnemyBullet.Launch`), so bullet art is drawn facing right. Tung and Big Tung shoot `EnemyBullet_Branch`, the Reindeer `EnemyBullet_Carrot`; `EnemyBullet` (the pink orb) is unused for now.
+  - Darth Vader's boomerang lightsaber: `LightsaberThrower` (on the prefab, all tuning, including the red aim warning line shown for 1s before each throw) and `ThrownLightsaber` (made in code, no prefab, not pooled: one per Vader, reused; black outline like the bullets).
+- **Pickups art:** `Assets/Sprites/xp_gem.png` (purple gem, untinted; bigger gems are just bigger) and `health_pickup.png` (also the Second Wind card icon) were replaced in place, so every reference uses the new art.
 - **Bosses** use a **Dynamic** Rigidbody2D (mass 20) with **Exclude Layers = Enemies**: they walk straight through the horde but stop at `WorldMap` walls. Don't make a boss Kinematic (it would ignore walls and walk into the lava). Copy these settings to any new boss. `EnemyCharge` ends a dash early when it hits static scenery (a `WorldMap` wall: anything without a Rigidbody2D that it collides with).
 - **Tuning is Inspector values:**
   - Boot → GameManager / Player Stats
@@ -113,7 +118,8 @@ The project includes the **Unity Pipeline** package (`com.unity.pipeline`), so t
 ## Open work (as of the Christmas World map PR)
 - **Placeholders:**
   - World 2 is ChristmasWorld (was MovieWorld): Elf and Reindeer (shoots 2 bullets 30° either side of the Player every 3.6s; was 2.5s, cut ~30% after playtesting) enemies, and the Boss Reindeer (`Boss_Reindeer`: no shooting, charges with `EnemyCharge`: walk, wind up, dash, rest). Its map is a snow platform floating in space.
-  - Worlds 3–5 are copies of BrainrotWorld with only a different floor colour: no map, no props, and the same Skibidi / Tung / Big Tung.
+  - World 3 is MovieWorld (was World3): Billy (`Enemy_Billy`: chases, very fast from far away, slows near you) and Darth Vader (`Enemy_DarthVader`: 1.4x size, keeps 4–6 units away, 10 touch damage, throws a slow boomerang lightsaber every ~5s). Boss: Super Darth Vader (`Boss_SuperDarthVader`): BossController cycles three saber attacks (fan, ring, spiral, all firing `EnemyBullet_Lightsaber`) every 5s, while a big boomerang lightsaber (LightsaberThrower, red aim line) runs on its own timer. Still the endless floor.
+  - Worlds 4–5 are copies of BrainrotWorld with only a different floor colour: no map, no props, and the same Skibidi / Tung / Big Tung.
   - `Boss_BigTung` is a purple-tinted Tung. After playtesting it only has the ring attack: 8 bullets in all directions every 19s (about 0.4 bullets a second; enraged every ~13s).
   - Sounds are generated beeps: add real clips via a `SoundManager` in Boot.
   - There's no music.
