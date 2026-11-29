@@ -24,6 +24,9 @@ public class PlayerHealth : MonoBehaviour
     public int CurrentHealth => currentHealth; // for the HUD
     public bool IsInvincible => Time.time < invincibleUntil;
 
+    // While true, nothing can hurt the Player (used while escaping through the portal)
+    public bool Untouchable { get; set; }
+
     void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
@@ -73,7 +76,7 @@ public class PlayerHealth : MonoBehaviour
     // Does nothing during the invincibility buffer after a hit, or once dead.
     public void TakeDamage(int amount)
     {
-        if (IsInvincible || IsDead) return;
+        if (IsInvincible || IsDead || Untouchable) return;
 
         currentHealth -= amount;
         CameraFollow.Shake(0.25f);

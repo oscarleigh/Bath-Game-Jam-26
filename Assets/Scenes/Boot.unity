@@ -179,6 +179,14 @@ MonoBehaviour:
   escapeKey: 1
   escapeCooldown: 60
   showDebugOverlay: 0
+  portalFrames:
+  - {fileID: 21300000, guid: c86af530167a45368894a37d4bb51ac6, type: 3}
+  - {fileID: 21300000, guid: af58ed686f144341ab1a2f9c4271857d, type: 3}
+  - {fileID: 21300000, guid: 77de182bd12843bca5a1bb283d07e4c1, type: 3}
+  - {fileID: 21300000, guid: 24e37783b09e40598e6a40c6296e17a3, type: 3}
+  portalFrameSeconds: 0.08
+  playerVanishSeconds: 0.45
+  portalHoldSeconds: 0.2
 --- !u!114 &703447842
 MonoBehaviour:
   m_ObjectHideFlags: 0
