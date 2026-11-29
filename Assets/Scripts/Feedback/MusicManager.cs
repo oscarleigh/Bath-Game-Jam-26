@@ -43,11 +43,14 @@ public class MusicManager : MonoBehaviour
     [Range(0f, 1f)] public float volume = 0.5f;
     [Tooltip("Seconds to fade from one song into the next.")]
     public float fadeSeconds = 1.5f;
+    [Tooltip("When a run starts, the first world's song fades in this slowly (seconds). The menu song still fades out at the normal speed.")]
+    public float runStartFadeSeconds = 10f;
 
     // Two players so one song can fade out while the next fades in
     AudioSource[] players = new AudioSource[2];
     int current;          // which player is the one fading in / playing
-    float fadeProgress = 1f;
+    float fadeTimer = float.MaxValue;   // seconds since the last song change (big = not fading)
+    float fadeInSeconds = 1.5f;         // how long the new song takes to fade in this time
     bool subscribed;
     bool muted;
 
@@ -161,14 +164,19 @@ public class MusicManager : MonoBehaviour
         }
 
         // Crossfade. Real time, so it still fades while the game is paused or frozen.
-        if (fadeProgress < 1f)
+        // The old song fades out over Fade Seconds; the new one fades in over
+        // fadeInSeconds (usually the same, but slower when a run starts).
+        float longest = Mathf.Max(fadeSeconds, fadeInSeconds);
+        if (fadeTimer < longest)
         {
-            fadeProgress = Mathf.Min(1f, fadeProgress + Time.unscaledDeltaTime / Mathf.Max(0.01f, fadeSeconds));
+            fadeTimer += Time.unscaledDeltaTime;
+            float fadeIn = Mathf.Clamp01(fadeTimer / Mathf.Max(0.01f, fadeInSeconds));
+            float fadeOut = Mathf.Clamp01(fadeTimer / Mathf.Max(0.01f, fadeSeconds));
             AudioSource incoming = players[current];
             AudioSource outgoing = players[1 - current];
-            incoming.volume = volume * LevelScale * fadeProgress;
-            outgoing.volume = volume * LevelScale * (1f - fadeProgress);
-            if (fadeProgress >= 1f) outgoing.Stop();
+            incoming.volume = volume * LevelScale * fadeIn;
+            outgoing.volume = volume * LevelScale * (1f - fadeOut);
+            if (fadeOut >= 1f && outgoing.isPlaying) outgoing.Stop();
         }
         else
         {
@@ -180,21 +188,24 @@ public class MusicManager : MonoBehaviour
     {
         string world = GameManager.Instance.CurrentWorldName;
 
+        // Starting a run (arriving in the first world): fade the music in slowly
+        float fadeIn = !apocalypse && GameManager.Instance.CurrentWorldIndex == 0 ? runStartFadeSeconds : -1f;
+
         // Sometimes a world plays its rare song instead (only when you arrive, not at apocalypse)
         if (!apocalypse && RareWorldSongs.TryGetValue(world, out var rare) && Random.value < rare.chance)
         {
-            Play(rare.song);
+            Play(rare.song, fadeIn);
             return;
         }
 
         if (WorldSongs.TryGetValue(world, out var songs))
         {
-            Play(apocalypse ? songs.apocalypse : songs.normal);
+            Play(apocalypse ? songs.apocalypse : songs.normal, fadeIn);
             return;
         }
 
         // Never pick the song that's already playing, so the music always changes
-        Play(RandomSongExcept(CurrentSong));
+        Play(RandomSongExcept(CurrentSong), fadeIn);
     }
 
     // The name of the song playing now (or fading in), or null if none
@@ -218,7 +229,8 @@ public class MusicManager : MonoBehaviour
 
     /// Fades to a song from Assets/Resources/Music (by file name, without .ogg).
     /// Does nothing if that song is already playing.
-    public void Play(string songName)
+    /// Fades into a song. fadeIn = seconds for it to fade in (leave out for the normal Fade Seconds).
+    public void Play(string songName, float fadeIn = -1f)
     {
         AudioSource playing = players[current];
         if (playing.isPlaying && playing.clip != null && playing.clip.name == songName) return;
@@ -236,6 +248,7 @@ public class MusicManager : MonoBehaviour
         next.clip = clip;
         next.volume = 0f;
         next.Play();
-        fadeProgress = 0f;
+        fadeInSeconds = fadeIn > 0f ? fadeIn : fadeSeconds;
+        fadeTimer = 0f;
     }
 }
