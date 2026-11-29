@@ -18,7 +18,7 @@ MonoBehaviour:
   type: 1
   amount: 1.4
   targetAttack: {fileID: 0}
-  requiresUpgrade: {fileID: 0}
+  requiresUpgrades: []
   onlyOnce: 0
   repeatFalloff: 0.6
   customDescription: 

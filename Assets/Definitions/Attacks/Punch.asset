@@ -25,3 +25,4 @@ MonoBehaviour:
   spriteDesignRange: 7
   effectOffset: 2
   showDebugArc: 1
+  tornadoSprite: {fileID: 21300000, guid: 28864029d6cc4d5b93b16598295f8c0a, type: 3}

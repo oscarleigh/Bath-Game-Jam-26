@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // What an upgrade changes. Add new kinds at the END of this list
@@ -15,7 +16,7 @@ public enum UpgradeType
     ProjectileSize,   // bigger projectiles + hitbox          amount 1.2 = x1.2
     UnlockAttack,     // gives the player Target Attack as a new weapon
     ExtraProjectiles, // more projectiles per shot            amount 2   = 1 -> 3 (Triple Shot)
-    PiercingShots,    // projectiles go through enemies
+    ExplodingShots,   // projectiles explode on impact, hurting enemies nearby (Exploding Fireballs)
     TwinSlash,        // slash in front AND behind
     ExtraBlades,      // more Orbiting Blades                amount 3 = +3 blades (Blade Storm)
     ExtraChains,      // more Chain Lightning jumps          amount 4 = +4 jumps (Thunderstorm)
@@ -26,7 +27,21 @@ public enum UpgradeType
                       //   amount 0.15 = first pick 15% faster (see RunStats.CooldownFalloff)
     PunchKnockback,   // punches push enemies away              amount 14 = push speed (Knockout Punch)
     AuraFields,       // small auras appear around the level    (Aura Fields; sizes are in AuraFieldSpawner)
-    OuterBladeRing    // a second, wider ring of blades         amount 2 = 2 blades (Outer Ring)
+    OuterBladeRing,   // a second, wider ring of blades         amount 2 = 2 blades (Outer Ring)
+    ExtraClouds,      // more poison puffs per shot, fanned out amount 2 = +2 puffs (Toxic Storm)
+    WeaponDuration,   // one weapon's effects last longer (set Target Attack) amount 1.25 = x1.25 (Lingering Fumes)
+    PoisonSpread,     // enemies killed by poison leave a cloud behind (Spreading Plague)
+    IciclePierce,     // icicles go through enemies             (Glacial Lance)
+    IcicleFreeze,     // icicle hits freeze enemies solid       (Deep Freeze; bosses are only slowed)
+
+    // ---- Ultras: one per weapon, need that weapon's legendaries first ----
+    PunchTornado,     // punches sometimes launch a tornado     (Tornado)
+    MeteorStrike,     // a meteor lands on the Player every 15-30 s (Meteor Strike)
+    SoulSiphon,       // enemies killed by the aura heal you    (Soul Siphon)
+    LightningOvercharge, // lightning hits sometimes do triple damage (Overcharge)
+    GiantBlades,      // blades twice as big, orbiting further out (Giant Blades)
+    Venom,            // enemies stay poisoned after leaving the gas (Venom)
+    Hailstorm         // hail on screen every 15-30 s: slows + small damage (Hailstorm)
 }
 
 // One upgrade = one asset. Right-click in the Project window:
@@ -46,8 +61,11 @@ public class UpgradeData : ScriptableObject
              "(for Unlock Attack: only if you DON'T own it yet). Leave empty for upgrades that are always allowed.")]
     public AttackData targetAttack;
 
-    [Tooltip("Optional. This upgrade only shows up after you've taken that one (e.g. Outer Ring needs Blade Storm).")]
-    public UpgradeData requiresUpgrade;
+    [Tooltip("Optional. This upgrade only shows up after you've taken ALL of these (e.g. an ultra needs both of its weapon's legendaries).")]
+    public List<UpgradeData> requiresUpgrades = new List<UpgradeData>();
+
+    [Tooltip("Tick for ultra upgrades: shown with the ULTRA tag and their own card colour.")]
+    public bool isUltra = false;
 
     [Tooltip("Tick for upgrades that can only be picked once per run (evolutions).")]
     public bool onlyOnce = false;
@@ -74,7 +92,8 @@ public class UpgradeData : ScriptableObject
     public bool IsAvailable()
     {
         if (onlyOnce && RunStats.HasTaken(this)) return false;
-        if (requiresUpgrade != null && !RunStats.HasTaken(requiresUpgrade)) return false;
+        foreach (UpgradeData required in requiresUpgrades)
+            if (required != null && !RunStats.HasTaken(required)) return false;
 
         // No point offering a heal when you're already at full health
         if (type == UpgradeType.Heal)
@@ -128,8 +147,8 @@ public class UpgradeData : ScriptableObject
             case UpgradeType.ExtraProjectiles:
                 int shots = 1 + RunStats.extraProjectiles;
                 return "Projectiles per shot " + shots + " -> " + (shots + Mathf.RoundToInt(amount));
-            case UpgradeType.PiercingShots:
-                return "Projectiles go through enemies";
+            case UpgradeType.ExplodingShots:
+                return "Fireballs explode on impact, hurting enemies nearby";
             case UpgradeType.TwinSlash:
                 return "Also slash behind you";
             case UpgradeType.ExtraBlades:
@@ -151,6 +170,33 @@ public class UpgradeData : ScriptableObject
             case UpgradeType.WeaponCooldown:
                 float cooldown = RunStats.GetAttackCooldownMultiplier(targetAttack);
                 return "Cooldown " + X(cooldown) + " -> " + X(cooldown * RunStats.NextCooldownStep(targetAttack, amount));
+            case UpgradeType.ExtraClouds:
+                PoisonCloudAttackData poison = targetAttack as PoisonCloudAttackData;
+                int clouds = (poison != null ? poison.cloudsPerCast : 1) + RunStats.extraClouds;
+                return "Puffs per shot " + clouds + " -> " + (clouds + Mathf.RoundToInt(amount));
+            case UpgradeType.WeaponDuration:
+                float duration = RunStats.GetAttackDurationMultiplier(targetAttack);
+                return "Duration " + X(duration) + " -> " + X(duration * NextMultiplier);
+            case UpgradeType.PoisonSpread:
+                return "Enemies killed by poison leave a cloud behind";
+            case UpgradeType.IciclePierce:
+                return "Icicles go through enemies";
+            case UpgradeType.IcicleFreeze:
+                return "Icicle hits freeze enemies solid (bosses are only slowed)";
+            case UpgradeType.PunchTornado:
+                return "Punches have a 20% chance to launch a tornado that blows enemies back";
+            case UpgradeType.MeteorStrike:
+                return "Every 15-30 seconds a meteor crashes down on you, blasting enemies around you";
+            case UpgradeType.SoulSiphon:
+                return "Every enemy killed by your aura heals you";
+            case UpgradeType.LightningOvercharge:
+                return "Lightning hits have a 25% chance to do triple damage";
+            case UpgradeType.GiantBlades:
+                return "Blades are twice as big";
+            case UpgradeType.Venom:
+                return "Enemies stay poisoned after leaving the gas, taking half damage";
+            case UpgradeType.Hailstorm:
+                return "Every 15-30 seconds hail hits every enemy on screen, slowing and hurting them";
         }
         return "";
     }
@@ -174,7 +220,7 @@ public class UpgradeData : ScriptableObject
             case UpgradeType.ProjectileSize:   RunStats.projectileSizeMultiplier *= step; break;
             case UpgradeType.UnlockAttack:     RunStats.AddOwnedAttack(targetAttack); break;
             case UpgradeType.ExtraProjectiles: RunStats.extraProjectiles += Mathf.RoundToInt(amount); break;
-            case UpgradeType.PiercingShots:    RunStats.piercingProjectiles = true; break;
+            case UpgradeType.ExplodingShots:   RunStats.explodingProjectiles = true; break;
             case UpgradeType.TwinSlash:        RunStats.twinSlash = true; break;
             case UpgradeType.ExtraBlades:      RunStats.extraBlades += Mathf.RoundToInt(amount); break;
             case UpgradeType.ExtraChains:      RunStats.extraChains += Mathf.RoundToInt(amount); break;
@@ -184,6 +230,18 @@ public class UpgradeData : ScriptableObject
             case UpgradeType.PunchKnockback:   RunStats.punchKnockback += amount; break;
             case UpgradeType.AuraFields:       RunStats.auraFields = true; break;
             case UpgradeType.OuterBladeRing:   RunStats.outerRingBlades += Mathf.RoundToInt(amount); break;
+            case UpgradeType.ExtraClouds:      RunStats.extraClouds += Mathf.RoundToInt(amount); break;
+            case UpgradeType.WeaponDuration:   RunStats.MultiplyAttackDuration(targetAttack, step); break;
+            case UpgradeType.PoisonSpread:     RunStats.poisonSpread = true; break;
+            case UpgradeType.IciclePierce:     RunStats.iciclePierce = true; break;
+            case UpgradeType.IcicleFreeze:     RunStats.icicleFreeze = true; break;
+            case UpgradeType.PunchTornado:     RunStats.punchTornado = true; break;
+            case UpgradeType.MeteorStrike:     RunStats.meteorStrike = true; break;
+            case UpgradeType.SoulSiphon:       RunStats.soulSiphon = true; break;
+            case UpgradeType.LightningOvercharge: RunStats.lightningOvercharge = true; break;
+            case UpgradeType.GiantBlades:      RunStats.giantBlades = true; break;
+            case UpgradeType.Venom:            RunStats.venom = true; break;
+            case UpgradeType.Hailstorm:        RunStats.hailstorm = true; break;
         }
     }
 

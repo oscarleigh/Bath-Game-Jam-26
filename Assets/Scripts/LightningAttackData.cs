@@ -18,6 +18,11 @@ public class LightningAttackData : AttackData
     public float boltWidth = 0.15f;
     public float boltDuration = 0.18f;
 
+    [Header("Overcharge (ultra)")]
+    [Range(0f, 1f)] public float overchargeChance = 0.25f;   // chance each hit does extra damage
+    public float overchargeMultiplier = 3f;                  // triple damage
+    public Color overchargeColor = new Color(1f, 0.85f, 0.2f);  // overcharged bolts are gold and thicker
+
     // Aims itself, so it doesn't need IJKL
     public override bool RequiresDirection { get { return false; } }
 
@@ -35,10 +40,15 @@ public class LightningAttackData : AttackData
         for (int i = 0; i <= TotalChains && target != null; i++)
         {
             Vector2 targetPosition = target.transform.position;
-            LightningBolt.Spawn(from, targetPosition, boltColor, boltWidth, boltDuration);
+
+            // Overcharge ultra: some hits do triple damage
+            bool overcharged = RunStats.lightningOvercharge && Random.value < overchargeChance;
+            float hitDamage = overcharged ? damage * overchargeMultiplier : damage;
+            if (overcharged) LightningBolt.Spawn(from, targetPosition, overchargeColor, boltWidth * 1.8f, boltDuration * 1.5f);
+            else LightningBolt.Spawn(from, targetPosition, boltColor, boltWidth, boltDuration);
 
             alreadyHit.Add(target);
-            target.TakeDamage(Mathf.Max(1, Mathf.RoundToInt(damage)));
+            target.TakeDamage(Mathf.Max(1, Mathf.RoundToInt(hitDamage)));
 
             damage *= chainDamageFalloff;
             from = targetPosition;

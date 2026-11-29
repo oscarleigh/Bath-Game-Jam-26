@@ -27,6 +27,9 @@ public class EnemyChase : MonoBehaviour
     [Tooltip("At this distance or further, the enemy moves at the full Far Speed Multiplier.")]
     public float farDistance = 12f;
 
+    // Set by Chill (the Icicle weapon). 1 = normal speed, 0.5 = half, 0 = frozen.
+    [HideInInspector] public float slowMultiplier = 1f;
+
     Rigidbody2D body;
     float knockedBackUntil; // while Time.time is before this, the enemy is flying back and doesn't chase
     SpriteRenderer spriteRenderer;
@@ -66,6 +69,7 @@ public class EnemyChase : MonoBehaviour
         float speed = moveSpeed;
         if (farSpeedMultiplier != 1f && farDistance > 0f)
             speed *= Mathf.Lerp(1f, farSpeedMultiplier, Mathf.Clamp01(distance / farDistance));
+        speed *= slowMultiplier;
 
         Vector2 towardsPlayer = distance > 0.01f ? toPlayer / distance : Vector2.zero; // length 1
 

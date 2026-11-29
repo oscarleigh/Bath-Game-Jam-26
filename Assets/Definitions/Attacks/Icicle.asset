@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c0b8e9db50f4d64a0cb625f1e6d1a1f, type: 3}
+  m_Name: Icicle
+  m_EditorClassIdentifier: Assembly-CSharp::IcicleAttackData
+  attackName: Icicle
+  damage: 20
+  cooldown: 2
+  projectileSpeed: 22
+  range: 7.5
+  spawnOffset: 0.6
+  hitRadius: 0.12
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 8
+  slowMultiplier: 0.5
+  slowDuration: 1
+  chillTint: {r: 0.6, g: 0.8, b: 1, a: 1}
+  hailExtraStones: 80
+  hailShatterPieces: 8
+  hailSprite: {fileID: 21300000, guid: 2048f63a000040d481ab6b1c05b9eb1f, type: 3}
+  icicleSprite: {fileID: 21300000, guid: 99dfa32ea9f346b7b0abcbd488fa1732, type: 3}
+  icicleLength: 0.7
+  sortingOrder: 5

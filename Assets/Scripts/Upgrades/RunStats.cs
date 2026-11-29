@@ -17,13 +17,26 @@ public static class RunStats
 
     // ---- Large upgrades (evolutions) ----
     public static int extraProjectiles = 0;             // Triple Shot = +2
-    public static bool piercingProjectiles = false;     // go through enemies
+    public static bool explodingProjectiles = false;    // Exploding Fireballs: blow up on impact
     public static bool twinSlash = false;               // also slash behind you
     public static int extraBlades = 0;                  // Blade Storm
     public static int extraChains = 0;                  // Thunderstorm
     public static float punchKnockback = 0f;            // Knockout Punch: how hard punches push (0 = no knockback)
     public static bool auraFields = false;              // Aura Fields: small auras appear around you
     public static int outerRingBlades = 0;              // Outer Ring: blades in a second, wider ring
+    public static int extraClouds = 0;                  // Toxic Storm: more poison clouds per cast
+    public static bool poisonSpread = false;            // Spreading Plague: enemies killed by poison burst into a new cloud
+    public static bool iciclePierce = false;            // Glacial Lance: icicles go through enemies
+    public static bool icicleFreeze = false;            // Deep Freeze: icicle hits stop enemies dead (bosses are only slowed)
+
+    // ---- Ultras ----
+    public static bool punchTornado = false;            // Tornado
+    public static bool meteorStrike = false;            // Meteor Strike
+    public static bool soulSiphon = false;              // Soul Siphon
+    public static bool lightningOvercharge = false;     // Overcharge
+    public static bool giantBlades = false;             // Giant Blades
+    public static bool venom = false;                   // Venom
+    public static bool hailstorm = false;               // Hailstorm
 
     // ---- Weapons the player owns this run ----
     // Filled from the Player's Attacks list the first time a Player spawns,
@@ -35,6 +48,7 @@ public static class RunStats
     static Dictionary<AttackData, float> attackDamageMultipliers = new Dictionary<AttackData, float>();
     static Dictionary<AttackData, float> attackRangeMultipliers = new Dictionary<AttackData, float>();
     static Dictionary<AttackData, float> attackSizeMultipliers = new Dictionary<AttackData, float>();
+    static Dictionary<AttackData, float> attackDurationMultipliers = new Dictionary<AttackData, float>();
     static Dictionary<AttackData, float> attackCooldownMultipliers = new Dictionary<AttackData, float>();
     static Dictionary<AttackData, int> attackCooldownPicks = new Dictionary<AttackData, int>(); // how many cooldown upgrades each weapon has had
 
@@ -64,6 +78,9 @@ public static class RunStats
 
     public static float GetAttackSizeMultiplier(AttackData attack) { return Get(attackSizeMultipliers, attack); }
     public static void MultiplyAttackSize(AttackData attack, float amount) { attackSizeMultipliers[attack] = GetAttackSizeMultiplier(attack) * amount; }
+
+    public static float GetAttackDurationMultiplier(AttackData attack) { return Get(attackDurationMultipliers, attack); }
+    public static void MultiplyAttackDuration(AttackData attack, float amount) { attackDurationMultipliers[attack] = GetAttackDurationMultiplier(attack) * amount; }
 
     public static float GetAttackCooldownMultiplier(AttackData attack) { return Get(attackCooldownMultipliers, attack); }
 
@@ -119,18 +136,30 @@ public static class RunStats
         meleeRangeMultiplier = 1f;
         projectileSizeMultiplier = 1f;
         extraProjectiles = 0;
-        piercingProjectiles = false;
+        explodingProjectiles = false;
         twinSlash = false;
         extraBlades = 0;
         extraChains = 0;
         punchKnockback = 0f;
         auraFields = false;
         outerRingBlades = 0;
+        extraClouds = 0;
+        poisonSpread = false;
+        iciclePierce = false;
+        icicleFreeze = false;
+        punchTornado = false;
+        meteorStrike = false;
+        soulSiphon = false;
+        lightningOvercharge = false;
+        giantBlades = false;
+        venom = false;
+        hailstorm = false;
         ownedAttacks.Clear();
         attacksInitialized = false;
         attackDamageMultipliers.Clear();
         attackRangeMultipliers.Clear();
         attackSizeMultipliers.Clear();
+        attackDurationMultipliers.Clear();
         attackCooldownMultipliers.Clear();
         attackCooldownPicks.Clear();
         takenUpgrades.Clear();

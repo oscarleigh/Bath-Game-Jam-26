@@ -7,6 +7,9 @@ public class AuraAttackData : AttackData
     public float range = 2f;            // radius of the aura, in world units
     public LayerMask targetLayers;      // which layers it damages
 
+    [Header("Soul Siphon (ultra)")]
+    public int siphonHealPerKill = 1;   // HP healed for each enemy the aura kills
+
     [Header("Visuals")]
     public GameObject auraPrefab;       // your blue circle
     public float spriteDiameter = 1f;   // how wide the prefab is at scale 1, in world units
@@ -70,6 +73,13 @@ public class AuraAttackData : AttackData
             if (health != null)
             {
                 health.TakeDamage(finalDamage);
+
+                // Soul Siphon ultra: every kill heals the Player
+                if (RunStats.soulSiphon && health.IsDead)
+                {
+                    PlayerHealth playerHealth = player.GetComponent<PlayerHealth>();
+                    if (playerHealth != null) playerHealth.Heal(siphonHealPerKill);
+                }
             }
         }
     }

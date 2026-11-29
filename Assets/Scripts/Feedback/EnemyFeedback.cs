@@ -33,6 +33,7 @@ public class EnemyFeedback : MonoBehaviour
     SpriteRenderer spriteRenderer;
     Color baseColor;     // the colour to go back to after a flash
     Coroutine flashing;
+    Color tint = Color.white;
 
     void Awake()
     {
@@ -49,7 +50,15 @@ public class EnemyFeedback : MonoBehaviour
     public void SetBaseColor(Color color)
     {
         baseColor = color;
-        if (flashing == null && spriteRenderer != null) spriteRenderer.color = color;
+        if (flashing == null && spriteRenderer != null) spriteRenderer.color = color * tint;
+    }
+
+    // A temporary tint on top of the base colour, e.g. blue while chilled by an icicle.
+    // Color.white = no tint.
+    public void SetTint(Color newTint)
+    {
+        tint = newTint;
+        if (flashing == null && spriteRenderer != null) spriteRenderer.color = baseColor * tint;
     }
 
     void OnDamaged(Health health, int amount)
@@ -68,7 +77,7 @@ public class EnemyFeedback : MonoBehaviour
     {
         spriteRenderer.color = flashColor;
         yield return new WaitForSeconds(flashSeconds);
-        spriteRenderer.color = baseColor;
+        spriteRenderer.color = baseColor * tint;
         flashing = null;
     }
 

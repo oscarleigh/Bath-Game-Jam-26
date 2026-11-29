@@ -12,6 +12,23 @@ public class ProjectileAttackData : AttackData
     [Header("Multi-shot")]
     public float spreadAngle = 15f;     // degrees between shots when you have Triple Shot etc.
 
+    [Header("Exploding Fireballs (evolution)")]
+    public float explosionRadius = 2f;            // world units around the impact
+    [Range(0f, 1f)]
+    public float explosionDamageFraction = 0.6f;  // nearby enemies take this much of the hit's damage
+
+    [Header("Meteor Strike (ultra)")]
+    public float meteorMinInterval = 15f;       // seconds between meteors: a random time between these two
+    public float meteorMaxInterval = 30f;
+    public float meteorRadius = 6f;             // blast radius around the Player
+    public float meteorDamageMultiplier = 4f;   // x the fireball's damage
+    public float meteorWarning = 1.2f;          // seconds the shadow shows before it lands
+    public float meteorSize = 2.5f;             // how big the meteor looks, in world units
+    [Tooltip("PLACEHOLDER: Assets/Sprites/AttackSprites/meteor.png")]
+    public Sprite meteorSprite;
+    [Tooltip("PLACEHOLDER: Assets/Sprites/AttackSprites/meteor_shadow.png (scaled to the blast radius)")]
+    public Sprite meteorShadowSprite;
+
     [Header("Visuals")]
     public float rotationOffset = 0f;   // degrees: image points up = -90, left = 180, down = 90
 
@@ -48,7 +65,10 @@ public class ProjectileAttackData : AttackData
         float lifetime = finalRange / projectileSpeed;
 
         Projectile script = projectile.GetComponent<Projectile>();
-        script.Launch(direction * projectileSpeed, finalDamage, lifetime, RunStats.piercingProjectiles);
+        if (RunStats.explodingProjectiles)
+            script.Launch(direction * projectileSpeed, finalDamage, lifetime, explosionRadius * player.rangeMultiplier, explosionDamageFraction);
+        else
+            script.Launch(direction * projectileSpeed, finalDamage, lifetime);
     }
 
     // Base range x every range upgrade (global + projectile-only)
