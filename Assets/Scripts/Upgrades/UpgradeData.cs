@@ -29,7 +29,9 @@ public enum UpgradeType
     OuterBladeRing,   // a second, wider ring of blades         amount 2 = 2 blades (Outer Ring)
     ExtraClouds,      // more poison puffs per shot, fanned out amount 2 = +2 puffs (Toxic Storm)
     WeaponDuration,   // one weapon's effects last longer (set Target Attack) amount 1.25 = x1.25 (Lingering Fumes)
-    PoisonSpread      // enemies killed by poison leave a cloud behind (Spreading Plague)
+    PoisonSpread,     // enemies killed by poison leave a cloud behind (Spreading Plague)
+    IciclePierce,     // icicles go through enemies             (Glacial Lance)
+    IcicleFreeze      // icicle hits freeze enemies solid       (Deep Freeze; bosses are only slowed)
 }
 
 // One upgrade = one asset. Right-click in the Project window:
@@ -163,6 +165,10 @@ public class UpgradeData : ScriptableObject
                 return "Duration " + X(duration) + " -> " + X(duration * NextMultiplier);
             case UpgradeType.PoisonSpread:
                 return "Enemies killed by poison leave a cloud behind";
+            case UpgradeType.IciclePierce:
+                return "Icicles go through enemies";
+            case UpgradeType.IcicleFreeze:
+                return "Icicle hits freeze enemies solid (bosses are only slowed)";
         }
         return "";
     }
@@ -199,6 +205,8 @@ public class UpgradeData : ScriptableObject
             case UpgradeType.ExtraClouds:      RunStats.extraClouds += Mathf.RoundToInt(amount); break;
             case UpgradeType.WeaponDuration:   RunStats.MultiplyAttackDuration(targetAttack, step); break;
             case UpgradeType.PoisonSpread:     RunStats.poisonSpread = true; break;
+            case UpgradeType.IciclePierce:     RunStats.iciclePierce = true; break;
+            case UpgradeType.IcicleFreeze:     RunStats.icicleFreeze = true; break;
         }
     }
 

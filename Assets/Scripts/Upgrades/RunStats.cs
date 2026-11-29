@@ -26,6 +26,8 @@ public static class RunStats
     public static int outerRingBlades = 0;              // Outer Ring: blades in a second, wider ring
     public static int extraClouds = 0;                  // Toxic Storm: more poison clouds per cast
     public static bool poisonSpread = false;            // Spreading Plague: enemies killed by poison burst into a new cloud
+    public static bool iciclePierce = false;            // Glacial Lance: icicles go through enemies
+    public static bool icicleFreeze = false;            // Deep Freeze: icicle hits stop enemies dead (bosses are only slowed)
 
     // ---- Weapons the player owns this run ----
     // Filled from the Player's Attacks list the first time a Player spawns,
@@ -134,6 +136,8 @@ public static class RunStats
         outerRingBlades = 0;
         extraClouds = 0;
         poisonSpread = false;
+        iciclePierce = false;
+        icicleFreeze = false;
         ownedAttacks.Clear();
         attacksInitialized = false;
         attackDamageMultipliers.Clear();
