@@ -51,7 +51,7 @@ Most tuning is done in the **Inspector**, with no code needed:
 
 The full game loop is playable. Still to do:
 - hand-drawn maps and scenery for worlds 3–5 (Brainrot and Christmas World have theirs; [`CLAUDE.md`](CLAUDE.md) has step-by-step recipes)
-- unique enemies and bosses for worlds 4–5, and a boss for Movie World (Christmas World has its Elf, Reindeer and Boss Reindeer; Movie World has Billy and Darth Vader)
+- unique enemies and bosses for worlds 4–5, (Christmas World has its Elf, Reindeer and Boss Reindeer; Movie World has Billy, Darth Vader and Super Darth Vader)
 - real sounds and music (sound effects are generated placeholders)
 - a balance pass from playtests (the latest tweaks: Berserk now gets weaker with each pick, and Reindeer shoot ~30% less)
 - a Windows build
