@@ -5,7 +5,8 @@ using UnityEngine.SceneManagement;
 // Plays background music, looping each song when it reaches the end.
 //   Main menu:   menu
 //   Each world:  a song for the normal (survival) part, then a DIFFERENT one
-//                when apocalypse mode starts
+//                when apocalypse mode starts (some worlds sometimes play a rare
+//                song when you arrive, see RareWorldSongs)
 // Songs fade into each other instead of cutting.
 //
 // The songs live in Assets/Resources/Music and are found by file name, so to
@@ -26,6 +27,14 @@ public class MusicManager : MonoBehaviour
         new Dictionary<string, (string, string)>
         {
             { "FreakyTaxiWorld", ("freaky", "freaky_apocalypse") },
+        };
+
+    // Rare songs: when you enter one of these worlds there's a chance (0.2 = 20%)
+    // it plays this song instead of its usual one. Apocalypse music is unchanged.
+    static readonly Dictionary<string, (string song, float chance)> RareWorldSongs =
+        new Dictionary<string, (string, float)>
+        {
+            { "ChristmasWorld", ("christmas_special", 0.2f) },
         };
 
     // Every other world picks at random from these, each time you enter it
@@ -170,6 +179,13 @@ public class MusicManager : MonoBehaviour
     void PlayWorldSong(bool apocalypse)
     {
         string world = GameManager.Instance.CurrentWorldName;
+
+        // Sometimes a world plays its rare song instead (only when you arrive, not at apocalypse)
+        if (!apocalypse && RareWorldSongs.TryGetValue(world, out var rare) && Random.value < rare.chance)
+        {
+            Play(rare.song);
+            return;
+        }
 
         if (WorldSongs.TryGetValue(world, out var songs))
         {
