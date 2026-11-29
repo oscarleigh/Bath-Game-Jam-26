@@ -170,7 +170,7 @@ MonoBehaviour:
   - ChristmasWorld
   - MovieWorld
   - FreakyTaxiWorld
-  - World5
+  - KevinWorld
   playerPrefab: {fileID: 515243685672179124, guid: c7bf26b353105cb43b775bb5466768d5, type: 3}
   survivalDuration: 300
   difficultyGrowth: 5
@@ -201,7 +201,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerStats
   baseMaxHealth: 100
   baseMoveSpeed: 5
-  healOnNewWorld: 0
+  healOnNewWorld: 1
   firstLevelXp: 5
   extraXpPerLevel: 5
   baseMagnetRange: 2.5

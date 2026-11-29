@@ -15,8 +15,8 @@ public class PlayerStats : MonoBehaviour
     [SerializeField] private float baseMoveSpeed = 5f;
 
     [Header("Between worlds")]
-    [Tooltip("Fully heal the player when they arrive in a new world. If off, damage carries over.")]
-    [SerializeField] private bool healOnNewWorld = false;
+    [Tooltip("Fully heal the player when they escape to a new world. If off, damage carries over.")]
+    [SerializeField] private bool healOnNewWorld = true;
 
     [Header("XP and levelling")]
     [Tooltip("XP needed to go from level 1 to level 2.")]

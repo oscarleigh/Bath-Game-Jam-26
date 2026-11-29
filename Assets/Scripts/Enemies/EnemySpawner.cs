@@ -130,7 +130,17 @@ public class EnemySpawner : MonoBehaviour
         if (!bossSpawned && (bossTime || gm.Phase == WorldPhase.Apocalypse))
         {
             bossSpawned = true;
-            SpawnBoss(SpawnPosition(player.position), gm);
+            if (bossPrefab != null)
+            {
+                GameObject boss = Instantiate(bossPrefab, player.position, Quaternion.identity);
+                boss.name = bossPrefab.name;
+                boss.transform.position = BossSpawnPosition(player.position, boss);
+
+                // Later worlds' bosses are tougher
+                Health bossHealth = boss.GetComponent<Health>();
+                if (bossHealth != null)
+                    bossHealth.SetMaxHealth(Mathf.RoundToInt(bossHealth.maxHealth * gm.WorldDifficulty));
+            }
         }
 
         // If spawns are faster than the frame rate, several can be due in one
@@ -256,6 +266,40 @@ public class EnemySpawner : MonoBehaviour
     bool IsAvailable(EnemySpawnEntry entry)
     {
         return entry.prefab != null && entry.weight > 0f && timeInWorld >= entry.appearsAfter;
+    }
+
+    // Bosses appear just past the EDGE of the screen (not the corners, like normal
+    // enemies), pushed out by their own size, so they walk into view within a second
+    // or two whichever side they come from. Big or slow bosses would otherwise take
+    // ages to arrive while their health bar is already showing.
+    Vector3 BossSpawnPosition(Vector3 playerPosition, GameObject boss)
+    {
+        Camera cam = Camera.main;
+        if (cam == null) return SpawnPosition(playerPosition);
+
+        float halfHeight = cam.orthographicSize;
+        float halfWidth = halfHeight * cam.aspect;
+
+        // How far the boss's picture reaches from its centre
+        float bossReach = 1f;
+        SpriteRenderer sprite = boss.GetComponent<SpriteRenderer>();
+        if (sprite != null) bossReach = Mathf.Max(sprite.bounds.extents.x, sprite.bounds.extents.y);
+
+        WorldMap map = WorldMap.Current;
+        for (int attempt = 0; attempt < 20; attempt++)
+        {
+            float angle = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+            Vector2 direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+
+            // Distance from the middle of the screen to its edge in this direction
+            float toEdgeX = Mathf.Abs(direction.x) > 0.001f ? halfWidth / Mathf.Abs(direction.x) : float.MaxValue;
+            float toEdgeY = Mathf.Abs(direction.y) > 0.001f ? halfHeight / Mathf.Abs(direction.y) : float.MaxValue;
+            float distance = Mathf.Min(toEdgeX, toEdgeY) + bossReach + 0.5f;
+
+            Vector3 spot = playerPosition + (Vector3)(direction * distance);
+            if (map == null || map.IsWalkable(spot, map.SpawnDistanceFromWall)) return spot;
+        }
+        return SpawnPosition(playerPosition);   // nowhere on the ground near the edge: use the normal rule
     }
 
     // A random point on a circle just bigger than the screen, centred on the Player
