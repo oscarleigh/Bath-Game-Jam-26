@@ -39,6 +39,16 @@ public class InfiniteBackground : MonoBehaviour
 
     private void Awake()
     {
+        // A world with a hand-drawn map (WorldMap) uses that as its floor. Both are
+        // drawn at the same depth, so leaving this on makes the map flicker in and
+        // out as the camera moves. Switch this one off instead.
+        if (FindAnyObjectByType<WorldMap>() != null)
+        {
+            Debug.LogWarning($"{gameObject.scene.name} has a WorldMap AND an InfiniteBackground. Turning the InfiniteBackground off: delete it from the scene.");
+            gameObject.SetActive(false);
+            return;
+        }
+
         spriteRenderer = GetComponent<SpriteRenderer>();
         if (spriteRenderer == null) spriteRenderer = gameObject.AddComponent<SpriteRenderer>();
 
