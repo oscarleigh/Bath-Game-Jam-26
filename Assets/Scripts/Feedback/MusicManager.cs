@@ -40,6 +40,23 @@ public class MusicManager : MonoBehaviour
     int current;          // which player is the one fading in / playing
     float fadeProgress = 1f;
     bool subscribed;
+    bool muted;
+
+    const string MutedSaveKey = "MusicMuted";   // remembered between play sessions
+
+    /// Mutes or unmutes the music. Songs keep playing silently, so unmuting
+    /// carries on where the song has got to. Remembered next time the game starts.
+    public bool IsMuted
+    {
+        get => muted;
+        set
+        {
+            muted = value;
+            foreach (AudioSource player in players) player.mute = muted;
+            PlayerPrefs.SetInt(MutedSaveKey, muted ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ClearOldInstance() { Instance = null; }
@@ -66,6 +83,8 @@ public class MusicManager : MonoBehaviour
             players[i].ignoreListenerPause = true;
             players[i].volume = 0f;
         }
+
+        IsMuted = PlayerPrefs.GetInt(MutedSaveKey, 0) == 1;
 
         SceneManager.sceneLoaded += OnSceneLoaded;
         if (SceneManager.GetActiveScene().name == MenuScene) Play(MenuSong);
