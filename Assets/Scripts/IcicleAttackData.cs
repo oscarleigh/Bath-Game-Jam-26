@@ -40,11 +40,11 @@ public class IcicleAttackData : AttackData
     public int hailExtraStones = 80;          // extra hail just for show
     public int hailShatterPieces = 8;         // ice bits each hailstone breaks into when it lands
     public float hailSize = 0.35f;            // world units
-    [Tooltip("PLACEHOLDER: Assets/Sprites/AttackSprites/hailstone.png")]
+    [Tooltip("Assets/Sprites/AttackSprites/hailstone.png")]
     public Sprite hailSprite;
 
     [Header("Visuals")]
-    [Tooltip("PLACEHOLDER: Assets/Sprites/AttackSprites/icicle.png. Draw it pointing RIGHT.")]
+    [Tooltip("Assets/Sprites/AttackSprites/icicle.png. Drawn pointing RIGHT.")]
     public Sprite icicleSprite;
     [Tooltip("How long the icicle looks, in world units (the picture is scaled to this).")]
     public float icicleLength = 0.7f;

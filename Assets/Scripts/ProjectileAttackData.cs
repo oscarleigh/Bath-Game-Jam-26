@@ -24,7 +24,7 @@ public class ProjectileAttackData : AttackData
     public float meteorDamageMultiplier = 4f;   // x the fireball's damage
     public float meteorWarning = 1.2f;          // seconds the shadow shows before it lands
     public float meteorSize = 2.5f;             // how big the meteor looks, in world units
-    [Tooltip("PLACEHOLDER: Assets/Sprites/AttackSprites/meteor.png")]
+    [Tooltip("Assets/Sprites/AttackSprites/meteor.png")]
     public Sprite meteorSprite;
     [Tooltip("PLACEHOLDER: Assets/Sprites/AttackSprites/meteor_shadow.png (scaled to the blast radius)")]
     public Sprite meteorShadowSprite;

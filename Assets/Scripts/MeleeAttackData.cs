@@ -24,7 +24,7 @@ public class MeleeAttackData : AttackData
     public float tornadoRadius = 1.5f;
     [Range(0f, 2f)] public float tornadoDamageFraction = 0.5f;   // of the punch's damage, every 0.25 s
     public float tornadoPush = 12f;                      // how hard it blows enemies back
-    [Tooltip("PLACEHOLDER: Assets/Sprites/AttackSprites/tornado.png")]
+    [Tooltip("Assets/Sprites/AttackSprites/tornado.png")]
     public Sprite tornadoSprite;
 
     public override void Perform(PlayerAttack player, Vector2 direction, int finalDamage)

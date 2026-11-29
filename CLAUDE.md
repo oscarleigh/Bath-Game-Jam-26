@@ -14,7 +14,7 @@ A 2D top-down bullet-hell roguelite made in Unity by a student team. Read this b
 
 These design rules were agreed with the team. Don't change them without asking.
 
-Controls: WASD move, IJKL attack, Space escape, Esc/P pause. Editor-only test keys: F1 skips to apocalypse, Z escapes to the next world with no cooldown, U/Y open a small/legendary upgrade screen, B/N show every available small/legendary upgrade, T spawns one of each of the world's enemies in front of the Player.
+Controls: WASD move, IJKL attack, Space escape, Esc/P pause. Editor-only test keys: F1 skips to apocalypse, F3 spawns the world's boss in front of the Player, Z escapes to the next world with no cooldown, U/Y open a small/legendary upgrade screen, B/N show every available small/legendary upgrade, T spawns one of each of the world's enemies in front of the Player.
 
 ## Stack and layout
 - **Unity 6000.6.10f1**, URP 2D, new Input System, TextMeshPro, C#.
@@ -118,13 +118,13 @@ The project includes the **Unity Pipeline** package (`com.unity.pipeline`), so t
 
 ## Open work (as of the Christmas World map PR)
 - **Placeholders:**
-  - World 2 is ChristmasWorld (was MovieWorld): Elf and Reindeer (shoots 2 bullets 30° either side of the Player every 3.6s; was 2.5s, cut ~30% after playtesting) enemies, and the Boss Reindeer (`Boss_Reindeer`: no shooting, charges with `EnemyCharge`: walk, wind up, dash, rest). Its map is a snow platform floating in space.
+  - World 2 is ChristmasWorld (was MovieWorld): Elf and Reindeer (shoots 2 bullets 30° either side of the Player every 3.6s; was 2.5s, cut ~30% after playtesting) enemies, and the Boss Reindeer (`Boss_Reindeer`: no shooting, charges with `EnemyCharge`: walk, wind up, dash, rest; during the wind-up a red path with the arrow picture shows the dash, locking and flashing for the last 35%). Its map is a snow platform floating in space.
   - World 3 is MovieWorld (was World3): Billy (`Enemy_Billy`: chases, very fast from far away, slows near you) and Darth Vader (`Enemy_DarthVader`: 1.4x size, keeps 4–6 units away, 10 touch damage, throws a slow boomerang lightsaber every ~5s). Boss: Super Darth Vader (`Boss_SuperDarthVader`): BossController cycles three saber attacks (fan, ring, spiral, all firing `EnemyBullet_Lightsaber`) every 5s, while a big boomerang lightsaber (LightsaberThrower, red aim line) runs on its own timer. Its map (`movie_map.png`) is a grass island with walk-of-fame star tiles, floating in space. Props: 25 popcorn boxes (`Popcorn` prefab, scattered by a `PropScatter` like Christmas World's candy canes; you walk behind them, enemies walk through).
-  - World 4 is FreakyTaxiWorld (was World4): four chasers that never shoot, all equally common from the start: Kaya (`Enemy_Kaya`: slow 1.8, 40 HP, 3 XP), Remy (`Enemy_Remy`: speed 2.8, 10 HP), Mia (`Enemy_Mia`: speed 2.8, 20 HP, 2 XP) and Yukio (`Enemy_Yukio`: very fast 4.5, 8 HP). All do 10 touch damage. Still the endless floor and the Big Tung boss.
+  - World 4 is FreakyTaxiWorld (was World4): four chasers that never shoot, all equally common from the start: Kaya (`Enemy_Kaya`: slow 1.8, 40 HP, 3 XP), Remy (`Enemy_Remy`: speed 2.8, 10 HP), Mia (`Enemy_Mia`: speed 2.8, 20 HP, 2 XP) and Yukio (`Enemy_Yukio`: very fast 4.5, 8 HP). All do 10 touch damage. Boss: Freaky Taxi (`Boss_FreakyTaxi`: no shooting, 35 touch damage, charges like the Boss Reindeer with `EnemyCharge`, dash speed 16). Still the endless floor.
   - World 5 is a copy of BrainrotWorld with only a different floor colour: no map, no props, and the same Skibidi / Tung / Big Tung.
   - `Boss_BigTung` is a purple-tinted Tung. After playtesting it only has the ring attack: 8 bullets in all directions every 19s (about 0.4 bullets a second; enraged every ~13s).
-  - Sounds are generated beeps: add real clips via a `SoundManager` in Boot.
-  - There's no music.
+  - Sounds are generated beeps: add real clips via a `SoundManager` in Boot. (Music is real: `Assets/Resources/Music`.)
+  - Weapon and ultra art in `Assets/Sprites/AttackSprites` is now drawn by the team (hailstone, icicle, meteor, tornado, poison_cloud, arrow); only `meteor_shadow.png` is still a code-era placeholder.
 - **Open design questions:** the escape speedrun (surviving 60s per world and escaping); escaping World 5 as the win condition; the floating player health text duplicating the HUD.
 - **Still to do:** maps, props, enemies and bosses for Worlds 3–5 (see Recipes); a balance pass from real playtests (Berserk and Reindeer were the latest tweaks); a Windows build; a manual check of the F1 key.
 - **Known issues:**

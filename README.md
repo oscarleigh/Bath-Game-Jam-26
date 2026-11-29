@@ -27,7 +27,7 @@ Survive the swarm, beat the boss, or run for it. Then do it again, four more tim
 2. Clone the repo and open the project folder in Unity.
 3. Open `Assets/Scenes/Boot.unity` and press **Play**. Always start from **Boot**: it sets up the game.
 
-Testing shortcuts (Unity Editor only): **F1** skips to apocalypse; **Z** jumps to the next world (no cooldown); **U** / **Y** open a normal / legendary upgrade screen; **B** / **N** show every available normal / legendary upgrade; **T** spawns one of each of the world's enemies in front of you.
+Testing shortcuts (Unity Editor only): **F1** skips to apocalypse; **F3** spawns the boss; **Z** jumps to the next world (no cooldown); **U** / **Y** open a normal / legendary upgrade screen; **B** / **N** show every available normal / legendary upgrade; **T** spawns one of each of the world's enemies in front of you.
 
 ## Project layout
 
@@ -51,7 +51,7 @@ Most tuning is done in the **Inspector**, with no code needed:
 
 The full game loop is playable. Still to do:
 - hand-drawn maps and scenery for worlds 4–5 (Brainrot, Christmas and Movie World have theirs; [`CLAUDE.md`](CLAUDE.md) has step-by-step recipes)
-- a boss and map for Freaky Taxi World (it has its own Kaya, Remy, Mia and Yukio enemies), unique enemies and a boss for world 5, (Christmas World has its Elf, Reindeer and Boss Reindeer; Movie World has Billy, Darth Vader and Super Darth Vader)
+- a map for Freaky Taxi World (it has its own Kaya, Remy, Mia and Yukio enemies and the Freaky Taxi boss), unique enemies and a boss for world 5, (Christmas World has its Elf, Reindeer and Boss Reindeer; Movie World has Billy, Darth Vader and Super Darth Vader)
 - real sounds and music (sound effects are generated placeholders)
 - a balance pass from playtests (the latest tweaks: Berserk now gets weaker with each pick, and Reindeer shoot ~30% less)
 - a Windows build

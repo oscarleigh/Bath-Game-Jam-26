@@ -33,10 +33,27 @@ public class EnemyCharge : MonoBehaviour
     [Tooltip("World units per second while dashing. The Player walks at 5.")]
     public float dashSpeed = 13f;
 
+    [Header("Warning before each dash")]
+    [Tooltip("Picture at the end of the warning, pointing the way the dash will go (drawn pointing RIGHT). Optional.")]
+    public Sprite warningArrow;
+    [Tooltip("The see-through path on the floor showing where the dash will go.")]
+    public Color warningColor = new Color(1f, 0.15f, 0.15f, 0.4f);
+    [Tooltip("Width of the warning path, in world units (about as wide as the enemy).")]
+    public float warningWidth = 1.5f;
+    [Tooltip("Length of the arrow picture, in world units.")]
+    public float warningArrowLength = 2f;
+    [Tooltip("The last part of the wind-up where the aim stops following the Player and the warning flashes. " +
+             "0.35 = last 35%. That's when to dodge!")]
+    [Range(0f, 1f)] public float lockFraction = 0.35f;
+
     enum Step { Walk, WindUp, Dash, Rest }
     Step step = Step.Walk;
     float stepEndsAt;
     Vector2 dashDirection;
+    float lockAt;               // during the wind-up, the aim stops moving at this time
+
+    SpriteRenderer warningPath;   // made in code from a plain white square
+    SpriteRenderer warningTip;    // the arrow picture
 
     Rigidbody2D body;
     EnemyChase chase;
@@ -71,13 +88,11 @@ public class EnemyCharge : MonoBehaviour
 
             case Step.WindUp:
                 body.linearVelocity = Vector2.zero;
-                Face(player.position - transform.position);
-                if (Time.time >= stepEndsAt)
-                {
-                    // Lock in the direction NOW, so the Player can dodge sideways
-                    dashDirection = ((Vector2)(player.position - transform.position)).normalized;
-                    StartStep(Step.Dash, dashTime);
-                }
+                // Aim at the Player until the lock, then keep that direction (the warning shows it)
+                Vector2 toPlayer = player.position - transform.position;
+                if (Time.time < lockAt && toPlayer.sqrMagnitude > 0.0001f) dashDirection = toPlayer.normalized;
+                Face(dashDirection);
+                if (Time.time >= stepEndsAt) StartStep(Step.Dash, dashTime);
                 break;
 
             case Step.Dash:
@@ -100,6 +115,63 @@ public class EnemyCharge : MonoBehaviour
             float wobble = Mathf.Sin(Time.time * 40f) * 0.04f;
             transform.localScale = new Vector3(normalScale.x * (1.12f + wobble), normalScale.y * 0.88f, normalScale.z);
         }
+        DrawWarning(step == Step.WindUp);
+    }
+
+    // The warning: a red path on the floor as long as the dash, with the arrow at
+    // the end pointing the way it will go. It flashes once the aim is locked.
+    void DrawWarning(bool show)
+    {
+        if (!show)
+        {
+            if (warningPath != null) warningPath.gameObject.SetActive(false);
+            if (warningTip != null) warningTip.gameObject.SetActive(false);
+            return;
+        }
+
+        if (warningPath == null)
+        {
+            warningPath = new GameObject("ChargeWarningPath").AddComponent<SpriteRenderer>();
+            warningPath.sprite = RuntimeSprites.White;   // 1 x 1 unit white square, stretched into the path
+            warningPath.sortingOrder = -5;               // on the floor, under the characters
+            if (warningArrow != null)
+            {
+                warningTip = new GameObject("ChargeWarningArrow").AddComponent<SpriteRenderer>();
+                warningTip.sprite = warningArrow;
+                warningTip.sortingOrder = -4;
+            }
+        }
+        warningPath.gameObject.SetActive(true);
+
+        float length = dashSpeed * dashTime;   // how far the dash goes (unless it hits something)
+        float angle = Mathf.Atan2(dashDirection.y, dashDirection.x) * Mathf.Rad2Deg;
+        Vector2 start = transform.position;
+
+        warningPath.transform.position = start + dashDirection * length / 2f;
+        warningPath.transform.rotation = Quaternion.Euler(0f, 0f, angle);
+        warningPath.transform.localScale = new Vector3(length, warningWidth, 1f);
+
+        bool locked = Time.time >= lockAt;
+        Color c = warningColor;
+        bool flashOn = Mathf.Repeat(Time.time * 8f, 1f) < 0.5f;
+        if (locked) c.a = flashOn ? Mathf.Min(1f, warningColor.a * 2f) : warningColor.a * 0.5f;
+        warningPath.color = c;
+
+        if (warningTip != null)
+        {
+            warningTip.gameObject.SetActive(true);
+            warningTip.transform.position = start + dashDirection * (length - warningArrowLength / 2f);
+            warningTip.transform.rotation = Quaternion.Euler(0f, 0f, angle);
+            float spriteLength = Mathf.Max(0.01f, warningArrow.bounds.size.x);
+            warningTip.transform.localScale = Vector3.one * (warningArrowLength / spriteLength);
+            warningTip.color = locked && !flashOn ? new Color(1f, 1f, 1f, 0.5f) : Color.white;
+        }
+    }
+
+    void OnDestroy()
+    {
+        if (warningPath != null) Destroy(warningPath.gameObject);
+        if (warningTip != null) Destroy(warningTip.gameObject);
     }
 
     // Unity calls this when our collider bumps into a solid one. Hitting
@@ -124,13 +196,14 @@ public class EnemyCharge : MonoBehaviour
     {
         step = next;
         stepEndsAt = Time.time + seconds;
+        if (next == Step.WindUp) lockAt = stepEndsAt - seconds * lockFraction;
         transform.localScale = normalScale;
 
         // EnemyChase only walks during the Walk step
         if (chase != null) chase.enabled = next == Step.Walk;
     }
 
-    // Mirrors the sprite so it looks at the Player (same rule as EnemyChase)
+    // Mirrors the sprite so it looks the given way (same rule as EnemyChase)
     void Face(Vector2 toPlayer)
     {
         if (spriteRenderer == null || chase == null || Mathf.Abs(toPlayer.x) < 0.05f) return;

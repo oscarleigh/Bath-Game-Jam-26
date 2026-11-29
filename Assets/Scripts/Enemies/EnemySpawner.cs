@@ -110,6 +110,17 @@ public class EnemySpawner : MonoBehaviour
 
         TestSpawnAll(player, gm.TotalDifficulty);
 
+        // Testing shortcut, Editor only: F3 brings in this world's boss right now,
+        // a few units in front of the Player. It counts as the world's boss, so the
+        // timed one won't come as well. Press again for another.
+        Keyboard f3Keyboard = Keyboard.current;
+        if (Application.isEditor && f3Keyboard != null && f3Keyboard.f3Key.wasPressedThisFrame && bossPrefab != null)
+        {
+            Debug.Log("F3: spawning the boss (Editor testing shortcut)");
+            bossSpawned = true;
+            SpawnBoss(player.position + (Vector3)(playerFacing * 6f), gm);
+        }
+
         timeInWorld += Time.deltaTime;
         spawnTimer -= Time.deltaTime;
 
@@ -119,16 +130,7 @@ public class EnemySpawner : MonoBehaviour
         if (!bossSpawned && (bossTime || gm.Phase == WorldPhase.Apocalypse))
         {
             bossSpawned = true;
-            if (bossPrefab != null)
-            {
-                GameObject boss = Instantiate(bossPrefab, SpawnPosition(player.position), Quaternion.identity);
-                boss.name = bossPrefab.name;
-
-                // Later worlds' bosses are tougher
-                Health bossHealth = boss.GetComponent<Health>();
-                if (bossHealth != null)
-                    bossHealth.SetMaxHealth(Mathf.RoundToInt(bossHealth.maxHealth * gm.WorldDifficulty));
-            }
+            SpawnBoss(SpawnPosition(player.position), gm);
         }
 
         // If spawns are faster than the frame rate, several can be due in one
@@ -158,6 +160,18 @@ public class EnemySpawner : MonoBehaviour
         GameObject prefab = PickEnemy();
         if (prefab == null) return;
         SpawnAt(prefab, SpawnPosition(playerPosition), difficulty);
+    }
+
+    // Creates the world's boss. Later worlds' bosses are tougher.
+    void SpawnBoss(Vector3 position, GameManager gm)
+    {
+        if (bossPrefab == null) return;
+        GameObject boss = Instantiate(bossPrefab, position, Quaternion.identity);
+        boss.name = bossPrefab.name;
+
+        Health bossHealth = boss.GetComponent<Health>();
+        if (bossHealth != null)
+            bossHealth.SetMaxHealth(Mathf.RoundToInt(bossHealth.maxHealth * gm.WorldDifficulty));
     }
 
     // Creates one enemy at a position and makes it as tough as the difficulty says
