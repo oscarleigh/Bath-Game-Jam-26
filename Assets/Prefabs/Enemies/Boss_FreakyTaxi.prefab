@@ -18,7 +18,7 @@ GameObject:
   - component: {fileID: 4796315267687109515}
   - component: {fileID: 1890046104869603573}
   - component: {fileID: 6233445566778899001}
-  - component: {fileID: 9566778899001122334}
+  - component: {fileID: 4566778899001122334}
   m_Layer: 3
   m_Name: Boss_FreakyTaxi
   m_TagString: Untagged
@@ -269,7 +269,7 @@ MonoBehaviour:
   warningWidth: 2.2
   warningArrowLength: 2
   lockFraction: 0.35
---- !u!114 &9566778899001122334
+--- !u!114 &4566778899001122334
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
