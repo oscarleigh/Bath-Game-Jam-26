@@ -14,7 +14,7 @@ A 2D top-down bullet-hell roguelite made in Unity by a student team. Read this b
 
 These design rules were agreed with the team. Don't change them without asking.
 
-Controls: WASD move, IJKL attack, Space escape, Esc/P pause. Editor-only test keys: F1 skips to apocalypse, U/Y open a small/legendary upgrade screen, B/N show every available small/legendary upgrade, T spawns one of each of the world's enemies in front of the Player.
+Controls: WASD move, IJKL attack, Space escape, Esc/P pause. Editor-only test keys: F1 skips to apocalypse, Z escapes to the next world with no cooldown, U/Y open a small/legendary upgrade screen, B/N show every available small/legendary upgrade, T spawns one of each of the world's enemies in front of the Player.
 
 ## Stack and layout
 - **Unity 6000.6.10f1**, URP 2D, new Input System, TextMeshPro, C#.

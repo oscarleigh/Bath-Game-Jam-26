@@ -27,7 +27,7 @@ Survive the swarm, beat the boss, or run for it. Then do it again, four more tim
 2. Clone the repo and open the project folder in Unity.
 3. Open `Assets/Scenes/Boot.unity` and press **Play**. Always start from **Boot**: it sets up the game.
 
-Testing shortcuts (Unity Editor only): **F1** skips to apocalypse; **U** / **Y** open a normal / legendary upgrade screen; **B** / **N** show every available normal / legendary upgrade; **T** spawns one of each of the world's enemies in front of you.
+Testing shortcuts (Unity Editor only): **F1** skips to apocalypse; **Z** jumps to the next world (no cooldown); **U** / **Y** open a normal / legendary upgrade screen; **B** / **N** show every available normal / legendary upgrade; **T** spawns one of each of the world's enemies in front of you.
 
 ## Project layout
 

@@ -171,6 +171,15 @@ public class GameManager : MonoBehaviour
             Debug.Log("F1: skipping to apocalypse (Editor testing shortcut)");
             timeInWorld = survivalDuration;
         }
+
+        // Testing shortcut, Editor only: Z escapes to the next world straight away,
+        // ignoring the escape cooldown (escaping the last world still wins the run)
+        if (Application.isEditor && keyboard != null && keyboard.zKey.wasPressedThisFrame && IsGameplayActive)
+        {
+            Debug.Log("Z: skipping to the next world (Editor testing shortcut)");
+            nextEscapeTime = 0f;
+            EscapeWorld();
+        }
     }
 
     public void StartGame()
