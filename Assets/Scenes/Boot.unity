@@ -201,7 +201,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerStats
   baseMaxHealth: 100
   baseMoveSpeed: 5
-  healOnNewWorld: 0
+  healOnNewWorld: 1
   firstLevelXp: 5
   extraXpPerLevel: 5
   baseMagnetRange: 2.5
