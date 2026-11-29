@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // What an upgrade changes. Add new kinds at the END of this list
@@ -51,8 +52,8 @@ public class UpgradeData : ScriptableObject
              "(for Unlock Attack: only if you DON'T own it yet). Leave empty for upgrades that are always allowed.")]
     public AttackData targetAttack;
 
-    [Tooltip("Optional. This upgrade only shows up after you've taken that one (e.g. Outer Ring needs Blade Storm).")]
-    public UpgradeData requiresUpgrade;
+    [Tooltip("Optional. This upgrade only shows up after you've taken ALL of these (e.g. an ultra needs both of its weapon's legendaries).")]
+    public List<UpgradeData> requiresUpgrades = new List<UpgradeData>();
 
     [Tooltip("Tick for upgrades that can only be picked once per run (evolutions).")]
     public bool onlyOnce = false;
@@ -79,7 +80,8 @@ public class UpgradeData : ScriptableObject
     public bool IsAvailable()
     {
         if (onlyOnce && RunStats.HasTaken(this)) return false;
-        if (requiresUpgrade != null && !RunStats.HasTaken(requiresUpgrade)) return false;
+        foreach (UpgradeData required in requiresUpgrades)
+            if (required != null && !RunStats.HasTaken(required)) return false;
 
         // No point offering a heal when you're already at full health
         if (type == UpgradeType.Heal)

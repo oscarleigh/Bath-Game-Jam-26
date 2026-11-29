@@ -18,6 +18,6 @@ MonoBehaviour:
   type: 21
   amount: 2
   targetAttack: {fileID: 11400000, guid: 053281fbf02244b6a653495989d426cf, type: 2}
-  requiresUpgrade: {fileID: 0}
+  requiresUpgrades: []
   onlyOnce: 1
   customDescription: A second, wider ring of 2 blades spinning the other way

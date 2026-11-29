@@ -18,7 +18,7 @@ MonoBehaviour:
   type: 22
   amount: 2
   targetAttack: {fileID: 11400000, guid: 37e8c637c3134386a0ac9fcce521ac4c, type: 2}
-  requiresUpgrade: {fileID: 0}
+  requiresUpgrades: []
   onlyOnce: 1
   repeatFalloff: 1
   customDescription: 

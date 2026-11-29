@@ -18,6 +18,6 @@ MonoBehaviour:
   type: 20
   amount: 1
   targetAttack: {fileID: 11400000, guid: 524d1c7f57cb2422a87b198dd7531800, type: 2}
-  requiresUpgrade: {fileID: 0}
+  requiresUpgrades: []
   onlyOnce: 1
   customDescription: "Small auras appear around you: half the size, 3/4 the damage"

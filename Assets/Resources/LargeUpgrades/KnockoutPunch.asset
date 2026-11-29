@@ -18,6 +18,6 @@ MonoBehaviour:
   type: 19
   amount: 14
   targetAttack: {fileID: 11400000, guid: 16cfb47e519aa4b2ca807e2fbe6fb17c, type: 2}
-  requiresUpgrade: {fileID: 0}
+  requiresUpgrades: []
   onlyOnce: 1
   customDescription: Punches knock enemies back
