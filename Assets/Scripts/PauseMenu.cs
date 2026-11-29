@@ -21,6 +21,8 @@ public class PauseMenu : MonoBehaviour
     static readonly Color ButtonHover = new Color(0.25f, 0.32f, 0.55f);
 
     GameObject panel;
+    TMP_Text musicButtonText;   // "Music: On" / "Music: Off"
+    TMP_Text soundButtonText;   // "Sound: On" / "Sound: Off"
     public bool IsPaused => panel != null && panel.activeSelf;
 
     // Clears the old one from the last play session (Domain Reload is off in this project)
@@ -57,7 +59,35 @@ public class PauseMenu : MonoBehaviour
     {
         MakeSureEventSystemExists();
         Time.timeScale = 0f;   // freezes movement, enemies, bullets and timers
+        UpdateMusicLabel();
+        UpdateSoundLabel();
         panel.SetActive(true);
+    }
+
+    public void ToggleMusic()
+    {
+        if (MusicManager.Instance == null) return;
+        MusicManager.Instance.IsMuted = !MusicManager.Instance.IsMuted;
+        UpdateMusicLabel();
+    }
+
+    public void ToggleSound()
+    {
+        if (SoundManager.Instance == null) return;
+        SoundManager.Instance.IsMuted = !SoundManager.Instance.IsMuted;
+        UpdateSoundLabel();
+    }
+
+    void UpdateSoundLabel()
+    {
+        bool muted = SoundManager.Instance != null && SoundManager.Instance.IsMuted;
+        soundButtonText.text = muted ? "Sound: Off" : "Sound: On";
+    }
+
+    void UpdateMusicLabel()
+    {
+        bool muted = MusicManager.Instance != null && MusicManager.Instance.IsMuted;
+        musicButtonText.text = muted ? "Music: Off" : "Music: On";
     }
 
     public void Resume()
@@ -114,11 +144,21 @@ public class PauseMenu : MonoBehaviour
         NewButton("Resume", panelRect, "Resume", 120).onClick.AddListener(Resume);
         NewButton("Restart", panelRect, "Restart Run", 0).onClick.AddListener(Restart);
         NewButton("Main Menu", panelRect, "Main Menu", -120).onClick.AddListener(GoToMainMenu);
+        // Music and Sound side by side
+        Button musicButton = NewButton("Music", panelRect, "Music: On", -240);
+        musicButton.onClick.AddListener(ToggleMusic);
+        musicButtonText = musicButton.GetComponentInChildren<TMP_Text>();
+        ((RectTransform)musicButton.transform).anchoredPosition = new Vector2(-245, -240);
+
+        Button soundButton = NewButton("Sound", panelRect, "Sound: On", -240);
+        soundButton.onClick.AddListener(ToggleSound);
+        soundButtonText = soundButton.GetComponentInChildren<TMP_Text>();
+        ((RectTransform)soundButton.transform).anchoredPosition = new Vector2(245, -240);
 
         TMP_Text controls = NewText("Controls", panelRect,
             "<b>WASD</b> move     <b>IJKL</b> attack     <b>SPACE</b> escape to the next world     <b>ESC</b> resume", 32);
         controls.color = new Color(1f, 1f, 1f, 0.75f);
-        Place(controls.rectTransform, new Vector2(1700, 60), -320);
+        Place(controls.rectTransform, new Vector2(1700, 60), -360);
     }
 
     Button NewButton(string name, Transform parent, string label, float y)

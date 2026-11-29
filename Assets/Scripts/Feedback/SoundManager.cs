@@ -84,6 +84,24 @@ public class SoundManager : MonoBehaviour
         for (int i = 0; i < count; i++) lastPlayed[i] = -1f;
         generated = new AudioClip[count];
         BuildPlaceholders();
+
+        IsMuted = PlayerPrefs.GetInt(MutedSaveKey, 0) == 1;
+    }
+
+    bool muted;
+    const string MutedSaveKey = "SfxMuted";   // remembered between play sessions
+
+    /// Mutes or unmutes every sound effect (not the music). Remembered next time the game starts.
+    public bool IsMuted
+    {
+        get => muted;
+        set
+        {
+            muted = value;
+            foreach (AudioSource voice in voices) voice.mute = muted;   // also silences sounds already playing
+            PlayerPrefs.SetInt(MutedSaveKey, muted ? 1 : 0);
+            PlayerPrefs.Save();
+        }
     }
 
     bool subscribed;
@@ -109,6 +127,7 @@ public class SoundManager : MonoBehaviour
 
     void PlaySound(Sound sound)
     {
+        if (muted) return;
         int index = (int)sound;
         float now = Time.unscaledTime;
         if (now - lastPlayed[index] < minGapBetweenSameSound) return;
