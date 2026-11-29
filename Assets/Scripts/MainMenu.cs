@@ -46,7 +46,7 @@ public class MainMenu : MonoBehaviour
 
     // ---- Intro comic (shown after pressing Play) ----
     [Tooltip("Seconds between comic panels appearing.")]
-    public float comicSecondsPerPanel = 2f;
+    public float comicSecondsPerPanel = 1.2f;
     RectTransform menuRoot;
     bool comicPlaying;
 
@@ -253,7 +253,8 @@ public class MainMenu : MonoBehaviour
         Button go = NewButton("Go", page, "GO!", 0);
         RectTransform goRect = (RectTransform)go.transform;
         goRect.anchorMin = goRect.anchorMax = new Vector2(0.5f, 0f);
-        goRect.anchoredPosition = new Vector2(0f, 60f);
+        goRect.sizeDelta = new Vector2(300f, 70f);   // smaller than the menu buttons, to fit under the comic
+        goRect.anchoredPosition = new Vector2(0f, 55f);
 
         // Green, so it stands out as the way forward
         ColorBlock goColors = go.colors;
