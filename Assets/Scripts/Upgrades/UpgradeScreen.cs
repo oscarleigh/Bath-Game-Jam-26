@@ -51,6 +51,7 @@ public class UpgradeScreen : MonoBehaviour
     static readonly Vector2 CardGap = new Vector2(70, 40);
 
     GameObject panel;
+    Button skipButton;
     Action onPicked;
     bool showingLarge;
     float shownTime;
@@ -92,6 +93,7 @@ public class UpgradeScreen : MonoBehaviour
         if (!panel.activeSelf) return;
 
         float t = Time.unscaledTime - shownTime;
+        if (!skipButton.interactable && t >= SkipDelay) skipButton.interactable = true;
 
         // Screen flash fades out
         if (flash.gameObject.activeSelf)
@@ -111,6 +113,52 @@ public class UpgradeScreen : MonoBehaviour
             heading.rectTransform.localScale = Vector3.one * (1f + pulse * 0.06f);
             heading.color = Color.Lerp(Gold, Color.white, pulse * 0.5f);
         }
+
+        HandleHotkeys();
+    }
+
+    // [1] [2] [3] pick a card (number row or numpad), [X] skips.
+    // Cards ignore keys until they've finished popping in, so a key held down
+    // when the screen opens can't pick something by accident.
+    void HandleHotkeys()
+    {
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null) return;
+
+        Key[] numberKeys = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9 };
+        Key[] numpadKeys = { Key.Numpad1, Key.Numpad2, Key.Numpad3, Key.Numpad4, Key.Numpad5, Key.Numpad6, Key.Numpad7, Key.Numpad8, Key.Numpad9 };
+
+        List<UpgradeCard> visible = VisibleCards();
+        for (int i = 0; i < visible.Count && i < numberKeys.Length; i++)
+        {
+            if (keyboard[numberKeys[i]].wasPressedThisFrame || keyboard[numpadKeys[i]].wasPressedThisFrame)
+            {
+                visible[i].PressFromKeyboard();
+                return;
+            }
+        }
+
+        if (keyboard[SkipKey].wasPressedThisFrame && skipButton.interactable) Skip();
+    }
+
+    const Key SkipKey = Key.X;
+    const float SkipDelay = 0.5f;   // seconds before Skip works, so it isn't pressed by accident
+
+    // The cards on screen, left to right (hidden ones left out)
+    List<UpgradeCard> VisibleCards()
+    {
+        List<UpgradeCard> visible = new List<UpgradeCard>();
+        foreach (UpgradeCard card in cards)
+            if (card.gameObject.activeSelf) visible.Add(card);
+        return visible;
+    }
+
+    // Labels each visible card with the number key that picks it
+    void LabelHotkeys()
+    {
+        List<UpgradeCard> visible = VisibleCards();
+        for (int i = 0; i < visible.Count; i++)
+            visible[i].SetHotkey(i < 9 ? "[" + (i + 1) + "]" : "");
     }
 
     public bool IsShowing => panel != null && panel.activeSelf;
@@ -166,6 +214,8 @@ public class UpgradeScreen : MonoBehaviour
         UseCardLayout(CardCount);
         if (large) SetUpLargeCards(pool);
         else SetUpSmallCards(pool);
+        LabelHotkeys();
+        skipButton.interactable = false;   // turned on after SkipDelay (see Update)
 
         MakeSureEventSystemExists();
         Time.timeScale = 0f;     // freeze the game while choosing
@@ -179,6 +229,20 @@ public class UpgradeScreen : MonoBehaviour
 
         // Every legendary upgrade also heals the Player to full, for free
         if (showingLarge) FullHeal();
+        Close();
+    }
+
+    /// Closes the screen without taking an upgrade (the Skip button / X key).
+    /// The game carries on exactly as if an upgrade had been picked, just without one.
+    public void Skip()
+    {
+        if (!IsShowing) return;
+        Close();
+    }
+
+    // Hides the screen, unfreezes the game, and moves on (next queued screen, if any)
+    void Close()
+    {
         panel.SetActive(false);
         Time.timeScale = 1f;
         onPicked?.Invoke();
@@ -223,6 +287,8 @@ public class UpgradeScreen : MonoBehaviour
             cards[i].gameObject.SetActive(used);
             if (used) cards[i].Setup(pool[i], this, large ? TagFor(pool[i]) : "", i * 0.02f, 1f);
         }
+        LabelHotkeys();
+        skipButton.interactable = false;
 
         MakeSureEventSystemExists();
         Time.timeScale = 0f;
@@ -484,6 +550,27 @@ public class UpgradeScreen : MonoBehaviour
         for (int i = 0; i < CardCount; i++) cards.Add(BuildCard(cardRow, i));
         UseCardLayout(CardCount);
 
+        // Skip button, bottom-right corner
+        RectTransform skipRect = NewRect("Skip", panelRect);
+        skipRect.anchorMin = skipRect.anchorMax = new Vector2(1f, 0f);
+        skipRect.sizeDelta = new Vector2(260, 80);
+        skipRect.anchoredPosition = new Vector2(-170, 80);
+        // Invisible background: you only see the text, but the whole area is still clickable
+        Image skipBackground = skipRect.gameObject.AddComponent<Image>();
+        skipBackground.color = new Color(0f, 0f, 0f, 0f);
+        TMP_Text skipText = NewText("Label", skipRect, "Skip  [X]", 34);
+        Stretch(skipText.rectTransform);
+        skipButton = skipRect.gameObject.AddComponent<Button>();
+        skipButton.targetGraphic = skipText;   // hover/press/disabled colour the text instead
+        ColorBlock skipColors = skipButton.colors;
+        skipColors.normalColor = new Color(1f, 1f, 1f, 0.8f);
+        skipColors.highlightedColor = Gold;
+        skipColors.pressedColor = new Color(0.7f, 0.7f, 0.7f, 1f);
+        skipColors.selectedColor = skipColors.normalColor;
+        skipColors.disabledColor = new Color(1f, 1f, 1f, 0.3f);
+        skipButton.colors = skipColors;
+        skipButton.onClick.AddListener(Skip);
+
         // White flash over everything (large only)
         RectTransform flashRect = NewRect("Flash", panelRect);
         Stretch(flashRect);
@@ -531,7 +618,17 @@ public class UpgradeScreen : MonoBehaviour
         description.color = new Color(1f, 0.85f, 0.3f);
         TopAnchor(description.rectTransform, new Vector2(340, 120), -435);
 
+        // Hotkey number in the top-left corner, e.g. [1]
+        TMP_Text hotkey = NewText("Hotkey", rect, "", 30);
+        hotkey.color = new Color(1f, 1f, 1f, 0.6f);
+        hotkey.fontStyle = FontStyles.Bold;
+        RectTransform hotkeyRect = hotkey.rectTransform;
+        hotkeyRect.anchorMin = hotkeyRect.anchorMax = new Vector2(0f, 1f);
+        hotkeyRect.sizeDelta = new Vector2(70, 50);
+        hotkeyRect.anchoredPosition = new Vector2(42, -32);
+
         UpgradeCard card = rect.gameObject.AddComponent<UpgradeCard>();
+        card.hotkeyText = hotkey;
         card.background = background;
         card.outline = outline;
         card.iconImage = icon;

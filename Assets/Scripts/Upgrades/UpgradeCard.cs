@@ -15,6 +15,7 @@ public class UpgradeCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     public TMP_Text descriptionText;
     public Button button;
     public CanvasGroup canvasGroup;   // fades the whole card (used for locked cards)
+    public TMP_Text hotkeyText;       // "[1]" in the corner: the key that picks this card
 
     const float PopDuration = 0.35f;
     const float HoverScale = 1.08f;
@@ -95,6 +96,21 @@ public class UpgradeCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
 
         float target = baseScale * (hovered && !locked ? HoverScale : 1f);
         transform.localScale = Vector3.Lerp(transform.localScale, Vector3.one * target, 1f - Mathf.Exp(-15f * dt));
+    }
+
+    // Shows which number key picks this card. Empty = no key.
+    public void SetHotkey(string label)
+    {
+        hotkeyText.text = label;
+        hotkeyText.gameObject.SetActive(!string.IsNullOrEmpty(label) && !locked);
+    }
+
+    // Picks this card as if it was clicked. Does nothing while it's still popping in or locked.
+    public bool PressFromKeyboard()
+    {
+        if (!gameObject.activeInHierarchy || !button.interactable) return false;
+        button.onClick.Invoke();
+        return true;
     }
 
     public void OnPointerEnter(PointerEventData eventData) { hovered = true; }
