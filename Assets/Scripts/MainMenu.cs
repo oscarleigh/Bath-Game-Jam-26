@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.InputSystem;
@@ -41,6 +43,12 @@ public class MainMenu : MonoBehaviour
     static readonly Color ButtonHover = new Color(0.25f, 0.32f, 0.55f);
 
     GameObject howToPlayPage, aboutPage;
+
+    // ---- Intro comic (shown after pressing Play) ----
+    [Tooltip("Seconds between comic panels appearing.")]
+    public float comicSecondsPerPanel = 2f;
+    RectTransform menuRoot;
+    bool comicPlaying;
 
     // The Play button calls this (the old scene button did too)
     public void OnStartButtonPressed() => GameManager.Instance.StartGame();
@@ -98,7 +106,8 @@ public class MainMenu : MonoBehaviour
         canvasObject.AddComponent<GraphicRaycaster>();
         RectTransform root = (RectTransform)canvasObject.transform;
 
-        NewButton("Play", root, "Play", 210).onClick.AddListener(OnStartButtonPressed);
+        menuRoot = root;
+        NewButton("Play", root, "Play", 210).onClick.AddListener(PlayIntroComic);
         NewButton("How to Play", root, "How to Play", 70).onClick.AddListener(() => ShowPage(howToPlayPage));
         NewButton("About", root, "About", -70).onClick.AddListener(() => ShowPage(aboutPage));
         NewButton("Quit", root, "Quit", -210).onClick.AddListener(Quit);
@@ -160,6 +169,106 @@ public class MainMenu : MonoBehaviour
             outline.effectColor = Accent;
             outline.effectDistance = new Vector2(3, -3);
         }
+    }
+
+    // ---------- Intro comic ----------
+    // Play shows the intro comic first: the panels appear one at a time, every
+    // couple of seconds. Click anywhere to show them all at once. Once they're all
+    // shown, the GO button starts the run.
+    //
+    // The panels are Assets/Resources/Comic/intro_panel_1, 2, 3... Each one is the
+    // whole comic page with only that panel visible, so they line up when stacked.
+    // To change the comic, replace those pictures (same names, same page size).
+    void PlayIntroComic()
+    {
+        if (comicPlaying) return;
+
+        var panels = new List<Sprite>();
+        for (int i = 1; ; i++)
+        {
+            Sprite panel = Resources.Load<Sprite>("Comic/intro_panel_" + i);
+            if (panel == null) break;
+            panels.Add(panel);
+        }
+        if (panels.Count == 0) { OnStartButtonPressed(); return; }   // no comic: straight into the game
+
+        comicPlaying = true;
+        StartCoroutine(ShowComic(panels));
+    }
+
+    IEnumerator ShowComic(List<Sprite> panels)
+    {
+        // A very dark purple page over the whole menu, behind the panels.
+        // It's also a big button: clicking it shows every panel straight away.
+        RectTransform page = NewRect("IntroComic", menuRoot);
+        page.anchorMin = Vector2.zero;
+        page.anchorMax = Vector2.one;
+        page.offsetMin = page.offsetMax = Vector2.zero;
+        Image pageImage = page.gameObject.AddComponent<Image>();
+        pageImage.color = new Color(0.07f, 0.02f, 0.1f);   // very dark purple
+        Button skip = page.gameObject.AddComponent<Button>();
+        skip.transition = Selectable.Transition.None;
+        bool skipped = false;
+        skip.onClick.AddListener(() => skipped = true);
+
+        // One stretched layer per panel, all hidden to start with. preserveAspect
+        // keeps the page's shape, and every layer is the same size, so they line up.
+        var layers = new List<Image>();
+        foreach (Sprite panel in panels)
+        {
+            RectTransform rect = NewRect(panel.name, page);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            Image layer = rect.gameObject.AddComponent<Image>();
+            layer.sprite = panel;
+            layer.preserveAspect = true;
+            layer.raycastTarget = false;   // clicks go through to the page (skip)
+            layer.color = new Color(1f, 1f, 1f, 0f);
+            layers.Add(layer);
+        }
+
+        TMP_Text hint = NewText("Hint", page, "Click to skip", 30);
+        hint.color = new Color(0.85f, 0.8f, 0.95f);   // light, to read on the dark page
+        hint.rectTransform.anchorMin = hint.rectTransform.anchorMax = new Vector2(0.5f, 0f);
+        hint.rectTransform.sizeDelta = new Vector2(600, 50);
+        hint.rectTransform.anchoredPosition = new Vector2(0f, 40f);
+
+        // Reveal the panels one by one, each fading in quickly
+        for (int i = 0; i < layers.Count && !skipped; i++)
+        {
+            float t = 0f;
+            while (t < comicSecondsPerPanel && !skipped)
+            {
+                t += Time.unscaledDeltaTime;
+                layers[i].color = new Color(1f, 1f, 1f, Mathf.Clamp01(t / 0.3f));
+                yield return null;
+            }
+        }
+        foreach (Image layer in layers) layer.color = Color.white;   // skipped: show them all
+
+        // All shown: swap the hint for the GO button
+        Destroy(hint.gameObject);
+        skip.interactable = false;
+        Button go = NewButton("Go", page, "GO!", 0);
+        RectTransform goRect = (RectTransform)go.transform;
+        goRect.anchorMin = goRect.anchorMax = new Vector2(0.5f, 0f);
+        goRect.anchoredPosition = new Vector2(0f, 60f);
+
+        // Green, so it stands out as the way forward
+        ColorBlock goColors = go.colors;
+        goColors.normalColor = new Color(0.15f, 0.6f, 0.22f);
+        goColors.highlightedColor = new Color(0.25f, 0.8f, 0.32f);
+        goColors.selectedColor = goColors.normalColor;
+        goColors.pressedColor = new Color(0.1f, 0.45f, 0.15f);
+        go.colors = goColors;
+        Outline goOutline = go.GetComponent<Outline>();
+        if (goOutline != null) goOutline.effectColor = new Color(0.55f, 1f, 0.6f);
+        go.onClick.AddListener(() =>
+        {
+            go.interactable = false;   // no double start
+            OnStartButtonPressed();
+        });
     }
 
     // align: how the body text lines up (TopLeft for How to Play, Top = centred for About)
