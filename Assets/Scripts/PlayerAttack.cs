@@ -61,6 +61,10 @@ public class PlayerAttack : MonoBehaviour
     // Reads I, J, K, L and turns them into a direction
     Vector2 GetAttackDirection()
     {
+        // Asleep (Tall Girl's beam): IJKL do nothing, so aimed attacks stop.
+        // Attacks that don't need aiming (Aura, Blades, Lightning...) still fire.
+        if (PlayerSleep.Check(this)) return Vector2.zero;
+
         Keyboard keyboard = Keyboard.current;
 
         float x = 0f;

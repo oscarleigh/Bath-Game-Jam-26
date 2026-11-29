@@ -34,6 +34,9 @@ public class PlayerMovementScript : MonoBehaviour
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null) { moveInput = Vector2.zero; return; }
 
+        // Asleep (Tall Girl's beam): can't move
+        if (PlayerSleep.Check(this)) { moveInput = Vector2.zero; return; }
+
         float horizontal = 0f;
         float vertical = 0f;
 
