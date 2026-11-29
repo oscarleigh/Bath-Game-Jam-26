@@ -182,6 +182,7 @@ public class MainMenu : MonoBehaviour
     // is at the top. To move the name, change LogoRaise; to resize it, LogoScale.
     const float LogoScale = 3.3f;
     const float LogoRaise = 250f;
+    const float LogoShiftRight = 80f;   // the name panel is drawn a little left of the picture's middle
 
     void AddLogoBackground(RectTransform parent)
     {
@@ -191,7 +192,7 @@ public class MainMenu : MonoBehaviour
         RectTransform rect = NewRect("Logo", parent);
         rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
         rect.sizeDelta = new Vector2(logo.rect.width, logo.rect.height) * LogoScale;
-        rect.anchoredPosition = new Vector2(0f, LogoRaise);
+        rect.anchoredPosition = new Vector2(LogoShiftRight, LogoRaise);
         Image image = rect.gameObject.AddComponent<Image>();
         image.sprite = logo;
         image.raycastTarget = false;
@@ -316,7 +317,10 @@ public class MainMenu : MonoBehaviour
         text.alignment = align;
         Place(text.rectTransform, new Vector2(1400, 600), 10);
 
-        NewButton("Back", page, "Back", -400).onClick.AddListener(ClosePages);
+        // Small and low, so it never covers the page's text
+        Button back = NewButton("Back", page, "Back", -470);
+        ((RectTransform)back.transform).sizeDelta = new Vector2(260f, 70f);
+        back.onClick.AddListener(ClosePages);
 
         page.gameObject.SetActive(false);
         return page.gameObject;
