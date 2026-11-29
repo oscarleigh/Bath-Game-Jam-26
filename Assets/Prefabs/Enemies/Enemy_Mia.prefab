@@ -190,7 +190,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyChase
   moveSpeed: 2.8
   stopDistance: 0
-  artFacesRight: 0
+  artFacesRight: 1
   contactDamage: 10
 --- !u!114 &8582856032763054742
 MonoBehaviour:
