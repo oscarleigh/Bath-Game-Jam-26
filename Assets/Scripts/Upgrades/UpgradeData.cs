@@ -20,7 +20,7 @@ public enum UpgradeType
     TwinSlash,        // slash in front AND behind
     ExtraBlades,      // more Orbiting Blades                amount 3 = +3 blades (Blade Storm)
     ExtraChains,      // more Chain Lightning jumps          amount 4 = +4 jumps (Thunderstorm)
-    Heal,             // heal part of your max HP right now  amount 0.75 = heal 75%
+    Heal,             // heal part of your MISSING HP now    amount 0.75 = heal 75% of what you've lost
     WeaponRange,      // one weapon's range (set Target Attack) amount 1.2 = x1.2 (Aura: bigger circle)
     WeaponSize,       // one weapon's size (set Target Attack)  amount 1.2 = x1.2 (Blades: bigger AND further out)
     WeaponCooldown,   // one weapon attacks faster, but each pick is weaker than the last
@@ -160,7 +160,7 @@ public class UpgradeData : ScriptableObject
                 int jumps = (lightning != null ? lightning.chains : 0) + RunStats.extraChains;
                 return "Chain jumps " + jumps + " -> " + (jumps + Mathf.RoundToInt(amount));
             case UpgradeType.Heal:
-                return "Heal " + Mathf.RoundToInt(amount * 100f) + "% of your max HP";
+                return "Heal " + Mathf.RoundToInt(amount * 100f) + "% of your missing HP";
             case UpgradeType.WeaponRange:
                 float range = RunStats.GetAttackRangeMultiplier(targetAttack);
                 return "Range " + X(range) + " -> " + X(range * NextMultiplier);
@@ -259,7 +259,7 @@ public class UpgradeData : ScriptableObject
             case UpgradeType.MaxHealth:    if (health != null) health.AddMaxHealth(Mathf.RoundToInt(amount)); break;
             case UpgradeType.MoveSpeed:    if (movement != null) movement.playerSpeed *= amount; break;
             case UpgradeType.UnlockAttack: if (attack != null) attack.AddAttack(targetAttack); break;
-            case UpgradeType.Heal:         if (health != null) health.Heal(Mathf.RoundToInt(health.maxHealth * amount)); break;
+            case UpgradeType.Heal:         if (health != null) health.Heal(Mathf.CeilToInt((health.maxHealth - health.CurrentHealth) * amount)); break;
             // Everything else is read live from RunStats every attack, so nothing to do here
         }
     }
