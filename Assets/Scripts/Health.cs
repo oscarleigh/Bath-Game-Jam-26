@@ -46,11 +46,20 @@ public class Health : MonoBehaviour
         currentHealth = Mathf.Clamp(Mathf.RoundToInt(currentHealth * factor), 1, maxHealth);
     }
 
+    /// While true, this takes no damage at all (Kevin's shield in phase 3).
+    public bool Invulnerable { get; set; }
+
+    /// Damage can't take health below this (0 = no limit). Bosses with phases use it
+    /// so one big hit can't skip a phase: health stops at the next phase's threshold.
+    public int Floor { get; set; }
+
     public void TakeDamage(int amount)
     {
         if (dead) return; // already dying: don't die twice
+        if (Invulnerable) return;
 
         currentHealth -= amount;
+        if (Floor > 0 && currentHealth < Floor) currentHealth = Floor;
         if (logDamage) Debug.Log(gameObject.name + " took " + amount + " damage, " + currentHealth + " left");
         Damaged?.Invoke(this, amount);
 

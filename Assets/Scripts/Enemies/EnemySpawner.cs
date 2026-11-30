@@ -249,6 +249,36 @@ public class EnemySpawner : MonoBehaviour
     // Picks a random enemy from the list, using the weights.
     // Imagine each enemy gets a slice of a line as long as its weight,
     // then we drop a pin at a random point on the whole line.
+    /// Adds more kinds of enemy to spawn from now on (Kevin's phase 2).
+    /// They can appear straight away and are as common as each other.
+    public void AddEnemies(IEnumerable<GameObject> prefabs)
+    {
+        foreach (GameObject prefab in prefabs)
+        {
+            if (prefab == null || enemies.Exists(e => e.prefab == prefab)) continue;
+            enemies.Add(new EnemySpawnEntry { prefab = prefab, weight = 1f, appearsAfter = 0f });
+        }
+    }
+
+    /// Brings in another boss as a minion (Kevin's phase 3): just off screen, as tough
+    /// as this world's boss would be x healthMultiplier. It won't take over the boss
+    /// health bar and killing it doesn't count as beating the world's boss.
+    public Health SpawnSummonedBoss(GameObject prefab, float healthMultiplier)
+    {
+        Transform player = PlayerLocator.Find();
+        GameManager gm = GameManager.Instance;
+        if (prefab == null || player == null || gm == null) return null;
+
+        GameObject boss = Instantiate(prefab, BossSpawnPosition(player.position, prefab), Quaternion.identity);
+        boss.name = prefab.name + " (summoned)";
+        BossController controller = boss.GetComponent<BossController>();
+        if (controller != null) controller.summoned = true;
+
+        Health health = boss.GetComponent<Health>();
+        if (health != null) health.SetMaxHealth(Mathf.RoundToInt(health.maxHealth * gm.WorldDifficulty * healthMultiplier));
+        return health;
+    }
+
     GameObject PickEnemy()
     {
         float totalWeight = 0f;

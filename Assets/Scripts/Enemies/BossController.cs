@@ -36,10 +36,15 @@ public class BossController : MonoBehaviour
         health.Died += OnDied;
     }
 
+    /// Summoned as a minion by another boss (Kevin's phase 3). A summoned boss
+    /// doesn't take over the health bar, and killing it isn't "beating the boss".
+    /// Set straight after creating it (before its first frame).
+    [HideInInspector] public bool summoned;
+
     void Start()
     {
         // Show the health bar at the top of the screen
-        if (ApocalypseHud.Instance != null) ApocalypseHud.Instance.ShowBoss(health, bossName);
+        if (!summoned && ApocalypseHud.Instance != null) ApocalypseHud.Instance.ShowBoss(health, bossName);
 
         UseAttack(0);
     }
@@ -72,6 +77,7 @@ public class BossController : MonoBehaviour
 
     void OnDied(Health h)
     {
+        if (summoned) return;
         if (GameManager.Instance != null) GameManager.Instance.OnBossKilled();
     }
 }
