@@ -288,7 +288,7 @@ MonoBehaviour:
   startInterval: 2.15
   survivalEndInterval: 0.72
   minInterval: 0.07
-  maxAlive: 200
+  maxAlive: 5
   bossPrefab: {fileID: 6924902604913789441, guid: e23e03e7debe47b394e25e38ba9bd920, type: 3}
   bossAppearsAfter: 3
   spawnMargin: 2

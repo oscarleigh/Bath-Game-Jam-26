@@ -75,6 +75,10 @@ public class EnemySpawner : MonoBehaviour
     // The spawner in the world that's loaded right now (the HUD reads the boss countdown from it)
     public static EnemySpawner Current { get; private set; }
 
+    /// While true, no normal enemies spawn (the boss still can). Kevin sets this
+    /// while his shield is up, so it's just you against the summoned bosses.
+    public bool PauseSmallEnemies { get; set; }
+
     // Domain Reload is off, so statics must be reset by hand (see CLAUDE.md)
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics() => Current = null;
@@ -156,6 +160,7 @@ public class EnemySpawner : MonoBehaviour
 
             alive.RemoveAll(h => h == null); // forget enemies that have been destroyed
             if (alive.Count >= maxAlive) continue;
+            if (PauseSmallEnemies) continue;
 
             SpawnOne(player.position, gm.TotalDifficulty);
         }

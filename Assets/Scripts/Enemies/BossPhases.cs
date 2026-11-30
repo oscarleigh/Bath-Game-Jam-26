@@ -6,7 +6,7 @@ using UnityEngine;
 //   Phase 2 (below Phase 2 At): enemies from every other world start spawning.
 //   Phase 3 (below Phase 3 At): one of every other world's boss is summoned, and
 //            this boss is SHIELDED (takes no damage) until they're all dead.
-//            Normal enemies keep spawning too.
+//            No normal enemies spawn while the shield is up; they come back after.
 // When health reaches a phase's threshold it stops there (one big hit can't skip a
 // phase), and the boss spins round once, unhurtable, to show the new phase starting.
 // The boss's own attacks (BossController, EnemyCharge, EnemyShooter...) carry on throughout.
@@ -142,6 +142,8 @@ public class BossPhases : MonoBehaviour
     {
         shielded = on;
         health.Invulnerable = on;
+        // Just you and the summoned bosses while the shield is up
+        if (EnemySpawner.Current != null) EnemySpawner.Current.PauseSmallEnemies = on;
         if (feedback != null) feedback.SetTint(on ? shieldTint : Color.white);
         ShowName(on ? $"SHIELDED - defeat the {summoned.Count} bosses!" : "PHASE 3");
     }
