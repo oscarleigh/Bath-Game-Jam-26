@@ -47,15 +47,6 @@ Most tuning is done in the **Inspector**, with no code needed:
 - Brainrot World's **Trees** and Christmas World's **CandyCanes** objects scatter scenery randomly over the map each time you enter the world (how many and how far apart is set on them). The player bumps into it; enemies walk straight through
 - each enemy's stats are on its prefab
 
-## Status
-
-The full game loop is playable. Still to do:
-- hand-drawn maps and scenery for worlds 4–5 (Brainrot, Christmas and Movie World have theirs; [`CLAUDE.md`](CLAUDE.md) has step-by-step recipes)
-- a map for Freaky Taxi World (it has its own Kaya, Remy, Mia and Yukio enemies and the Freaky Taxi boss), unique enemies and a boss for world 5, (Christmas World has its Elf, Reindeer and Boss Reindeer; Movie World has Billy, Darth Vader and Super Darth Vader)
-- real sounds and music (sound effects are generated placeholders)
-- a balance pass from playtests (the latest tweaks: Berserk now gets weaker with each pick, and Reindeer shoot ~30% less)
-- a Windows build
-
 ## Contributing
 
 - Work on a branch and open a pull request into `main`.
