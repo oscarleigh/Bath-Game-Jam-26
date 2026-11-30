@@ -179,6 +179,13 @@ public class UpgradeScreen : MonoBehaviour
     // subtitle = optional line under the heading, explaining why you got this screen.
     public void Show(Action whenPicked, bool large = false, string title = null, string subtitle = null)
     {
+        // The run is won (Kevin is dead): no more upgrades, just carry on to the victory screen
+        if (GameManager.Instance != null && GameManager.Instance.RunOver)
+        {
+            whenPicked?.Invoke();
+            return;
+        }
+
         if (IsShowing)
         {
             waiting.Enqueue((whenPicked, large, title, subtitle));
