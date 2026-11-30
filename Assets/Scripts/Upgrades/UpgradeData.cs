@@ -88,6 +88,9 @@ public class UpgradeData : ScriptableObject
     public bool IsAllWeaponsUpgrade =>
         type == UpgradeType.AllDamage || type == UpgradeType.AttackSpeed || type == UpgradeType.Range;
 
+    // Weapon cooldown upgrades smaller than this (0.02 = 2% faster) are no longer offered
+    const float MinCooldownStep = 0.02f;
+
     // Can this upgrade be offered right now?
     public bool IsAvailable()
     {
@@ -104,6 +107,12 @@ public class UpgradeData : ScriptableObject
 
         if (type == UpgradeType.UnlockAttack)
             return targetAttack != null && !RunStats.Owns(targetAttack);
+
+        // Weapon cooldown upgrades get weaker with every pick. Once the next one would
+        // speed the weapon up by less than MinCooldownStep, it's not worth a card
+        // (the card would read e.g. "Cooldown 0.69x -> 0.69x").
+        if (type == UpgradeType.WeaponCooldown && 1f - RunStats.NextCooldownStep(targetAttack, amount) < MinCooldownStep)
+            return false;
 
         if (targetAttack != null) return RunStats.Owns(targetAttack);
 
