@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "Bath Game Jam 26.slnx"
+    "dotnet.defaultSolution": "Bath-Game-Jam-26.slnx"
 }
