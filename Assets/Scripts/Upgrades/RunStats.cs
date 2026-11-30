@@ -29,6 +29,10 @@ public static class RunStats
     public static bool iciclePierce = false;            // Glacial Lance: icicles go through enemies
     public static bool icicleFreeze = false;            // Deep Freeze: icicle hits stop enemies dead (bosses are only slowed)
 
+    // ---- Pickups ----
+    public static float magnetMultiplier = 1f;          // Magnet: pickup range multiplier
+    public static bool magnetEverywhere = false;        // Super Magnet: pickups anywhere fly to you
+
     // ---- Ultras ----
     public static bool punchTornado = false;            // Tornado
     public static bool meteorStrike = false;            // Meteor Strike
@@ -147,6 +151,8 @@ public static class RunStats
         poisonSpread = false;
         iciclePierce = false;
         icicleFreeze = false;
+        magnetMultiplier = 1f;
+        magnetEverywhere = false;
         punchTornado = false;
         meteorStrike = false;
         soulSiphon = false;

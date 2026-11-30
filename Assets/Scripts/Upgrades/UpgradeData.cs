@@ -41,7 +41,11 @@ public enum UpgradeType
     LightningOvercharge, // lightning hits sometimes do triple damage (Overcharge)
     GiantBlades,      // blades twice as big, orbiting further out (Giant Blades)
     Venom,            // enemies stay poisoned after leaving the gas (Venom)
-    Hailstorm         // hail on screen every 15-30 s: slows + small damage (Hailstorm)
+    Hailstorm,        // hail on screen every 15-30 s: slows + small damage (Hailstorm)
+
+    // ---- Pickups ----
+    Magnet,           // XP/health pickup range x amount        amount 4 = 4x range (Magnet)
+    MagnetEverywhere  // pickups anywhere on the map fly to you (Super Magnet; needs Magnet)
 }
 
 // One upgrade = one asset. Right-click in the Project window:
@@ -204,6 +208,10 @@ public class UpgradeData : ScriptableObject
                 return "Blades are twice as big";
             case UpgradeType.Venom:
                 return "Enemies stay poisoned after leaving the gas, taking half damage";
+            case UpgradeType.Magnet:
+                return "Pick up XP from " + Mathf.RoundToInt(amount) + "x further away";
+            case UpgradeType.MagnetEverywhere:
+                return "XP from anywhere on the map flies to you";
             case UpgradeType.Hailstorm:
                 return "Every 15-30 seconds hail hits every enemy on screen, slowing and hurting them";
         }
@@ -251,6 +259,8 @@ public class UpgradeData : ScriptableObject
             case UpgradeType.GiantBlades:      RunStats.giantBlades = true; break;
             case UpgradeType.Venom:            RunStats.venom = true; break;
             case UpgradeType.Hailstorm:        RunStats.hailstorm = true; break;
+            case UpgradeType.Magnet:           RunStats.magnetMultiplier *= amount; break;
+            case UpgradeType.MagnetEverywhere: RunStats.magnetEverywhere = true; break;
         }
     }
 
