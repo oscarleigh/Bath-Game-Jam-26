@@ -81,6 +81,20 @@ public class GameHud : MonoBehaviour
 
     void UpdateWorldInfo(GameManager gm)
     {
+        // The final arena: no world number, timer or escape, just the goal
+        if (gm.InFinalArena)
+        {
+            worldText.text = "FINAL BOSS";
+            worldNameText.text = "Final Arena";
+            timerText.text = "DEFEAT KEVIN TO WIN";
+            timerText.color = ApocalypseRed;
+            EnemySpawner arenaSpawner = EnemySpawner.Current;
+            float kevinIn = arenaSpawner != null ? arenaSpawner.BossSecondsLeft : -1f;
+            if (kevinIn > 0f) timerText.text += $"\n<size=70%>KEVIN ARRIVES IN {Mathf.CeilToInt(kevinIn)}</size>";
+            escapeText.text = "";
+            return;
+        }
+
         worldText.text = $"WORLD {gm.CurrentWorldIndex + 1} / {gm.WorldCount}";
         worldNameText.text = NiceName(gm.CurrentWorldName);
 
@@ -112,7 +126,7 @@ public class GameHud : MonoBehaviour
         }
         else
         {
-            escapeText.text = gm.IsFinalWorld ? "[SPACE] Escape and WIN" : "[SPACE] Escape";
+            escapeText.text = gm.IsFinalWorld ? "[SPACE] Escape to the FINAL BOSS" : "[SPACE] Escape";
             escapeText.color = ReadyGreen;
         }
     }

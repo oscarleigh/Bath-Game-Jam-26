@@ -10,7 +10,7 @@ A 2D top-down bullet-hell roguelite made in Unity by a student team. Read this b
 - **Every legendary screen offers at least one NEW WEAPON** (in a random slot) until you own every weapon.
 - **Picking any legendary upgrade also fully heals the Player** (shown in green under the cards; `UpgradeScreen.FullHeal`).
 - **Space escapes to the next world** at any time (60s cooldown) and gives **no reward**. Escaping plays a portal animation first (`GameManager.EscapeThroughPortal`: portal opens, the Player shrinks into it, it closes, then the next world loads; frames and timings are on GameManager in Boot, art in `Assets/Sprites/Portal`). The cost of leaving early is missing that world's legendary upgrade.
-- 5 worlds, each ×1.4 harder. **Escaping World 5 wins.** Dying shows game over.
+- 5 worlds, each ×1.4 harder. **Escaping World 5 takes you to the final arena** (`FinalArena` scene, `WorldPhase.FinalBoss`): no timer, no apocalypse, no escape, no normal enemies; Kevin (`Boss_Kevin`) arrives after 3s, and **killing him wins**. Dying shows game over.
 
 These design rules were agreed with the team. Don't change them without asking.
 
@@ -122,10 +122,12 @@ The project includes the **Unity Pipeline** package (`com.unity.pipeline`), so t
   - World 3 is MovieWorld (was World3): Billy (`Enemy_Billy`: chases, very fast from far away, slows near you) and Darth Vader (`Enemy_DarthVader`: 1.4x size, keeps 4–6 units away, 10 touch damage, throws a slow boomerang lightsaber every ~5s). Boss: Super Darth Vader (`Boss_SuperDarthVader`): BossController cycles three saber attacks (fan, ring, spiral, all firing `EnemyBullet_Lightsaber`) every 5s, while a big boomerang lightsaber (LightsaberThrower, red aim line) runs on its own timer. Its map (`movie_map.png`) is a grass island with walk-of-fame star tiles, floating in space. Props: 25 popcorn boxes (`Popcorn` prefab, scattered by a `PropScatter` like Christmas World's candy canes; you walk behind them, enemies walk through).
   - World 4 is FreakyTaxiWorld (was World4): four chasers that never shoot, all equally common from the start: Kaya (`Enemy_Kaya`: slow 1.8, 40 HP, 3 XP), Remy (`Enemy_Remy`: speed 2.8, 10 HP), Mia (`Enemy_Mia`: speed 2.8, 20 HP, 2 XP) and Yukio (`Enemy_Yukio`: very fast 4.5, 8 HP). All do 10 touch damage. Boss: Freaky Taxi (`Boss_FreakyTaxi`: no shooting, 35 touch damage, charges like the Boss Reindeer with `EnemyCharge`, dash speed 16; a golden `BossBuffAura` (radius 7) gives normal enemies inside 1.5x health and a golden tint, undone when they leave or the taxi dies). Still the endless floor.
   - World 5 is a copy of BrainrotWorld with only a different floor colour: no map, no props, and the same Skibidi / Tung / Big Tung.
+  - Final arena (`FinalArena`, after World 5): `final_arena_map.png` (fenced floor in a red void) with a WorldMap (outline traced from the floor, then raised 1.25 units so the Player's feet line up with the fence); the spawner has no enemies, just Kevin after 3s. Kevin (`Boss_Kevin`): 1500 HP × World 5's difficulty, 30 touch damage, charges with a red warning path (EnemyCharge) while cycling a ring of 10 and an aimed fan of 3 knives (`EnemyBullet_Knife`, BossController); a normal (dynamic) body so the fence stops him.
+  - FreakyTaxiWorld map is now `freaky_taxi_map.png` (a road square on pink), with 25 traffic cones (`Cone` prefab, PropScatter).
   - `Boss_BigTung` is a purple-tinted Tung. After playtesting it only has the ring attack: 8 bullets in all directions every 19s (about 0.4 bullets a second; enraged every ~13s).
   - Sounds are generated beeps: add real clips via a `SoundManager` in Boot. (Music is real: `Assets/Resources/Music`.)
   - Weapon and ultra art in `Assets/Sprites/AttackSprites` is now drawn by the team (hailstone, icicle, meteor, tornado, poison_cloud); `arrow.png` is unused (it was the charge warning's tip, removed); only `meteor_shadow.png` is still a code-era placeholder.
-- **Open design questions:** the escape speedrun (surviving 60s per world and escaping); escaping World 5 as the win condition; the floating player health text duplicating the HUD.
+- **Open design questions:** the escape speedrun (surviving 60s per world and escaping); the floating player health text duplicating the HUD.
 - **Still to do:** maps, props, enemies and bosses for Worlds 3–5 (see Recipes); a balance pass from real playtests (Berserk and Reindeer were the latest tweaks); a Windows build; a manual check of the F1 key.
 - **Known issues:**
   - Worlds 4–5 have no hand-drawn map yet; they still use the endless floor.

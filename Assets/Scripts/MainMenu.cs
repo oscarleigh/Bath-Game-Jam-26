@@ -18,7 +18,7 @@ public class MainMenu : MonoBehaviour
     [TextArea(8, 30)]
     public string howToPlayText =
         "<b>GOAL</b>\n" +
-        "Survive each world, beat its boss, and escape through all 5 worlds to win.\n\n" +
+        "Survive each world, beat its boss, and escape through all 5 worlds. Then beat KEVIN in the final arena to win.\n\n" +
         "<b>CONTROLS</b>\n" +
         "<b>WASD</b>  move\n" +
         "<b>IJKL</b>  attack in that direction\n" +
@@ -38,9 +38,13 @@ public class MainMenu : MonoBehaviour
         "Oscar, Sam, Matt & Imogen";
 
     // ---- Colours (same style as the pause menu) ----
-    static readonly Color Accent = new Color(0.55f, 0.75f, 1f);
-    static readonly Color ButtonNormal = new Color(0.14f, 0.16f, 0.26f);
-    static readonly Color ButtonHover = new Color(0.25f, 0.32f, 0.55f);
+    // Taken from the logo: its navy frame, cyan screen, white title text and purple portal
+    static readonly Color Accent = new Color(0.25f, 0.76f, 0.96f);        // cyan screen (outlines, page titles)
+    static readonly Color ButtonNormal = new Color(0.02f, 0.03f, 0.3f);   // navy frame
+    static readonly Color ButtonHover = new Color(0.08f, 0.2f, 0.55f);
+    static readonly Color ButtonText = new Color(0.98f, 1f, 1f);          // the title's white
+    static readonly Color PlayNormal = new Color(0.55f, 0.2f, 0.62f);     // the portal's purple
+    static readonly Color PlayHover = new Color(0.72f, 0.36f, 0.78f);
 
     GameObject howToPlayPage, aboutPage;
 
@@ -108,20 +112,29 @@ public class MainMenu : MonoBehaviour
 
         menuRoot = root;
 
-        // The game's name, big and above the buttons
-        TMP_Text title = NewText("Title", root, "PORTAL PANIC", 140);
-        title.fontStyle = FontStyles.Bold;
-        title.color = Accent;
-        Place(title.rectTransform, new Vector2(1600, 180), 390);
-        NewButton("Play", root, "Play", 210).onClick.AddListener(PlayIntroComic);
-        NewButton("How to Play", root, "How to Play", 70).onClick.AddListener(() => ShowPage(howToPlayPage));
-        NewButton("About", root, "About", -70).onClick.AddListener(() => ShowPage(aboutPage));
-        NewButton("Quit", root, "Quit", -210).onClick.AddListener(Quit);
+        // The logo is the background (Assets/Resources/Menu/logo). It's shown big and
+        // moved up, so its "portal panic" name panel sits at the top of the screen
+        // and the buttons stack underneath it.
+        AddLogoBackground(root);
+
+        // Play is the logo's portal purple, so it stands out from the others
+        Button play = NewButton("Play", root, "Play", 20);
+        play.onClick.AddListener(PlayIntroComic);
+        ColorBlock playColors = play.colors;
+        playColors.normalColor = PlayNormal;
+        playColors.highlightedColor = PlayHover;
+        playColors.selectedColor = PlayNormal;
+        playColors.pressedColor = new Color(0.38f, 0.12f, 0.44f);
+        play.colors = playColors;
+        play.GetComponent<Outline>().effectColor = new Color(0.9f, 0.6f, 1f);
+        NewButton("How to Play", root, "How to Play", -100).onClick.AddListener(() => ShowPage(howToPlayPage));
+        NewButton("About", root, "About", -220).onClick.AddListener(() => ShowPage(aboutPage));
+        NewButton("Quit", root, "Quit", -340).onClick.AddListener(Quit);
 
         // Music and Sound volume, side by side under Quit (the same controls as the pause menu)
-        TMP_Text musicText = VolumeControl("Music", root, -245, -350);
+        TMP_Text musicText = VolumeControl("Music", root, -245, -455);
         musicText.text = MusicManager.Instance != null ? MusicManager.Instance.ButtonLabel : "Music";
-        TMP_Text soundText = VolumeControl("Sound", root, 245, -350);
+        TMP_Text soundText = VolumeControl("Sound", root, 245, -455);
         soundText.text = SoundManager.Instance != null ? SoundManager.Instance.ButtonLabel : "Sound";
 
         howToPlayPage = NewPage("HowToPlayPage", root, "HOW TO PLAY", howToPlayText, TextAlignmentOptions.TopLeft);
@@ -175,6 +188,40 @@ public class MainMenu : MonoBehaviour
             outline.effectColor = Accent;
             outline.effectDistance = new Vector2(3, -3);
         }
+    }
+
+    // The logo as the background, raised so its name panel sits at the top of the
+    // screen. It's drawn just tall enough to fill the screen (so it's stretched as
+    // little as possible and stays sharp). Raising it leaves a strip at the bottom,
+    // which is filled with a mirrored copy: the edges match exactly, and that part
+    // of the picture is only stars.
+    const float LogoRaise = 270f;       // how far up the name panel is moved
+    const float LogoShiftRight = 53f;   // the name panel is drawn a little left of the picture's middle
+
+    void AddLogoBackground(RectTransform parent)
+    {
+        Sprite logo = Resources.Load<Sprite>("Menu/logo");
+        if (logo == null) return;
+
+        float scale = 1080f / logo.rect.height;   // exactly the screen's height
+        Vector2 size = new Vector2(logo.rect.width, logo.rect.height) * scale;
+
+        // The mirrored copy first, so it's behind the real one
+        Image below = NewLogoImage("LogoMirror", parent, logo, size, new Vector2(LogoShiftRight, LogoRaise - size.y));
+        below.rectTransform.localScale = new Vector3(1f, -1f, 1f);   // upside down
+        NewLogoImage("Logo", parent, logo, size, new Vector2(LogoShiftRight, LogoRaise));
+    }
+
+    Image NewLogoImage(string name, RectTransform parent, Sprite logo, Vector2 size, Vector2 position)
+    {
+        RectTransform rect = NewRect(name, parent);
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.sizeDelta = size;
+        rect.anchoredPosition = position;
+        Image image = rect.gameObject.AddComponent<Image>();
+        image.sprite = logo;
+        image.raycastTarget = false;
+        return image;
     }
 
     // ---------- Intro comic ----------
@@ -296,7 +343,10 @@ public class MainMenu : MonoBehaviour
         text.alignment = align;
         Place(text.rectTransform, new Vector2(1400, 600), 10);
 
-        NewButton("Back", page, "Back", -400).onClick.AddListener(ClosePages);
+        // Small and low, so it never covers the page's text
+        Button back = NewButton("Back", page, "Back", -470);
+        ((RectTransform)back.transform).sizeDelta = new Vector2(260f, 70f);
+        back.onClick.AddListener(ClosePages);
 
         page.gameObject.SetActive(false);
         return page.gameObject;
@@ -359,6 +409,7 @@ public class MainMenu : MonoBehaviour
         button.colors = colors;
 
         TMP_Text text = NewText("Label", rect, label, 48);
+        text.color = ButtonText;
         text.fontStyle = FontStyles.Bold;
         RectTransform textRect = text.rectTransform;
         textRect.anchorMin = Vector2.zero;

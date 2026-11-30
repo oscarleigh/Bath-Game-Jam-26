@@ -96,9 +96,9 @@ public class GameOverScreen : MonoBehaviour
             int seconds = Mathf.FloorToInt(gm.RunTime % 60f);
             int level = PlayerStats.Instance != null ? PlayerStats.Instance.Level : 1;
             statsText.text = victory
-                ? $"You made it through all {gm.WorldCount} worlds in {minutes}:{seconds:00}\n" +
-                  $"Bosses defeated: {gm.BossesKilled} of {gm.WorldCount}     Level {level}"
-                : $"You reached World {gm.CurrentWorldIndex + 1} of {gm.WorldCount}\n" +
+                ? $"You made it through all {gm.WorldCount} worlds and beat Kevin in {minutes}:{seconds:00}\n" +
+                  $"Bosses defeated: {gm.BossesKilled} of {gm.WorldCount + 1}     Level {level}"
+                : (gm.InFinalArena ? "Kevin got you in the final arena\n" : $"You reached World {gm.CurrentWorldIndex + 1} of {gm.WorldCount}\n") +
                   $"Survived {minutes}:{seconds:00}     Level {level}";
         }
 
