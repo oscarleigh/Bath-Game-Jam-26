@@ -20,7 +20,7 @@ public enum UpgradeType
     TwinSlash,        // slash in front AND behind
     ExtraBlades,      // more Orbiting Blades                amount 3 = +3 blades (Blade Storm)
     ExtraChains,      // more Chain Lightning jumps          amount 4 = +4 jumps (Thunderstorm)
-    Heal,             // heal part of your max HP right now  amount 0.75 = heal 75%
+    Heal,             // heal part of your MISSING HP now    amount 0.75 = heal 75% of what you've lost
     WeaponRange,      // one weapon's range (set Target Attack) amount 1.2 = x1.2 (Aura: bigger circle)
     WeaponSize,       // one weapon's size (set Target Attack)  amount 1.2 = x1.2 (Blades: bigger AND further out)
     WeaponCooldown,   // one weapon attacks faster, but each pick is weaker than the last
@@ -41,7 +41,17 @@ public enum UpgradeType
     LightningOvercharge, // lightning hits sometimes do triple damage (Overcharge)
     GiantBlades,      // blades twice as big, orbiting further out (Giant Blades)
     Venom,            // enemies stay poisoned after leaving the gas (Venom)
-    Hailstorm         // hail on screen every 15-30 s: slows + small damage (Hailstorm)
+    Hailstorm,        // hail on screen every 15-30 s: slows + small damage (Hailstorm)
+
+    // ---- Pickups ----
+    Magnet,           // XP/health pickup range x amount        amount 4 = 4x range (Magnet)
+    MagnetEverywhere, // pickups anywhere on the map fly to you (Super Magnet; needs Magnet)
+    PunchAllDirections, // each punch also hits left, right and behind (Four-Way Punch)
+
+    // ---- Dash ----
+    UnlockDash,       // Shift dashes the way you're moving     (Dash)
+    DashDistance,     // dash goes further                      amount 1.25 = x1.25 (Longer Dash; needs Dash)
+    DashCooldown      // dash cooldown multiplier               amount 0.5 = half (Quick Dash; needs Dash)
 }
 
 // One upgrade = one asset. Right-click in the Project window:
@@ -81,12 +91,16 @@ public class UpgradeData : ScriptableObject
     // counts as a weapon upgrade. On small level-ups, the left card is always a
     // Player upgrade and the other two are weapon upgrades.
     public bool IsPlayerUpgrade =>
-        type == UpgradeType.MaxHealth || type == UpgradeType.MoveSpeed || type == UpgradeType.Heal;
+        type == UpgradeType.MaxHealth || type == UpgradeType.MoveSpeed || type == UpgradeType.Heal
+        || type == UpgradeType.DashDistance;
 
     // Weapon upgrades that boost EVERY weapon at once (Rage, Fast Hands). They
     // stack with the weapon-specific ones, so they're offered less often.
     public bool IsAllWeaponsUpgrade =>
         type == UpgradeType.AllDamage || type == UpgradeType.AttackSpeed || type == UpgradeType.Range;
+
+    // Weapon cooldown upgrades smaller than this (0.02 = 2% faster) are no longer offered
+    const float MinCooldownStep = 0.02f;
 
     // Can this upgrade be offered right now?
     public bool IsAvailable()
@@ -104,6 +118,12 @@ public class UpgradeData : ScriptableObject
 
         if (type == UpgradeType.UnlockAttack)
             return targetAttack != null && !RunStats.Owns(targetAttack);
+
+        // Weapon cooldown upgrades get weaker with every pick. Once the next one would
+        // speed the weapon up by less than MinCooldownStep, it's not worth a card
+        // (the card would read e.g. "Cooldown 0.69x -> 0.69x").
+        if (type == UpgradeType.WeaponCooldown && 1f - RunStats.NextCooldownStep(targetAttack, amount) < MinCooldownStep)
+            return false;
 
         if (targetAttack != null) return RunStats.Owns(targetAttack);
 
@@ -160,7 +180,7 @@ public class UpgradeData : ScriptableObject
                 int jumps = (lightning != null ? lightning.chains : 0) + RunStats.extraChains;
                 return "Chain jumps " + jumps + " -> " + (jumps + Mathf.RoundToInt(amount));
             case UpgradeType.Heal:
-                return "Heal " + Mathf.RoundToInt(amount * 100f) + "% of your max HP";
+                return "Heal " + Mathf.RoundToInt(amount * 100f) + "% of your missing HP";
             case UpgradeType.WeaponRange:
                 float range = RunStats.GetAttackRangeMultiplier(targetAttack);
                 return "Range " + X(range) + " -> " + X(range * NextMultiplier);
@@ -195,6 +215,19 @@ public class UpgradeData : ScriptableObject
                 return "Blades are twice as big";
             case UpgradeType.Venom:
                 return "Enemies stay poisoned after leaving the gas, taking half damage";
+            case UpgradeType.UnlockDash:
+                return "Press SHIFT to dash (every " + Mathf.RoundToInt(PlayerMovementScript.BaseDashCooldown) + " s)";
+            case UpgradeType.DashDistance:
+                return "Dash distance " + X(RunStats.dashDistanceMultiplier) + " -> " + X(RunStats.dashDistanceMultiplier * NextMultiplier);
+            case UpgradeType.DashCooldown:
+                float dashNow = PlayerMovementScript.BaseDashCooldown * RunStats.dashCooldownMultiplier;
+                return "Dash every " + dashNow.ToString("0.#") + " s -> " + (dashNow * amount).ToString("0.#") + " s";
+            case UpgradeType.PunchAllDirections:
+                return "Every punch hits in all 4 directions";
+            case UpgradeType.Magnet:
+                return "Pick up XP from " + Mathf.RoundToInt(amount) + "x further away";
+            case UpgradeType.MagnetEverywhere:
+                return "XP from anywhere on the map flies to you";
             case UpgradeType.Hailstorm:
                 return "Every 15-30 seconds hail hits every enemy on screen, slowing and hurting them";
         }
@@ -242,6 +275,12 @@ public class UpgradeData : ScriptableObject
             case UpgradeType.GiantBlades:      RunStats.giantBlades = true; break;
             case UpgradeType.Venom:            RunStats.venom = true; break;
             case UpgradeType.Hailstorm:        RunStats.hailstorm = true; break;
+            case UpgradeType.Magnet:           RunStats.magnetMultiplier *= amount; break;
+            case UpgradeType.MagnetEverywhere: RunStats.magnetEverywhere = true; break;
+            case UpgradeType.PunchAllDirections: RunStats.punchAllDirections = true; break;
+            case UpgradeType.UnlockDash:       RunStats.hasDash = true; break;
+            case UpgradeType.DashDistance:     RunStats.dashDistanceMultiplier *= step; break;
+            case UpgradeType.DashCooldown:     RunStats.dashCooldownMultiplier *= amount; break;
         }
     }
 
@@ -259,7 +298,7 @@ public class UpgradeData : ScriptableObject
             case UpgradeType.MaxHealth:    if (health != null) health.AddMaxHealth(Mathf.RoundToInt(amount)); break;
             case UpgradeType.MoveSpeed:    if (movement != null) movement.playerSpeed *= amount; break;
             case UpgradeType.UnlockAttack: if (attack != null) attack.AddAttack(targetAttack); break;
-            case UpgradeType.Heal:         if (health != null) health.Heal(Mathf.RoundToInt(health.maxHealth * amount)); break;
+            case UpgradeType.Heal:         if (health != null) health.Heal(Mathf.CeilToInt((health.maxHealth - health.CurrentHealth) * amount)); break;
             // Everything else is read live from RunStats every attack, so nothing to do here
         }
     }

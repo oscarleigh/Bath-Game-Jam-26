@@ -31,7 +31,8 @@ public class PlayerStats : MonoBehaviour
     // Final stats = base + upgrades from RunStats
     public int MaxHealth => baseMaxHealth + RunStats.bonusMaxHealth;
     public float MoveSpeed => baseMoveSpeed * RunStats.moveSpeedMultiplier;
-    public float MagnetRange => baseMagnetRange;
+    // Magnet multiplies it; Super Magnet makes it reach the whole map
+    public float MagnetRange => RunStats.magnetEverywhere ? float.MaxValue : baseMagnetRange * RunStats.magnetMultiplier;
 
     public int CurrentHealth { get; private set; }
     public bool IsDead => CurrentHealth <= 0;

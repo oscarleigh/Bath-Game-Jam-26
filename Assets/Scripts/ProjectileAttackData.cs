@@ -13,7 +13,7 @@ public class ProjectileAttackData : AttackData
     public float spreadAngle = 15f;     // degrees between shots when you have Triple Shot etc.
 
     [Header("Exploding Fireballs (evolution)")]
-    public float explosionRadius = 2f;            // world units around the impact
+    public float explosionRadius = 5f;            // world units around the impact
     [Range(0f, 1f)]
     public float explosionDamageFraction = 0.6f;  // nearby enemies take this much of the hit's damage
 

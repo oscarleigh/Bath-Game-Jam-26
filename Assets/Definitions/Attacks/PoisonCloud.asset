@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PoisonCloud
   m_EditorClassIdentifier: Assembly-CSharp::PoisonCloudAttackData
   attackName: Poison Cloud
-  damage: 6
+  damage: 7
   cooldown: 1
   range: 4
   spawnOffset: 0.5
@@ -23,10 +23,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   cloudRadius: 1.5
-  cloudDuration: 0.5
+  cloudDuration: 0.75
   tickInterval: 0.25
   spreadSizeFraction: 0.6
-  spreadDuration: 1.5
+  spreadDuration: 2
   cloudSprite: {fileID: 21300000, guid: 1230751d161e42aea4cb4fa4f2ae49f5, type: 3}
   cloudColor: {r: 1, g: 1, b: 1, a: 0.75}
   sortingOrder: -1
