@@ -26,7 +26,7 @@ public class PoisonCloudAttackData : AttackData
     [Tooltip("Radius of the gas, in world units.")]
     public float cloudRadius = 1.5f;
     [Tooltip("Seconds the gas lingers before it disappears.")]
-    public float cloudDuration = 0.5f;
+    public float cloudDuration = 0.75f;
     [Tooltip("Seconds between each time the gas hurts the enemies inside it. Damage is per tick.")]
     public float tickInterval = 0.25f;
 
@@ -34,7 +34,7 @@ public class PoisonCloudAttackData : AttackData
     [Tooltip("Size of the cloud an enemy leaves behind, compared to the gas.")]
     [Range(0.1f, 1f)] public float spreadSizeFraction = 0.6f;
     [Tooltip("Seconds that cloud stays where the enemy died.")]
-    public float spreadDuration = 1.5f;
+    public float spreadDuration = 2f;
 
     [Header("Venom (ultra)")]
     [Tooltip("Seconds an enemy stays poisoned after leaving the gas.")]

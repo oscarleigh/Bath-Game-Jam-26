@@ -15,7 +15,7 @@ public class IcicleAttackData : AttackData
     [Tooltip("World units per second. Fast, like a sniper round.")]
     public float projectileSpeed = 22f;
     [Tooltip("How far the icicle flies before it disappears.")]
-    public float range = 7.5f;
+    public float range = 18.75f;
     [Tooltip("How far from the Player's centre the icicle starts.")]
     public float spawnOffset = 0.6f;
     [Tooltip("Radius of the hitbox. Small = you have to aim.")]
