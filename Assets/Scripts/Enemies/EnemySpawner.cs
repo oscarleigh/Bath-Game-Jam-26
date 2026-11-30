@@ -133,9 +133,11 @@ public class EnemySpawner : MonoBehaviour
             bossSpawned = true;
             if (bossPrefab != null)
             {
-                GameObject boss = Instantiate(bossPrefab, player.position, Quaternion.identity);
+                // Work out where it goes BEFORE creating it. (Creating it on the Player and
+                // moving it after left its hitbox on the Player for a frame: a free hit.)
+                Vector3 spot = BossSpawnPosition(player.position, bossPrefab);
+                GameObject boss = Instantiate(bossPrefab, spot, Quaternion.identity);
                 boss.name = bossPrefab.name;
-                boss.transform.position = BossSpawnPosition(player.position, boss);
 
                 // Later worlds' bosses are tougher
                 Health bossHealth = boss.GetComponent<Health>();
@@ -273,7 +275,7 @@ public class EnemySpawner : MonoBehaviour
     // enemies), pushed out by their own size, so they walk into view within a second
     // or two whichever side they come from. Big or slow bosses would otherwise take
     // ages to arrive while their health bar is already showing.
-    Vector3 BossSpawnPosition(Vector3 playerPosition, GameObject boss)
+    Vector3 BossSpawnPosition(Vector3 playerPosition, GameObject boss)   // boss = the prefab
     {
         Camera cam = Camera.main;
         if (cam == null) return SpawnPosition(playerPosition);
@@ -284,7 +286,11 @@ public class EnemySpawner : MonoBehaviour
         // How far the boss's picture reaches from its centre
         float bossReach = 1f;
         SpriteRenderer sprite = boss.GetComponent<SpriteRenderer>();
-        if (sprite != null) bossReach = Mathf.Max(sprite.bounds.extents.x, sprite.bounds.extents.y);
+        if (sprite != null && sprite.sprite != null)
+        {
+            Vector3 extents = Vector3.Scale(sprite.sprite.bounds.extents, boss.transform.localScale);
+            bossReach = Mathf.Max(extents.x, extents.y);
+        }
 
         WorldMap map = WorldMap.Current;
         for (int attempt = 0; attempt < 20; attempt++)
@@ -300,7 +306,19 @@ public class EnemySpawner : MonoBehaviour
             Vector3 spot = playerPosition + (Vector3)(direction * distance);
             if (map == null || map.IsWalkable(spot, map.SpawnDistanceFromWall)) return spot;
         }
-        return SpawnPosition(playerPosition);   // nowhere on the ground near the edge: use the normal rule
+        // Nowhere on the ground at the screen's edge (a small arena, like Kevin's):
+        // use the spot on the ground furthest from the Player
+        if (map != null)
+        {
+            Vector3 best = map.RandomWalkablePoint();
+            for (int attempt = 0; attempt < 40; attempt++)
+            {
+                Vector3 spot = map.RandomWalkablePoint();
+                if ((spot - playerPosition).sqrMagnitude > (best - playerPosition).sqrMagnitude) best = spot;
+            }
+            return best;
+        }
+        return SpawnPosition(playerPosition);
     }
 
     // A random point on a circle just bigger than the screen, centred on the Player

@@ -38,13 +38,13 @@ public class MainMenu : MonoBehaviour
         "Oscar, Sam, Matt & Imogen";
 
     // ---- Colours (same style as the pause menu) ----
-    // Taken from the logo: its navy frame, cyan screen, white title text and red button
+    // Taken from the logo: its navy frame, cyan screen, white title text and purple portal
     static readonly Color Accent = new Color(0.25f, 0.76f, 0.96f);        // cyan screen (outlines, page titles)
     static readonly Color ButtonNormal = new Color(0.02f, 0.03f, 0.3f);   // navy frame
     static readonly Color ButtonHover = new Color(0.08f, 0.2f, 0.55f);
     static readonly Color ButtonText = new Color(0.98f, 1f, 1f);          // the title's white
-    static readonly Color PlayNormal = new Color(0.73f, 0.15f, 0.16f);    // the red button
-    static readonly Color PlayHover = new Color(0.9f, 0.3f, 0.3f);
+    static readonly Color PlayNormal = new Color(0.55f, 0.2f, 0.62f);     // the portal's purple
+    static readonly Color PlayHover = new Color(0.72f, 0.36f, 0.78f);
 
     GameObject howToPlayPage, aboutPage;
 
@@ -117,16 +117,16 @@ public class MainMenu : MonoBehaviour
         // and the buttons stack underneath it.
         AddLogoBackground(root);
 
-        // Play is the logo's red button, so it stands out from the others
+        // Play is the logo's portal purple, so it stands out from the others
         Button play = NewButton("Play", root, "Play", 20);
         play.onClick.AddListener(PlayIntroComic);
         ColorBlock playColors = play.colors;
         playColors.normalColor = PlayNormal;
         playColors.highlightedColor = PlayHover;
         playColors.selectedColor = PlayNormal;
-        playColors.pressedColor = new Color(0.5f, 0.08f, 0.1f);
+        playColors.pressedColor = new Color(0.38f, 0.12f, 0.44f);
         play.colors = playColors;
-        play.GetComponent<Outline>().effectColor = new Color(1f, 0.6f, 0.6f);
+        play.GetComponent<Outline>().effectColor = new Color(0.9f, 0.6f, 1f);
         NewButton("How to Play", root, "How to Play", -100).onClick.AddListener(() => ShowPage(howToPlayPage));
         NewButton("About", root, "About", -220).onClick.AddListener(() => ShowPage(aboutPage));
         NewButton("Quit", root, "Quit", -340).onClick.AddListener(Quit);
