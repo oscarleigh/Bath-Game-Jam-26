@@ -19,6 +19,7 @@ public static class RunStats
     public static int extraProjectiles = 0;             // Triple Shot = +2
     public static bool explodingProjectiles = false;    // Exploding Fireballs: blow up on impact
     public static bool twinSlash = false;               // also slash behind you
+    public static bool punchAllDirections = false;      // Four-Way Punch: punch forwards, backwards, left and right
     public static int extraBlades = 0;                  // Blade Storm
     public static int extraChains = 0;                  // Thunderstorm
     public static float punchKnockback = 0f;            // Knockout Punch: how hard punches push (0 = no knockback)
@@ -142,6 +143,7 @@ public static class RunStats
         extraProjectiles = 0;
         explodingProjectiles = false;
         twinSlash = false;
+        punchAllDirections = false;
         extraBlades = 0;
         extraChains = 0;
         punchKnockback = 0f;

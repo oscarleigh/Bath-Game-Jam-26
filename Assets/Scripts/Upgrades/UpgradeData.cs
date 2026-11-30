@@ -45,7 +45,8 @@ public enum UpgradeType
 
     // ---- Pickups ----
     Magnet,           // XP/health pickup range x amount        amount 4 = 4x range (Magnet)
-    MagnetEverywhere  // pickups anywhere on the map fly to you (Super Magnet; needs Magnet)
+    MagnetEverywhere, // pickups anywhere on the map fly to you (Super Magnet; needs Magnet)
+    PunchAllDirections // each punch also hits left, right and behind (Four-Way Punch)
 }
 
 // One upgrade = one asset. Right-click in the Project window:
@@ -208,6 +209,8 @@ public class UpgradeData : ScriptableObject
                 return "Blades are twice as big";
             case UpgradeType.Venom:
                 return "Enemies stay poisoned after leaving the gas, taking half damage";
+            case UpgradeType.PunchAllDirections:
+                return "Every punch hits in all 4 directions";
             case UpgradeType.Magnet:
                 return "Pick up XP from " + Mathf.RoundToInt(amount) + "x further away";
             case UpgradeType.MagnetEverywhere:
@@ -261,6 +264,7 @@ public class UpgradeData : ScriptableObject
             case UpgradeType.Hailstorm:        RunStats.hailstorm = true; break;
             case UpgradeType.Magnet:           RunStats.magnetMultiplier *= amount; break;
             case UpgradeType.MagnetEverywhere: RunStats.magnetEverywhere = true; break;
+            case UpgradeType.PunchAllDirections: RunStats.punchAllDirections = true; break;
         }
     }
 

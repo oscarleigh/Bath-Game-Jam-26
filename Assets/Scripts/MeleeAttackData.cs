@@ -31,8 +31,16 @@ public class MeleeAttackData : AttackData
     {
         Swing(player, direction, finalDamage);
 
-        // Twin Slash evolution: a second swing behind you
-        if (RunStats.twinSlash) Swing(player, -direction, finalDamage);
+        // Twin Slash evolution: a second swing behind you (Four-Way Punch includes this)
+        if (RunStats.twinSlash || RunStats.punchAllDirections) Swing(player, -direction, finalDamage);
+
+        // Four-Way Punch evolution: left and right too
+        if (RunStats.punchAllDirections)
+        {
+            Vector2 side = new Vector2(-direction.y, direction.x);   // the aim turned 90 degrees
+            Swing(player, side, finalDamage);
+            Swing(player, -side, finalDamage);
+        }
 
         // Tornado ultra: sometimes a tornado flies out the way you punched
         if (RunStats.punchTornado && Random.value < tornadoChance)
