@@ -117,6 +117,10 @@ public class GameManager : MonoBehaviour
     /// True while the Player is actually playing: in a world, alive, not loading,
     /// not paused, and not choosing an upgrade. Things like escaping and level-up
     /// screens wait for this.
+    /// True once Kevin is dead: the run is won, so no more upgrade screens (level-ups
+    /// from his XP drop included). Cleared when a new run starts.
+    public bool RunOver { get; private set; }
+
     public bool IsGameplayActive =>
         !isLoading
         && !isEscaping
@@ -204,6 +208,7 @@ public class GameManager : MonoBehaviour
     public void StartGame()
     {
         nextEscapeTime = 0f; // fresh run: escape is available straight away
+        RunOver = false;
         RunStats.Reset();    // fresh run: no upgrades yet
         PlayerStats.Instance.ResetForNewRun();
         RunTime = 0f;
@@ -245,6 +250,8 @@ public class GameManager : MonoBehaviour
         // Killing Kevin in the final arena wins the run (after a moment, so you see him go)
         if (InFinalArena)
         {
+            RunOver = true;
+            CloseUpgradeScreens();   // in case a level-up screen was already open
             StartCoroutine(WinAfter(1.5f));
             return;
         }

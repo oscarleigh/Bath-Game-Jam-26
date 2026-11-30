@@ -116,6 +116,7 @@ public class PlayerStats : MonoBehaviour
     private bool CanShowLevelUp()
     {
         return UpgradeScreen.Instance != null
-            && GameManager.Instance != null && GameManager.Instance.IsGameplayActive;
+            && GameManager.Instance != null && GameManager.Instance.IsGameplayActive
+            && !GameManager.Instance.RunOver;
     }
 }

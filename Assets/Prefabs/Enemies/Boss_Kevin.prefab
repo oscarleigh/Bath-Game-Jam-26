@@ -20,6 +20,7 @@ GameObject:
   - component: {fileID: 6233445566778899001}
   - component: {fileID: 3577889900112233441}
   - component: {fileID: 3577889900112233442}
+  - component: {fileID: 5565979740330680963}
   m_Layer: 3
   m_Name: Boss_Kevin
   m_TagString: Untagged
@@ -316,3 +317,40 @@ MonoBehaviour:
   fireInterval: 2.5
   range: 16
   firstShotDelay: 0.5
+--- !u!114 &5565979740330680963
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6924902604913789441}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0fe5b85355e41eca09d4253c315b2c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossPhases
+  phase2At: 0.66
+  phase3At: 0.33
+  phase2Enemies:
+  - {fileID: 4763528197379799468, guid: e7ea5d614e6904beea1a949a3193eafd, type: 3}
+  - {fileID: 4431524678739291605, guid: eb76f8bd4707a4abfb7c6faab0114027, type: 3}
+  - {fileID: 4763528197379799468, guid: 5347d0707561470a8e7927e4c47a9671, type: 3}
+  - {fileID: 4763528197379799468, guid: 1a57917e18d54cd497a4e07731a0f44c, type: 3}
+  - {fileID: 4763528197379799468, guid: 3b3169f211ad4fe9b50af312c83ff4bb, type: 3}
+  - {fileID: 4763528197379799468, guid: a0e3def1808d4a9c87e97c4cf4e7c014, type: 3}
+  - {fileID: 4763528197379799468, guid: e3f3092ad21b4126a5f84fe5047085d3, type: 3}
+  - {fileID: 4763528197379799468, guid: 732c402fb0ea4fb4a96e0f2801b105c2, type: 3}
+  - {fileID: 4763528197379799468, guid: f2f0fc1824824e58ad96bffbc9988c83, type: 3}
+  - {fileID: 4763528197379799468, guid: d50377c9f50c432abcf47afb2662390c, type: 3}
+  - {fileID: 4763528197379799468, guid: 1799545d6f39443a9bb5967b45f568f9, type: 3}
+  - {fileID: 4763528197379799468, guid: 5721c3b101d24897b13127a20b4f360a, type: 3}
+  - {fileID: 4763528197379799468, guid: 0149377b28b74192b314eb6c923685ec, type: 3}
+  phase3Bosses:
+  - {fileID: 6924902604913789441, guid: 992f55e4e02f84e6ba2d1ecccf6e2ac4, type: 3}
+  - {fileID: 6924902604913789441, guid: 066e7853e7ae4e19be612d5796db41ec, type: 3}
+  - {fileID: 6924902604913789441, guid: 3dfca179ffdb493a96918be3dd4822b0, type: 3}
+  - {fileID: 6924902604913789441, guid: 95c8cd0c496a469b8efcb5d2c49415d7, type: 3}
+  - {fileID: 4763528197379799468, guid: f40e19aef7494dff831d718973fdb93e, type: 3}
+  summonedBossHealth: 1
+  shieldTint: {r: 0.55, g: 0.75, b: 1, a: 1}
+  spinSeconds: 1
