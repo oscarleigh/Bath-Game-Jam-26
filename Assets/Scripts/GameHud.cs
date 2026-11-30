@@ -25,7 +25,7 @@ public class GameHud : MonoBehaviour
     GameObject root;
     RectTransform healthFill, xpFill;
     Image healthFillImage;
-    TMP_Text healthText, levelText, worldText, worldNameText, timerText, escapeText;
+    TMP_Text healthText, levelText, worldText, worldNameText, timerText, escapeText, dashText;
 
     // Clears the old one from the last play session (Domain Reload is off in this project)
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -115,6 +115,16 @@ public class GameHud : MonoBehaviour
             escapeText.text = gm.IsFinalWorld ? "[SPACE] Escape and WIN" : "[SPACE] Escape";
             escapeText.color = ReadyGreen;
         }
+
+        // Dash (only once you have the Dash upgrade): ready (green) or counting down
+        PlayerMovementScript movement = gm.CurrentPlayer != null ? gm.CurrentPlayer.GetComponent<PlayerMovementScript>() : null;
+        dashText.gameObject.SetActive(RunStats.hasDash && movement != null);
+        if (dashText.gameObject.activeSelf)
+        {
+            float wait = movement.DashCooldownRemaining;
+            dashText.text = wait > 0f ? $"Dash in {Mathf.CeilToInt(wait)}s" : "[SHIFT] Dash";
+            dashText.color = wait > 0f ? new Color(1f, 1f, 1f, 0.6f) : ReadyGreen;
+        }
     }
 
     // Turns a scene name into something readable: "BrainrotWorld" -> "Brainrot World",
@@ -197,6 +207,9 @@ public class GameHud : MonoBehaviour
 
         escapeText = NewText("Escape", rootRect, "", 30, TextAlignmentOptions.Right);
         Corner(escapeText.rectTransform, new Vector2(1f, 1f), new Vector2(500, 44), new Vector2(-30, -218));
+
+        dashText = NewText("Dash", rootRect, "", 30, TextAlignmentOptions.Right);
+        Corner(dashText.rectTransform, new Vector2(1f, 1f), new Vector2(500, 44), new Vector2(-30, -262));
     }
 
     // A coloured bar inside a background, inset by "inset" pixels

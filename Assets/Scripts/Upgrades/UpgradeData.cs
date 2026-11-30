@@ -46,7 +46,12 @@ public enum UpgradeType
     // ---- Pickups ----
     Magnet,           // XP/health pickup range x amount        amount 4 = 4x range (Magnet)
     MagnetEverywhere, // pickups anywhere on the map fly to you (Super Magnet; needs Magnet)
-    PunchAllDirections // each punch also hits left, right and behind (Four-Way Punch)
+    PunchAllDirections, // each punch also hits left, right and behind (Four-Way Punch)
+
+    // ---- Dash ----
+    UnlockDash,       // Shift dashes the way you're moving     (Dash)
+    DashDistance,     // dash goes further                      amount 1.25 = x1.25 (Longer Dash; needs Dash)
+    DashCooldown      // dash cooldown multiplier               amount 0.5 = half (Quick Dash; needs Dash)
 }
 
 // One upgrade = one asset. Right-click in the Project window:
@@ -86,7 +91,8 @@ public class UpgradeData : ScriptableObject
     // counts as a weapon upgrade. On small level-ups, the left card is always a
     // Player upgrade and the other two are weapon upgrades.
     public bool IsPlayerUpgrade =>
-        type == UpgradeType.MaxHealth || type == UpgradeType.MoveSpeed || type == UpgradeType.Heal;
+        type == UpgradeType.MaxHealth || type == UpgradeType.MoveSpeed || type == UpgradeType.Heal
+        || type == UpgradeType.DashDistance;
 
     // Weapon upgrades that boost EVERY weapon at once (Rage, Fast Hands). They
     // stack with the weapon-specific ones, so they're offered less often.
@@ -209,6 +215,13 @@ public class UpgradeData : ScriptableObject
                 return "Blades are twice as big";
             case UpgradeType.Venom:
                 return "Enemies stay poisoned after leaving the gas, taking half damage";
+            case UpgradeType.UnlockDash:
+                return "Press SHIFT to dash (every " + Mathf.RoundToInt(PlayerMovementScript.BaseDashCooldown) + " s)";
+            case UpgradeType.DashDistance:
+                return "Dash distance " + X(RunStats.dashDistanceMultiplier) + " -> " + X(RunStats.dashDistanceMultiplier * NextMultiplier);
+            case UpgradeType.DashCooldown:
+                float dashNow = PlayerMovementScript.BaseDashCooldown * RunStats.dashCooldownMultiplier;
+                return "Dash every " + dashNow.ToString("0.#") + " s -> " + (dashNow * amount).ToString("0.#") + " s";
             case UpgradeType.PunchAllDirections:
                 return "Every punch hits in all 4 directions";
             case UpgradeType.Magnet:
@@ -265,6 +278,9 @@ public class UpgradeData : ScriptableObject
             case UpgradeType.Magnet:           RunStats.magnetMultiplier *= amount; break;
             case UpgradeType.MagnetEverywhere: RunStats.magnetEverywhere = true; break;
             case UpgradeType.PunchAllDirections: RunStats.punchAllDirections = true; break;
+            case UpgradeType.UnlockDash:       RunStats.hasDash = true; break;
+            case UpgradeType.DashDistance:     RunStats.dashDistanceMultiplier *= step; break;
+            case UpgradeType.DashCooldown:     RunStats.dashCooldownMultiplier *= amount; break;
         }
     }
 

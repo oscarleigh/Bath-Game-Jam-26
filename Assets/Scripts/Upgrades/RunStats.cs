@@ -30,6 +30,11 @@ public static class RunStats
     public static bool iciclePierce = false;            // Glacial Lance: icicles go through enemies
     public static bool icicleFreeze = false;            // Deep Freeze: icicle hits stop enemies dead (bosses are only slowed)
 
+    // ---- Dash ----
+    public static bool hasDash = false;                 // Dash legendary: Shift dashes
+    public static float dashDistanceMultiplier = 1f;    // Longer Dash small upgrades
+    public static float dashCooldownMultiplier = 1f;    // Quick Dash legendary: 0.5 = half the cooldown
+
     // ---- Pickups ----
     public static float magnetMultiplier = 1f;          // Magnet: pickup range multiplier
     public static bool magnetEverywhere = false;        // Super Magnet: pickups anywhere fly to you
@@ -153,6 +158,9 @@ public static class RunStats
         poisonSpread = false;
         iciclePierce = false;
         icicleFreeze = false;
+        hasDash = false;
+        dashDistanceMultiplier = 1f;
+        dashCooldownMultiplier = 1f;
         magnetMultiplier = 1f;
         magnetEverywhere = false;
         punchTornado = false;
